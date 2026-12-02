@@ -1,6 +1,10 @@
 import json
+import os
 
-with open(r'c:\Users\spatchava\EoS\eApps\data\apps.json', 'r', encoding='utf-8') as f:
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_APPS_JSON = os.path.join(_HERE, '..', 'data', 'apps.json')
+
+with open(_APPS_JSON, 'r', encoding='utf-8') as f:
     data = json.load(f)
 
 zips = 0
