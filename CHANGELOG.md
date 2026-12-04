@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eTimer web app works in browsers without the Notification API (iOS Safari before 16.4, some
+  embedded web views). It read `Notification.permission` unguarded, so the script stopped with a
+  `ReferenceError` on load, and at the end of every timer the display stayed at `00:00` instead of
+  resetting to the full length.
 - `test_app_lifecycle` now checks the apps. It guarded every check with `#ifdef EAPPS_BUILD_<CATEGORY>`,
   but `tests/CMakeLists.txt` never passed those defines, so it ran 0 assertions and always passed.
   The enabled categories are now compiled in and `esettings` and `ebot` are linked. The test fails
