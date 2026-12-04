@@ -150,12 +150,14 @@ function setMode(m){
 }
 document.getElementById('timerStart').addEventListener('click',()=>{
   if(!running){running=true;document.getElementById('timerStart').textContent='Pause';
-    interval=setInterval(()=>{if(secs<=0){clearInterval(interval);running=false;sessions++;document.getElementById('sessionCount').textContent=sessions;document.getElementById('timerStart').textContent='Start';if(Notification.permission==='granted')new Notification('eTimer',{body:MODES[mode].label+' complete!'});setMode(mode);return;}secs--;document.getElementById('timerDisplay').textContent=fmt(secs);updateCircle();},1000);
+    interval=setInterval(()=>{if(secs<=0){clearInterval(interval);running=false;sessions++;document.getElementById('sessionCount').textContent=sessions;document.getElementById('timerStart').textContent='Start';if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('eTimer',{body:MODES[mode].label+' complete!'});setMode(mode);return;}secs--;document.getElementById('timerDisplay').textContent=fmt(secs);updateCircle();},1000);
   }else{running=false;clearInterval(interval);document.getElementById('timerStart').textContent='Resume';}
 });
 document.getElementById('timerReset').addEventListener('click',()=>setMode(mode));
 document.querySelectorAll('.mode-tab').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.mode)));
-if(Notification.permission==='default')Notification.requestPermission();
+// Some browsers (iOS Safari before 16.4, some embedded web views) have no
+// Notification API; the timer must still work there.
+if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();
 updateCircle();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 </script>
