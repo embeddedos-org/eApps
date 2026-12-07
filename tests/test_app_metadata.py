@@ -59,6 +59,10 @@ class TestValidateApps(unittest.TestCase):
         self.assertTrue(any("bad version" in e for e in
                             validate(good_doc(apps=[good_app(version="v1")]))))
 
+    def test_version_with_trailing_text_rejected(self):
+        self.assertTrue(any("bad version" in e for e in
+                            validate(good_doc(apps=[good_app(version="1.2.3beta")]))))
+
     def test_empty_platform_list(self):
         self.assertTrue(any("platform" in e for e in
                             validate(good_doc(apps=[good_app(platform=[])]))))

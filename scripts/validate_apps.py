@@ -20,7 +20,7 @@ from pathlib import Path
 APP_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 AI_CAP_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
 AI_CAP_LEVELS = ("none", "read", "write", "readwrite")
-VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+")
+VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
 
 def default_registry_path():
