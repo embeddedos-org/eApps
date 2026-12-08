@@ -6,6 +6,18 @@
 - `generate_apps_json.py` sets `meta.total_apps`. It built `meta` with `version`,
   `lastUpdated`, `org` and `hubUrl` but never `total_apps`, so a freshly generated
   `data/apps.json` failed the project's own validator.
+- `validate_apps.py` rejects an app `version` with trailing text. `VERSION_RE` had no
+  end anchor, so `"1.2.3beta"`, `"1.0.0-rc1"` and `"1.0.0; DROP TABLE"` all validated.
+  The check also uses `fullmatch` rather than `match`: Python's `$` matches just before
+  a final newline, so `"1.2.3\n"` passed even with the anchor added.
+- `schemas/app-metadata.schema.json` anchors the per-app `version` pattern. The schema is
+  a second, consumer-facing gate and its pattern was unanchored while the sibling
+  `meta.version` pattern was already anchored, so a consumer validating with the schema
+  alone still accepted `"1.2.3beta"` -- which `js/marketplace.js` interpolates into
+  `innerHTML`.
+- `release-app.yml` fails the release when a `*-v*` tag does not yield a bare `x.y.z`
+  version. It copies everything after `-v` straight into the app record, so a tag such as
+  `eoffice-desktop-v1.2.3-beta` would have published a catalogue the validator rejects.
 - `test_app_lifecycle` now checks the apps. It guarded every check with `#ifdef EAPPS_BUILD_<CATEGORY>`,
   but `tests/CMakeLists.txt` never passed those defines, so it ran 0 assertions and always passed.
   The enabled categories are now compiled in and `esettings` and `ebot` are linked. The test fails

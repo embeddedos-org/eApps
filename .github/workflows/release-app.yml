@@ -24,6 +24,16 @@ jobs:
           TAG="${GITHUB_REF#refs/tags/}"
           APP_ID="${TAG%-v*}"
           VERSION="${TAG#*-v}"
+          # The catalogue validator requires an exact x.y.z version
+          # (scripts/validate_apps.py VERSION_RE, issue #81: "1.0.0-rc1"
+          # is invalid). This job writes VERSION straight into
+          # data/apps.json below, so a tag such as
+          # "eoffice-desktop-v1.2.3-beta" would publish a catalogue that
+          # fails validation. Fail here, loudly, instead.
+          if ! printf '%s' "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::tag ${TAG} yields version '${VERSION}', which is not a bare x.y.z; see issue #81"
+            exit 1
+          fi
           echo "app_id=${APP_ID}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "App: ${APP_ID}, Version: ${VERSION}"
