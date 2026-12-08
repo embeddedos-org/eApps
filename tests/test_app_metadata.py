@@ -23,6 +23,21 @@ def good_doc(**over):
     return d
 
 
+def _iter_version_props(node):
+    """Yield every {"version": {...,"pattern":...}} property in the schema."""
+    if isinstance(node, dict):
+        props = node.get("properties")
+        if isinstance(props, dict):
+            ver = props.get("version")
+            if isinstance(ver, dict) and "pattern" in ver:
+                yield ver
+        for v in node.values():
+            yield from _iter_version_props(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _iter_version_props(v)
+
+
 class TestValidateApps(unittest.TestCase):
     def test_valid_document_passes(self):
         self.assertEqual(validate(good_doc()), [])
@@ -62,6 +77,26 @@ class TestValidateApps(unittest.TestCase):
     def test_version_with_trailing_text_rejected(self):
         self.assertTrue(any("bad version" in e for e in
                             validate(good_doc(apps=[good_app(version="1.2.3beta")]))))
+
+    def test_version_with_trailing_newline_rejected(self):
+        # re's "$" also matches just before a final newline, so
+        # VERSION_RE.match("1.2.3\n") succeeded even with the anchor added
+        # by this PR. fullmatch is what actually pins the end of the string.
+        self.assertTrue(any("bad version" in e for e in
+                            validate(good_doc(apps=[good_app(version="1.2.3\n")]))))
+
+    def test_schema_version_pattern_is_anchored(self):
+        # The published JSON Schema is a second consumer-facing gate; if its
+        # app-version pattern is looser than VERSION_RE, a consumer that
+        # validates with the schema alone still accepts "1.2.3beta".
+        import json
+        schema = json.loads(
+            (Path(__file__).resolve().parent.parent
+             / "schemas" / "app-metadata.schema.json").read_text(encoding="utf-8"))
+        pats = [v["pattern"] for v in _iter_version_props(schema)]
+        self.assertTrue(pats, "no version property found in the schema")
+        for pat in pats:
+            self.assertTrue(pat.endswith("$"), f"unanchored version pattern: {pat}")
 
     def test_empty_platform_list(self):
         self.assertTrue(any("platform" in e for e in

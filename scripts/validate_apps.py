@@ -119,7 +119,7 @@ def validate(data, registry=None):
         elif cat_ids and cat not in cat_ids:
             errors.append(f"{where} ({aid}) unknown category {cat!r}")
         ver = a.get("version")
-        if ver is not None and not VERSION_RE.match(str(ver)):
+        if ver is not None and not VERSION_RE.fullmatch(str(ver)):
             errors.append(f"{where} ({aid}) bad version {ver!r}")
         plats = a.get("platform")
         if plats is not None and (not isinstance(plats, list) or not plats):
