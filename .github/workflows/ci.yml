@@ -29,6 +29,12 @@ jobs:
         run: python3 scripts/validate_apps.py data/apps.json
       - name: Validator unit tests (incl. AI-capability registry negatives)
         run: python3 -m unittest discover -s tests -p "test_app_metadata.py"
+      # Named explicitly rather than widened to all of tests/: the rest of
+      # tests/ is not green yet (see the note below). This file is isolated --
+      # it runs the generator in a temporary cwd -- so it cannot touch
+      # data/apps.json in the lane above.
+      - name: Generator regression tests (meta.total_apps)
+        run: python3 -m unittest discover -s tests -p "test_generate_apps_total.py"
       # The eConverter web-app regression tests drive the app's inline script in
       # Node, so they need a Node runtime and pytest. Scoped to this file on
       # purpose: the rest of tests/ is not green yet, so running all of it here

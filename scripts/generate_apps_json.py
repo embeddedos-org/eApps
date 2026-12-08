@@ -338,6 +338,7 @@ for oid, oname, odesc, oplat, otags in os_images:
 # ═══════════════════════════════════════════════════════════
 # WRITE
 # ═══════════════════════════════════════════════════════════
+data["meta"]["total_apps"] = len(apps)
 with open("data/apps.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
 

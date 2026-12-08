@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- `generate_apps_json.py` sets `meta.total_apps`. It built `meta` with `version`,
+  `lastUpdated`, `org` and `hubUrl` but never `total_apps`, so a freshly generated
+  `data/apps.json` failed the project's own validator.
 - `validate_apps.py` rejects an app `version` with trailing text. `VERSION_RE` had no
   end anchor, so `"1.2.3beta"`, `"1.0.0-rc1"` and `"1.0.0; DROP TABLE"` all validated.
   The check also uses `fullmatch` rather than `match`: Python's `$` matches just before
