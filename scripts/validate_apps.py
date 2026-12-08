@@ -20,7 +20,7 @@ from pathlib import Path
 APP_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 AI_CAP_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
 AI_CAP_LEVELS = ("none", "read", "write", "readwrite")
-VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+")
+VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
 
 def default_registry_path():
@@ -119,7 +119,7 @@ def validate(data, registry=None):
         elif cat_ids and cat not in cat_ids:
             errors.append(f"{where} ({aid}) unknown category {cat!r}")
         ver = a.get("version")
-        if ver is not None and not VERSION_RE.match(str(ver)):
+        if ver is not None and not VERSION_RE.fullmatch(str(ver)):
             errors.append(f"{where} ({aid}) bad version {ver!r}")
         plats = a.get("platform")
         if plats is not None and (not isinstance(plats, list) or not plats):
