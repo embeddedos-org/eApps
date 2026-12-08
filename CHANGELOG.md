@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- `generate_apps_json.py` sets `meta.total_apps`. It built `meta` with `version`,
+  `lastUpdated`, `org` and `hubUrl` but never `total_apps`, so a freshly generated
+  `data/apps.json` failed the project's own validator.
 - `test_app_lifecycle` now checks the apps. It guarded every check with `#ifdef EAPPS_BUILD_<CATEGORY>`,
   but `tests/CMakeLists.txt` never passed those defines, so it ran 0 assertions and always passed.
   The enabled categories are now compiled in and `esettings` and `ebot` are linked. The test fails
