@@ -54,6 +54,11 @@ const PIECES=[
 let board,cur,next,score=0,lines=0,level=1,loop;
 function newBoard(){return Array.from({length:ROWS},()=>Array(COLS).fill(0));}
 function randPiece(){const p=PIECES[Math.floor(Math.random()*PIECES.length)];return{shape:p.shape.map(r=>[...r]),color:p.color,x:Math.floor(COLS/2)-Math.floor(p.shape[0].length/2),y:0};}
+function update(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('lines').textContent=lines;
+  document.getElementById('level').textContent=level;
+}
 function start(){board=newBoard();cur=randPiece();next=randPiece();score=0;lines=0;level=1;update();clearInterval(loop);loop=setInterval(tick,500);}
 function tick(){if(!move(0,1))place();}
 function move(dx,dy){
@@ -75,9 +80,7 @@ function place(){
   let cleared=0;
   for(let r=ROWS-1;r>=0;r--){if(board[r].every(c=>c)){board.splice(r,1);board.unshift(Array(COLS).fill(0));cleared++;r++;}}
   if(cleared){lines+=cleared;score+=cleared*100*level;level=Math.floor(lines/10)+1;clearInterval(loop);loop=setInterval(tick,Math.max(100,500-level*40));}
-  document.getElementById('score').textContent=score;
-  document.getElementById('lines').textContent=lines;
-  document.getElementById('level').textContent=level;
+  update();
   cur=next;next=randPiece();
   if(!valid(cur.shape,cur.x,cur.y)){clearInterval(loop);alert('Game Over! Score: '+score);start();}
   draw();

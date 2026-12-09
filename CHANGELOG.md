@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The Tetris web app starts when the page loads. `start()` called an `update()` function that
+  did not exist, so it stopped with `ReferenceError: update is not defined` before it started the
+  drop timer: pieces never fell, and the same happened when the game restarted after game over.
+  `update()` now writes the score, lines and level to the header.
 - `generate_apps_json.py` sets `meta.total_apps`. It built `meta` with `version`,
   `lastUpdated`, `org` and `hubUrl` but never `total_apps`, so a freshly generated
   `data/apps.json` failed the project's own validator.
