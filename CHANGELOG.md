@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The Minesweeper web app ends the game when it is won. `checkWin()` showed the "You Win" alert
+  without setting `gameOver`, and the flood fill that opens empty cells calls it once per cell it
+  opens, so a game won by opening an empty area showed the alert again for each of those cells.
+  The board also stayed live after a win: clicking a mine that was still closed showed
+  "Game Over", and mines could still be flagged.
 - `generate_apps_json.py` sets `meta.total_apps`. It built `meta` with `version`,
   `lastUpdated`, `org` and `hubUrl` but never `total_apps`, so a freshly generated
   `data/apps.json` failed the project's own validator.
