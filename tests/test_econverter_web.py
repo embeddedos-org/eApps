@@ -119,3 +119,30 @@ def test_econverter_result_is_a_valid_number_input_value():
     # toVal is <input type="number">: no dangling "." and no "1.e+6".
     for shown in run_cases(CASES):
         assert re.fullmatch(r"-?\d+(\.\d*[1-9])?(e[+-]\d+)?", shown), shown
+
+
+# A mile is 5280 ft and an acre is 43560 ft² by definition, and the yard and
+# foot rates are exact, so these must come out whole at the 6 digits shown.
+EXACT_CASES = [
+    ("length", 1, "mi", "ft", "5280"),
+    ("length", 1, "mi", "yd", "1760"),
+    ("length", 1, "mi", "in", "63360"),
+    ("length", 1, "km", "mi", "0.621371"),
+    ("length", 1, "mi", "m", "1609.34"),
+    ("area", 1, "acre", "ft²", "43560"),
+    ("area", 1, "acre", "in²", "6.27264e+6"),
+    ("area", 1, "in²", "ft²", "0.00694444"),
+    ("area", 1, "ft²", "in²", "144"),
+    ("area", 1, "acre", "m²", "4046.86"),
+]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_econverter_imperial_units_are_exact():
+    got = run_cases(EXACT_CASES)
+    failures = [
+        f"{value} {frm} -> {to}: shows {shown!r}, expected {expected!r}"
+        for (_, value, frm, to, expected), shown in zip(EXACT_CASES, got)
+        if shown != expected
+    ]
+    assert not failures, "\n".join(failures)

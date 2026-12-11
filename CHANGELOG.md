@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eConverter web app shows whole results for miles and acres. It used rounded rates for the
+  mile (1609.34 m), the square foot (0.092903 m²) and the acre (4046.86 m²), so 1 mi showed as
+  5279.99 ft, 1 acre as 43560.1 ft² and 1 km as 0.621373 mi. The rates are now the exact
+  definitions (1609.344 m, 0.09290304 m², 4046.8564224 m²): 5280 ft, 43560 ft², 0.621371 mi.
 - The Minesweeper web app ends the game when it is won. `checkWin()` showed the "You Win" alert
   without setting `gameOver`, and the flood fill that opens empty cells calls it once per cell it
   opens, so a game won by opening an empty area showed the alert again for each of those cells.
