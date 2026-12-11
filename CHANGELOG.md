@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The Minesweeper web app ends the game when it is won. `checkWin()` showed the "You Win" alert
+  without setting `gameOver`, and the flood fill that opens empty cells calls it once per cell it
+  opens, so a game won by opening an empty area showed the alert again for each of those cells.
+  The board also stayed live after a win: clicking a mine that was still closed showed
+  "Game Over", and mines could still be flagged.
 - Two turns pressed within one move no longer reverse the Snake web app into itself. `setDir()`
   checked each turn against the current direction and replaced it at once, so moving right and
   pressing Up then Left before the next move set the direction to left, and the next move ran the
