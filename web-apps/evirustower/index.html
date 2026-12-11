@@ -79,9 +79,16 @@ function update(){
   bullets.forEach(b=>{
     const dx=b.tx.x-b.x,dy=b.tx.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
     if(d<b.speed){
-      if(b.splash){enemies.forEach(e=>{if(dist(e,b.tx)<b.splash*SZ){e.hp-=b.damage;}});}
-      else b.tx.hp-=b.damage;
-      if(b.tx.hp<=0){score+=10;document.getElementById('score').textContent=score;gold+=5;document.getElementById('gold').textContent=gold;}
+      // Pay for each virus this hit destroys: not again when a later bullet
+      // lands on one that is already destroyed (several can be flying at it),
+      // not for one that already got through, and also for one that splash
+      // damage destroys next to the target.
+      const hit=b.splash?enemies.filter(e=>dist(e,b.tx)<b.splash*SZ):[b.tx];
+      hit.forEach(e=>{
+        const alive=e.hp>0&&!e.dead;
+        e.hp-=b.damage;
+        if(alive&&e.hp<=0){score+=10;document.getElementById('score').textContent=score;gold+=5;document.getElementById('gold').textContent=gold;}
+      });
       b.dead=true;
     }else{b.x+=dx/d*b.speed;b.y+=dy/d*b.speed;}
   });

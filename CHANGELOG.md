@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eVirus Tower Defense web app pays 10 points and 5 gold once for each virus destroyed. A
+  bullet that landed on a virus another bullet had already destroyed paid again, as did one that
+  landed on a virus that had already got through, so towers firing together at the same virus
+  inflated the score and gold; a virus destroyed by splash damage next to the target paid nothing.
 - The Minesweeper web app ends the game when it is won. `checkWin()` showed the "You Win" alert
   without setting `gameOver`, and the flood fill that opens empty cells calls it once per cell it
   opens, so a game won by opening an empty area showed the alert again for each of those cells.
