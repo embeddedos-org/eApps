@@ -134,7 +134,10 @@ footer{padding:12px 20px;text-align:center;font-size:11px;color:#94a3b8;border-t
 
 const canvas=document.getElementById('paintCanvas'),ctx=canvas.getContext('2d');
 let tool='pen',drawing=false,startX,startY,snapshot;
-function resize(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);}
+// Setting the canvas size clears it, so keep the picture across a resize (after the
+// first sizing, which starts the blank page). A smaller window crops it.
+let sized=false;
+function resize(){const picture=sized&&canvas.width&&canvas.height?ctx.getImageData(0,0,canvas.width,canvas.height):null;canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);if(picture)ctx.putImageData(picture,0,0);sized=true;}
 window.addEventListener('resize',resize);resize();
 function getPos(e){const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
 function startDraw(e){drawing=true;const p=getPos(e);startX=p.x;startY=p.y;snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);if(tool==='pen'||tool==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y);}}

@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
+  canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
+  phone or tablet turned on its side) erased the drawing. The picture is now copied before the
+  canvas is resized and put back afterwards; a smaller window crops it.
 - Two turns pressed within one move no longer reverse the Snake web app into itself. `setDir()`
   checked each turn against the current direction and replaced it at once, so moving right and
   pressing Up then Left before the next move set the direction to left, and the next move ran the
