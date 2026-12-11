@@ -47,11 +47,11 @@ canvas{border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.15);background:#1e29
 </div>
 <script>
 const C=document.getElementById('c'),ctx=C.getContext('2d'),CELL=20,COLS=16,ROWS=16;
-let snake,dir,food,score,loop,running=false;
+let snake,dir,food,score,loop,running=false,turns=[];
 function startGame(){
   document.getElementById('overlay').style.display='none';
   snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];
-  dir={x:1,y:0};score=0;
+  dir={x:1,y:0};turns=[];score=0;
   document.getElementById('score').textContent=0;
   placeFood();running=true;
   clearInterval(loop);loop=setInterval(tick,130);
@@ -60,8 +60,12 @@ function placeFood(){
   do{food={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}
   while(snake.some(s=>s.x===food.x&&s.y===food.y));
 }
-function setDir(x,y){if(!running)return;if(x&&!dir.x)dir={x,y};if(y&&!dir.y)dir={x,y};}
+// Turns wait for the next move: each is checked against the one before it, not
+// against dir, so two quick turns cannot add up to a reversal into the body.
+function setDir(x,y){if(!running)return;const last=turns.length?turns[turns.length-1]:dir;
+  if(turns.length<2&&((x&&!last.x)||(y&&!last.y)))turns.push({x,y});}
 function tick(){
+  if(turns.length)dir=turns.shift();
   const head={x:(snake[0].x+dir.x+COLS)%COLS,y:(snake[0].y+dir.y+ROWS)%ROWS};
   if(snake.some(s=>s.x===head.x&&s.y===head.y)){
     running=false;clearInterval(loop);
