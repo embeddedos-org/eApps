@@ -48,6 +48,8 @@ jobs:
         run: python3 -m pytest tests/test_econverter_web.py -v
       - name: Snake web-app regression tests
         run: python3 -m pytest tests/test_snake_web.py -v
+      - name: Minesweeper web-app regression tests
+        run: python3 -m pytest tests/test_minesweeper_web.py -v
   build:
     name: Native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
