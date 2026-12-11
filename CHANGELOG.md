@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- A placement in the eBlocks web app that fills a row and a column at once clears both.
+  `checkLines()` cleared the full rows before it looked at the columns, which emptied the cell
+  the column shared with the row, so the column stayed on the board and was not scored. Full
+  rows and columns are now found first and then cleared together.
 - Two turns pressed within one move no longer reverse the Snake web app into itself. `setDir()`
   checked each turn against the current direction and replaced it at once, so moving right and
   pressing Up then Left before the next move set the direction to left, and the next move ran the

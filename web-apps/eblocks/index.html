@@ -42,9 +42,14 @@ function newGame(){grid=Array.from({length:GRID},()=>Array(GRID).fill(0));score=
 function canPlace(piece,gr,gc){return piece.cells.every(([r,c])=>{const nr=gr+r,nc=gc+c;return nr>=0&&nr<GRID&&nc>=0&&nc<GRID&&!grid[nr][nc];});}
 function place(piece,gr,gc){piece.cells.forEach(([r,c])=>grid[gr+r][gc+c]=piece.color);checkLines();}
 function checkLines(){
-  let cleared=0;
-  for(let r=0;r<GRID;r++)if(grid[r].every(c=>c)){grid[r]=Array(GRID).fill(0);cleared++;}
-  for(let c=0;c<GRID;c++)if(grid.every(r=>r[c])){grid.forEach(r=>r[c]=0);cleared++;}
+  // Find every full row and column first: clearing a row before checking the
+  // columns would empty the cell a full column shares with it.
+  const rows=[],cols=[];
+  for(let r=0;r<GRID;r++)if(grid[r].every(c=>c))rows.push(r);
+  for(let c=0;c<GRID;c++)if(grid.every(r=>r[c]))cols.push(c);
+  rows.forEach(r=>{grid[r]=Array(GRID).fill(0);});
+  cols.forEach(c=>{grid.forEach(r=>r[c]=0);});
+  const cleared=rows.length+cols.length;
   if(cleared){score+=cleared*10*cleared;document.getElementById('score').textContent=score;}
 }
 function getCell(px,py){const c=Math.floor((px-OX)/SZ),r=Math.floor((py-OY)/SZ);return{r,c};}
