@@ -127,7 +127,6 @@ function draw(){
 }
 function gameLoop(){update();draw();requestAnimationFrame(gameLoop);}
 C.addEventListener('click',e=>{
-  if(selectedType==='start'){startWave();return;}
   const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
   const gc=Math.floor(x/SZ),gr=Math.floor(y/SZ);
   if(PATH_SET.has(`${gr},${gc}`))return;
@@ -137,6 +136,7 @@ C.addEventListener('click',e=>{
   towers.push({x:gc*SZ+SZ/2,y:gr*SZ+SZ/2,gc,gr,type:selectedType,cooldown:0});
 });
 document.querySelectorAll('.tower-btn').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.type==='start'){startWave();return;}
   document.querySelectorAll('.tower-btn').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');selectedType=b.dataset.type;
 }));

@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The Start Wave button in the eVirus Tower Defense web app starts the wave. The button only
+  selected a "start" tool and the wave began on the next click on the grid, so pressing it did
+  nothing on its own, and while it was selected a grid click could not build a tower. The button
+  now starts the wave itself and leaves the selected tower as it was.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -63,7 +63,7 @@ let result;
 if (scenario.kind === 'wave') {
   for (const [type, row, col] of scenario.towers) { pick(type); clickCanvas(row, col); }
   const goldAfterBuild = get('gold');
-  pick('start'); clickCanvas(0, 0);
+  pick('start');
   let frames = 0;
   while (get('wave') === 1 && frames < 20000) {
     vm.runInContext('update()', context);
@@ -73,6 +73,17 @@ if (scenario.kind === 'wave') {
     frames, wave: get('wave'), score: get('score'), gold: get('gold'), lives: get('lives'),
     goldAfterBuild, spawned: get('spawnCount'), alerts,
     scoreText: String(el('score').textContent), goldText: String(el('gold').textContent),
+  };
+} else if (scenario.kind === 'start') {
+  // Press Start Wave, then click an empty cell beside the path.
+  pick('start');
+  const afterButton = { waveRunning: get('waveRunning'), selected: get('selectedType') };
+  for (let i = 0; i < 200; i++) vm.runInContext('update()', context);
+  const spawnedAfterFrames = get('spawnCount');
+  clickCanvas(3, 3);
+  result = {
+    afterButton, spawnedAfterFrames,
+    towers: get('towers.length'), gold: get('gold'),
   };
 } else {
   // A hand-made frame: viruses and a bullet about to land.
@@ -127,6 +138,23 @@ def test_each_virus_pays_once(layout):
     assert r["score"] == 10 * destroyed, r
     assert r["gold"] == r["goldAfterBuild"] + 5 * destroyed + 30, r
     assert r["scoreText"] == str(r["score"]) and r["goldText"] == str(r["gold"]), r
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_start_wave_button_starts_the_wave():
+    r = run({"kind": "start"})
+    assert r["afterButton"]["waveRunning"] is True, r
+    assert r["spawnedAfterFrames"] > 0, r  # viruses arrive without a grid click
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_grid_click_after_start_wave_places_a_tower():
+    # Start Wave does not take over the tower selection, so the next click on
+    # the grid builds the tower that was selected (basic, 30 gold).
+    r = run({"kind": "start"})
+    assert r["afterButton"]["selected"] == "basic", r
+    assert r["towers"] == 1, r
+    assert r["gold"] == 120, r
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
