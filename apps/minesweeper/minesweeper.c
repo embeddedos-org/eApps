@@ -3,6 +3,7 @@
 #include "minesweeper.h"
 #include <stdbool.h>
 #include <string.h>
+#include <time.h>
 
 #define MS_W 9
 #define MS_H 9
@@ -23,7 +24,10 @@ static bool minesweeper_init(lv_obj_t *parent) {
     memset(&ctx, 0, sizeof(ctx));
     /* place mines */
     int placed = 0;
-    uint32_t seed = 12345;
+    /* Seed from the wall clock and LVGL's millisecond tick: the first differs
+     * between games seconds apart, the second within the same second. */
+    uint32_t seed = (uint32_t)time(NULL) ^ lv_tick_get();
+    if (seed == 0) seed = 12345;
     while (placed < MS_MINES) {
         seed = seed * 1103515245 + 12345;
         int r = (seed >> 16) % MS_H;

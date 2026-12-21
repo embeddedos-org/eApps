@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Dice Roller and Minesweeper no longer repeat themselves on every launch. Both
+  seeded their random numbers with a constant (42 and 12345), so every launch rolled the same
+  dice (`5 3 5 4 3 5 6 1` each time) and every game had the same mines. The seed now comes from
+  the wall clock mixed with LVGL's millisecond tick, and is never zero.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
