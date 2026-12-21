@@ -11,7 +11,7 @@ Thank you for your interest in contributing to eApps! This document provides gui
 git clone https://github.com/embeddedos-org/eApps.git
 cd eApps
 git submodule update --init --recursive
-cmake -B build -DEAPPS_PORT=sdl2 -DBUILD_TESTING=ON
+cmake -B build -DBUILD_TESTING=ON
 cmake --build build
 ```
 
@@ -35,6 +35,7 @@ ctest --test-dir build --output-on-failure
 
 ```bash
 clang-format -i core/**/*.c core/**/*.h apps/**/*.c apps/**/*.h
+cmake -B build -DEAPPS_ENABLE_CPPCHECK=ON
 cmake --build build --target cppcheck
 ```
 
@@ -45,7 +46,7 @@ cmake --build build --target cppcheck
 - Maintain test coverage above 70%
 
 ```bash
-cmake -B build -DEAPPS_PORT=sdl2 -DBUILD_TESTING=ON
+cmake -B build -DBUILD_TESTING=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```

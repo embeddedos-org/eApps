@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- The build commands in `CONTRIBUTING.md` and `docs/wiki/Development.md` work as written.
+  `cmake --build build --target cppcheck` stopped with "No rule to make target 'cppcheck'"
+  because `cmake/cppcheck.cmake` was never included, and `-DEAPPS_PORT=sdl2` was an option
+  nothing reads (CMake warned it was unused). The top-level `CMakeLists.txt` now includes
+  `cmake/cppcheck.cmake`, so `-DEAPPS_ENABLE_CPPCHECK=ON` adds the `cppcheck` target, and the
+  docs drop `-DEAPPS_PORT=sdl2` and show the option the target needs.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
