@@ -150,7 +150,7 @@ function setMode(m){
 }
 document.getElementById('timerStart').addEventListener('click',()=>{
   if(!running){running=true;document.getElementById('timerStart').textContent='Pause';
-    interval=setInterval(()=>{if(secs<=0){clearInterval(interval);running=false;sessions++;document.getElementById('sessionCount').textContent=sessions;document.getElementById('timerStart').textContent='Start';if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('eTimer',{body:MODES[mode].label+' complete!'});}catch(e){}}setMode(mode);return;}secs--;document.getElementById('timerDisplay').textContent=fmt(secs);updateCircle();},1000);
+    interval=setInterval(()=>{if(secs<=0){clearInterval(interval);running=false;if(mode==='pomodoro')sessions++;document.getElementById('sessionCount').textContent=sessions;document.getElementById('timerStart').textContent='Start';if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('eTimer',{body:MODES[mode].label+' complete!'});}catch(e){}}setMode(mode);return;}secs--;document.getElementById('timerDisplay').textContent=fmt(secs);updateCircle();},1000);
   }else{running=false;clearInterval(interval);document.getElementById('timerStart').textContent='Resume';}
 });
 document.getElementById('timerReset').addEventListener('click',()=>setMode(mode));
