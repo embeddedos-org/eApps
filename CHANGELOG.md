@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The app registry refuses an app without an id, and a second app with an id already taken.
+  `eapps_registry_register` checked only for a missing info or lifecycle, so an app with a NULL
+  id was stored and the next `eapps_registry_find` crashed in `strcmp`, and registering the same
+  id twice stored both, leaving the second unreachable by id. Both now return `false`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
