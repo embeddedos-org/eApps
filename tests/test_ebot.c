@@ -11,8 +11,9 @@
 #include <unistd.h>
 
 /* Listen on 127.0.0.1 (any free port) and fork a child that answers one
- * request with `body`, then exits. Returns the child's pid, or -1. */
-static pid_t serve_once(const char *body, uint16_t *port) {
+ * request with `status` (e.g. "200 OK") and `body`, then exits. Returns the
+ * child's pid, or -1. */
+static pid_t serve_status(const char *status, const char *body, uint16_t *port) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0)
         return -1;
@@ -49,14 +50,19 @@ static pid_t serve_once(const char *body, uint16_t *port) {
         }
         char head[128];
         int hl = snprintf(head, sizeof(head),
-                          "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
-                          "Content-Length: %zu\r\nConnection: close\r\n\r\n", strlen(body));
+                          "HTTP/1.1 %s\r\nContent-Type: application/json\r\n"
+                          "Content-Length: %zu\r\nConnection: close\r\n\r\n", status,
+                          strlen(body));
         send(c, head, (size_t)hl, 0);
         send(c, body, strlen(body), 0);
         close(c);
     }
     close(fd);
     _exit(0);
+}
+
+static pid_t serve_once(const char *body, uint16_t *port) {
+    return serve_status("200 OK", body, port);
 }
 
 static void reap(pid_t pid) {
@@ -115,8 +121,54 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* A non-2xx reply used to be shown as the bot's answer and counted as a
+ * successful request. */
+static void test_http_error_is_an_error(void) {
+    TEST_SUITE("an HTTP error status is reported as an error, not a reply");
+    static ebot_state_t s;
+    uint16_t port = 0;
+    pid_t pid = serve_status("500 Internal Server Error", "{\"error\":\"model crashed\"}", &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+    ebot_state_init(&s, "127.0.0.1", port);
+    int rc = ebot_send_message(&s, "hello");
+    reap(pid);
+    ebot_message_t *last = &s.messages[s.msg_count - 1];
+    ASSERT_EQ(rc, -1, "send_message fails on HTTP 500");
+    ASSERT_EQ(last->type, EBOT_MSG_ERROR, "last message is an error");
+    ASSERT_STR_EQ(last->text, "EAI server error (HTTP 500): model crashed",
+                  "error names the status and the server's message");
+    ASSERT_EQ(s.total_requests, 0, "failed request not counted");
+
+    pid = serve_status("404 Not Found", "not here", &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+    s.port = port;
+    rc = ebot_complete(&s, "hello");
+    reap(pid);
+    last = &s.messages[s.msg_count - 1];
+    ASSERT_EQ(rc, -1, "complete fails on HTTP 404");
+    ASSERT_EQ(last->type, EBOT_MSG_ERROR, "last message is an error");
+    ASSERT_STR_EQ(last->text, "EAI server error (HTTP 404).", "error names the status");
+
+    pid = serve_status("503 Service Unavailable",
+                       "{\"models\":[{\"name\":\"stale\",\"tier\":\"x\",\"params\":\"1B\"}]}",
+                       &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+    s.port = port;
+    rc = ebot_fetch_models(&s);
+    reap(pid);
+    ASSERT_EQ(rc, -1, "fetch_models fails on HTTP 503");
+    ASSERT_EQ(s.model_count, 0, "no models taken from an error reply");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_http_error_is_an_error();
     TEST_EXIT();
 }

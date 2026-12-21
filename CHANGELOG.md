@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eBot reports an HTTP error from the EAI server as an error instead of showing it as the bot's
+  reply. The status line was never read, so a `500` answering `{"error":"model crashed"}` was
+  added to the chat as a bot message and counted as a request, and an error page from `/v1/models`
+  or `/v1/tools` could fill the lists. A reply outside 2xx now fails the request, and the chat
+  shows `EAI server error (HTTP 500): model crashed` (the server's `error` text when it sends one).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
