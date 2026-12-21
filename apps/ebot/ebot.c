@@ -107,6 +107,36 @@ static const char *json_get_string(const char *json, const char *key,
     return NULL;
 }
 
+/* ── Escape text for use inside a JSON string literal ──
+ * '"' and '\\' get a backslash; control characters (< 0x20) become \n, \r,
+ * \t, \b, \f or \u00XX. Other bytes, UTF-8 included, are copied as is. An
+ * escape sequence is never split: if the next one does not fit, the text is
+ * cut before it, so `out` is always a valid JSON string body. */
+static void json_escape(char *out, size_t out_len, const char *in) {
+    size_t o = 0;
+    for (; *in; in++) {
+        unsigned char c = (unsigned char)*in;
+        char esc[8];
+        size_t n;
+        if (c == '"' || c == '\\') {
+            esc[0] = '\\'; esc[1] = (char)c; n = 2;
+        } else if (c == '\n') { memcpy(esc, "\\n", 2); n = 2;
+        } else if (c == '\r') { memcpy(esc, "\\r", 2); n = 2;
+        } else if (c == '\t') { memcpy(esc, "\\t", 2); n = 2;
+        } else if (c == '\b') { memcpy(esc, "\\b", 2); n = 2;
+        } else if (c == '\f') { memcpy(esc, "\\f", 2); n = 2;
+        } else if (c < 0x20) {
+            snprintf(esc, sizeof(esc), "\\u%04x", c); n = 6;
+        } else {
+            esc[0] = (char)c; n = 1;
+        }
+        if (o + n >= out_len) break;
+        memcpy(out + o, esc, n);
+        o += n;
+    }
+    out[o] = '\0';
+}
+
 /* ── Add a message to chat history ── */
 static void ebot_add_message(ebot_state_t *s, ebot_msg_type_t type,
                               const char *text) {
@@ -148,7 +178,9 @@ int ebot_send_message(ebot_state_t *state, const char *message) {
     ebot_add_message(state, EBOT_MSG_USER, message);
 
     char body[8192];
-    snprintf(body, sizeof(body), "{\"message\":\"%s\"}", message);
+    int n = snprintf(body, sizeof(body), "{\"message\":\"");
+    json_escape(body + n, sizeof(body) - n - 2, message);  /* 2: the closing "} */
+    strcat(body, "\"}");
 
     char *response = (char *)malloc(EBOT_RESPONSE_BUF);
     if (!response) return -1;
@@ -187,7 +219,9 @@ int ebot_complete(ebot_state_t *state, const char *prompt) {
     ebot_add_message(state, EBOT_MSG_USER, prompt);
 
     char body[8192];
-    snprintf(body, sizeof(body), "{\"prompt\":\"%s\"}", prompt);
+    int n = snprintf(body, sizeof(body), "{\"prompt\":\"");
+    json_escape(body + n, sizeof(body) - n - 2, prompt);  /* 2: the closing "} */
+    strcat(body, "\"}");
 
     char *response = (char *)malloc(EBOT_RESPONSE_BUF);
     if (!response) return -1;

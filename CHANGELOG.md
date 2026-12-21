@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- A chat message or completion prompt containing a quote, a backslash or a line break is now sent
+  to the EAI server as valid JSON by the native eBot client. The text was pasted into the request
+  body with no escaping, so `say "hi"\ please` went out as `{"message":"say "hi"\ please"}`, which
+  the server cannot parse. Quotes, backslashes and control characters are now escaped.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
