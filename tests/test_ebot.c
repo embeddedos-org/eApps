@@ -115,8 +115,65 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* Run ebot_cli_main with stderr captured into err (NUL-terminated). */
+static int run_cli(int argc, char **argv, char *err, size_t errlen) {
+    fflush(stderr);
+    int saved = dup(STDERR_FILENO);
+    FILE *tmp = tmpfile();
+    if (saved < 0 || !tmp) {
+        if (saved >= 0)
+            close(saved);
+        if (tmp)
+            fclose(tmp);
+        err[0] = '\0';
+        return -100;
+    }
+    dup2(fileno(tmp), STDERR_FILENO);
+    int rc = ebot_cli_main(argc, argv);
+    fflush(stderr);
+    dup2(saved, STDERR_FILENO);
+    close(saved);
+    rewind(tmp);
+    size_t n = fread(err, 1, errlen - 1, tmp);
+    err[n] = '\0';
+    fclose(tmp);
+    return rc;
+}
+
+/* --port went through atoi and a uint16_t cast, so 70000 became 4464 and
+ * "abc" became 0 (then the default port), with no error. */
+static void test_cli_rejects_bad_port(void) {
+    TEST_SUITE("ebot --port rejects values outside 1-65535");
+    const char *bad[] = {"70000", "abc", "0", "-1", "8080x", "", "65536"};
+    char err[512];
+    for (size_t k = 0; k < sizeof(bad) / sizeof(bad[0]); k++) {
+        char *argv[] = {"ebot", "--port", (char *)bad[k], "status", NULL};
+        int rc = run_cli(4, argv, err, sizeof(err));
+        char what[96];
+        snprintf(what, sizeof(what), "--port '%s' exits 1", bad[k]);
+        ASSERT_EQ(rc, 1, what);
+        snprintf(what, sizeof(what), "--port '%s' says the port is invalid", bad[k]);
+        ASSERT_TRUE(strstr(err, "invalid port") != NULL, what);
+    }
+
+    /* A valid port is used as given. */
+    const char *body = "{\"total_requests\":\"7\"}";
+    uint16_t port = 0;
+    pid_t pid = serve_once(body, &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+    char portstr[8];
+    snprintf(portstr, sizeof(portstr), "%u", (unsigned)port);
+    char *argv[] = {"ebot", "--host", "127.0.0.1", "--port", portstr, "status", NULL};
+    int rc = run_cli(6, argv, err, sizeof(err));
+    reap(pid);
+    ASSERT_EQ(rc, 0, "a valid --port reaches the server");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_cli_rejects_bad_port();
     TEST_EXIT();
 }

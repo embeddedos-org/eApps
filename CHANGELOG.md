@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `ebot --port` rejects a value that is not a port. It was read with `atoi()` and cast to 16 bits,
+  so `--port 70000` connected to port 4464, `--port abc` and `--port 0` fell back to the default
+  port, and the error then named a port nobody asked for. Anything other than a whole number from
+  1 to 65535 now stops with `Error: invalid port '<value>' (expected 1-65535)`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

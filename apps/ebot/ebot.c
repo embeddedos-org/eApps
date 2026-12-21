@@ -421,7 +421,14 @@ int ebot_cli_main(int argc, char **argv) {
             host = argv[++i];
             cmd_idx = i + 1;
         } else if (strcmp(argv[i], "--port") == 0 && i + 1 < argc) {
-            port = (uint16_t)atoi(argv[++i]);
+            const char *arg = argv[++i];
+            char *end;
+            long v = strtol(arg, &end, 10);
+            if (end == arg || *end != '\0' || v < 1 || v > 65535) {
+                fprintf(stderr, "Error: invalid port '%s' (expected 1-65535)\n", arg);
+                return 1;
+            }
+            port = (uint16_t)v;
             cmd_idx = i + 1;
         } else if (strcmp(argv[i], "--help") == 0) {
             ebot_cli_usage();
