@@ -169,3 +169,72 @@ def test_restart_clears_a_nonzero_score():
         "the restarted game kept the previous score"
     assert out["linesAfterRestart"] == "0", \
         "the restarted game kept the previous line count"
+
+
+# Next preview: every piece must be drawn whole inside the 80x80 "next"
+# canvas and centred in it. Math.random is fixed so that randPiece() returns
+# PIECES[i] for both the current and the next piece, one run per piece.
+PREVIEW_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const [htmlPath, pieceCount] = process.argv.slice(1);  // node -e: argv[0] is node
+const html = fs.readFileSync(htmlPath, 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+const results = [];
+for (let i = 0; i < Number(pieceCount); i++) {
+  const rects = [];
+  const nextCtx = {
+    fillStyle: '',
+    fillRect(x, y, w, h) { rects.push({ style: this.fillStyle, x, y, w, h }); },
+  };
+  const ctx2d = new Proxy({}, { get: () => () => {}, set: () => true });
+  const els = {};
+  const el = id => (els[id] = els[id] || {
+    id, textContent: '', width: id === 'next' ? 80 : 200,
+    height: id === 'next' ? 80 : 400,
+    getContext: () => (id === 'next' ? nextCtx : ctx2d), addEventListener() {},
+  });
+  const fixedMath = Object.create(Math);
+  fixedMath.random = () => (i + 0.5) / Number(pieceCount);
+  const sandbox = {
+    document: { getElementById: el, addEventListener() {} },
+    navigator: {}, console, Math: fixedMath,
+    setInterval() { return 1; }, clearInterval() {}, alert() {},
+  };
+  vm.runInContext(script, vm.createContext(sandbox));
+  sandbox.draw();
+  // The last background fill starts the final preview; cells follow it.
+  let bg = -1;
+  rects.forEach((r, k) => { if (r.x === 0 && r.y === 0 && r.w === 80 && r.h === 80) bg = k; });
+  results.push(rects.slice(bg + 1).map(r => [r.x, r.y, r.w, r.h]));
+}
+process.stdout.write(JSON.stringify(results));
+"""
+
+PIECE_COUNT = 7
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_next_preview_draws_every_piece_whole_and_centred():
+    proc = subprocess.run(
+        [NODE, "-e", PREVIEW_HARNESS, str(HTML), str(PIECE_COUNT)],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    previews = json.loads(proc.stdout)
+    assert len(previews) == PIECE_COUNT
+    for piece, cells in enumerate(previews):
+        assert cells, f"piece {piece}: nothing drawn in the preview"
+        left = min(x for x, _, _, _ in cells)
+        top = min(y for _, y, _, _ in cells)
+        right = max(x + w for x, _, w, _ in cells)
+        bottom = max(y + h for _, y, _, h in cells)
+        assert left >= 0 and top >= 0 and right <= 80 and bottom <= 80, \
+            f"piece {piece}: cells {cells} leave the 80x80 preview"
+        # Centred to the pixel: the margins differ by at most the 1 px that
+        # an odd leftover width cannot split evenly.
+        assert abs(left - (80 - right)) <= 1, \
+            f"piece {piece}: not centred horizontally ({left} vs {80 - right})"
+        assert abs(top - (80 - bottom)) <= 1, \
+            f"piece {piece}: not centred vertically ({top} vs {80 - bottom})"

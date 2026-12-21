@@ -98,7 +98,7 @@ function draw(){
   }));
   // Next
   nctx.fillStyle='#f8fafc';nctx.fillRect(0,0,80,80);
-  const ox=Math.floor((4-next.shape[0].length)/2)*SZ+10,oy=Math.floor((4-next.shape.length)/2)*SZ+10;
+  const ox=Math.floor((80-next.shape[0].length*SZ+2)/2),oy=Math.floor((80-next.shape.length*SZ+2)/2);
   next.shape.forEach((row,dy)=>row.forEach((v,dx)=>{if(v){nctx.fillStyle=next.color;nctx.fillRect(ox+dx*SZ,oy+dy*SZ,SZ-2,SZ-2);}}));
 }
 document.addEventListener('keydown',e=>{
