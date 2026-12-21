@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Setting a PIN on an unlocked eWiFi vault no longer blanks its passwords, and changing a saved
+  password sticks. `ewifi_vault_set_pin()` obfuscated every entry but left the vault unlocked, so
+  auto-connect read empty passwords until the next lock and unlock; and an update to an
+  obfuscated entry kept the old ciphertext marked live, so the next unlock brought the old
+  password back and the new one was never obfuscated. Entries of an unlocked vault now stay
+  readable until `ewifi_vault_lock()`, and an update replaces the stored secret.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

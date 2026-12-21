@@ -439,7 +439,11 @@ bool ewifi_extract_password_for_ssid(const char *ssid, ewifi_saved_cred_t *out);
 void ewifi_vault_init(ewifi_vault_t *v);
 
 /**
- * @brief Set the master PIN and obfuscate stored entries.
+ * @brief Set or change the master PIN.
+ *
+ * On an unlocked vault the entries stay readable (any obfuscated under the
+ * previous PIN are restored first); ewifi_vault_lock() obfuscates them under
+ * the new PIN.
  * @param v   Vault.
  * @param pin PIN, at least 4 and under EWIFI_PIN_MAX characters.
  * @return false if @p pin is NULL or out of range.
