@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eBirds web app ends the game when the bird touches the ground. The fall was checked against
+  the bottom of the canvas, below the 30 px ground strip, so the bird sank into the ground before
+  the game ended (bottom edge at 488.8 px, ground top at 450 px, measured). The check now uses the
+  top of the ground.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

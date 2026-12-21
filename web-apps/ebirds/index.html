@@ -47,7 +47,7 @@ function loop(){
 function update(){
   if(state!=='play')return;
   bird.vy+=GRAVITY;bird.y+=bird.vy;
-  if(bird.y+bird.r>H||bird.y-bird.r<0){state='dead';if(score>best)best=score;return;}
+  if(bird.y+bird.r>H-30||bird.y-bird.r<0){state='dead';if(score>best)best=score;return;}
   pipes.forEach(p=>{p.x-=PIPE_SPEED;});
   if(!pipes.length||pipes[pipes.length-1].x<W-180)addPipe();
   pipes=pipes.filter(p=>p.x>-PIPE_W);
