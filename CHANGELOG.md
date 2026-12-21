@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eBot gives up on a server that accepts the connection and never answers. `timeout_ms` (30 s)
+  was set but never applied to the socket, so `recv()` waited for as long as the server held the
+  connection open and the chat or CLI command never returned. The timeout now bounds every send
+  and receive, and a receive that times out or fails is reported as an error instead of an empty
+  reply. Connecting is not bounded yet: a refused port still fails at once.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
