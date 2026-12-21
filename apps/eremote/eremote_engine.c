@@ -68,9 +68,13 @@ void eremote_ir_dispatch(const eremote_ir_code_t *code, char *out, int len)
 /* ================================================================
  *  IR CODE DATABASE
  *
- *  Hex codes follow Pronto-style convention.
+ *  NEC hex codes are the four frame bytes in the order sent, each
+ *  written MSB-first although NEC sends each byte LSB-first, so a
+ *  field is the bit-reverse of its hex byte.
  *  Example NEC Power for Samsung: "E0E040BF"
- *    E0 = address byte, E0 = ~address, 40 = command, BF = ~command
+ *    E0 = address 0x07, E0 = address again (Samsung uses extended NEC,
+ *    which sends a second address byte instead of ~address),
+ *    40 = command 0x02, BF = ~command
  * ================================================================ */
 
 static eremote_ir_code_t make_nec(uint8_t addr, uint8_t cmd, const char *hex)
@@ -83,6 +87,14 @@ static eremote_ir_code_t make_nec(uint8_t addr, uint8_t cmd, const char *hex)
     c.nec.command     = cmd;
     c.nec.command_inv = (uint8_t)~cmd;
     snprintf(c.hex_code, sizeof(c.hex_code), "%s", hex);
+    return c;
+}
+
+/* Extended NEC: the second byte repeats the address instead of ~address. */
+static eremote_ir_code_t make_nec_ext(uint8_t addr, uint8_t cmd, const char *hex)
+{
+    eremote_ir_code_t c = make_nec(addr, cmd, hex);
+    c.nec.address_inv = addr;
     return c;
 }
 
@@ -122,11 +134,11 @@ void eremote_ir_db_init(void)
     g_ir_db[i].brand = "Samsung";
     g_ir_db[i].model = "Smart TV";
     g_ir_db[i].type  = EREMOTE_DEV_TV;
-    g_ir_db[i].codes[0] = make_nec(0x07, 0x02, "E0E040BF");
-    g_ir_db[i].codes[1] = make_nec(0x07, 0x07, "E0E0E01F");
-    g_ir_db[i].codes[2] = make_nec(0x07, 0x0B, "E0E0D02F");
-    g_ir_db[i].codes[3] = make_nec(0x07, 0x48, "E0E048B7");
-    g_ir_db[i].codes[4] = make_nec(0x07, 0x08, "E0E008F7");
+    g_ir_db[i].codes[0] = make_nec_ext(0x07, 0x02, "E0E040BF");
+    g_ir_db[i].codes[1] = make_nec_ext(0x07, 0x07, "E0E0E01F");
+    g_ir_db[i].codes[2] = make_nec_ext(0x07, 0x0B, "E0E0D02F");
+    g_ir_db[i].codes[3] = make_nec_ext(0x07, 0x12, "E0E048B7");
+    g_ir_db[i].codes[4] = make_nec_ext(0x07, 0x10, "E0E008F7");
     g_ir_db[i].code_count = 5;
     i++;
 

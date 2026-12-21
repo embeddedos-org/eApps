@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- The eRemote Samsung TV codes now agree with their own address and command fields. Channel up
+  and down carried commands `0x48` and `0x08`, which build `E0E012ED` and `E0E010EF`, while the
+  stored hex is Samsung's real `E0E048B7` and `E0E008F7` (commands `0x12` and `0x10`; NEC sends
+  each byte LSB-first, so a field is the bit-reverse of its hex byte), and every Samsung code set
+  the second address byte to `~address` although Samsung uses extended NEC, which repeats the
+  address. The Samsung Soundbar and Daikin AC entries are unchanged: their hex strings are not
+  NEC frames and match none of their fields, and fixing them needs captures from the real remotes.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
