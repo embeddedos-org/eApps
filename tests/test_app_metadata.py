@@ -38,6 +38,44 @@ def _iter_version_props(node):
             yield from _iter_version_props(v)
 
 
+# Entries whose source folder is not in this repository and has no verified
+# replacement (issue #158). Drop an entry from here when its source is fixed;
+# never add one to make the test pass.
+KNOWN_MISSING_SOURCES = {
+    # No eBrowser privacy/ad-blocker extension exists in the tree.
+    "ebrowser-ext-chrome": "extensions/browser/chrome/",
+    "ebrowser-ext-firefox": "extensions/browser/firefox/",
+    "ebrowser-ext-safari": "extensions/browser/safari/",
+    "ebrowser-ext-edge": "extensions/browser/edge/",
+    "ebrowser-ext-opera": "extensions/browser/opera/",
+    "ebrowser-ext-brave": "extensions/browser/brave/",
+    # No Sublime Text or Neovim package exists in the tree.
+    "eoffice-sublime": "extensions/sublime/",
+    "eoffice-neovim": "extensions/neovim/",
+    "eostudio-sublime": "extensions/sublime/",
+    "eostudio-neovim": "extensions/neovim/",
+    # EoStudio and EoSim moved to their own repositories (#12, #37).
+    "eostudio-android": "desktop-apps/eostudio/",
+    "eostudio-ios": "desktop-apps/eostudio/",
+    "eostudio-desktop": "desktop-apps/eostudio/",
+    "eosim-desktop": "desktop-apps/eosim/",
+    # desktop-apps/eoffice has no server package.
+    "eoffice-server": "desktop-apps/eoffice/packages/server/",
+}
+
+
+class TestCatalogueSources(unittest.TestCase):
+    def test_relative_sources_exist_except_known_gaps(self):
+        import json
+        repo = Path(__file__).resolve().parent.parent
+        with open(repo / "data" / "apps.json", encoding="utf-8") as f:
+            apps = json.load(f)["apps"]
+        missing = {a["id"]: a["source"] for a in apps
+                   if a.get("source") and "://" not in a["source"]
+                   and not (repo / a["source"]).exists()}
+        self.assertEqual(missing, KNOWN_MISSING_SOURCES)
+
+
 class TestValidateApps(unittest.TestCase):
     def test_valid_document_passes(self):
         self.assertEqual(validate(good_doc()), [])
