@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native eTimer can be started again after a countdown ends. At zero the timer stopped but
+  left the button reading Pause and the time at 0, so the next press started a countdown with
+  nothing left that stopped again on its first tick. The button now reads Start when the
+  countdown ends, and pressing it starts a new 5-minute countdown.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
