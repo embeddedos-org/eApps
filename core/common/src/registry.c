@@ -17,7 +17,9 @@ void eapps_registry_deinit(void) {
 }
 
 bool eapps_registry_register(const eapps_app_info_t *info, const eapps_app_lifecycle_t *lc) {
-    if (!info || !lc || s_count >= EAPPS_MAX_APPS) return false;
+    if (!info || !lc || !info->id || s_count >= EAPPS_MAX_APPS) return false;
+    /* find() and get_lifecycle() look apps up by id, so it must be unique. */
+    if (eapps_registry_find(info->id)) return false;
     s_entries[s_count].info = *info;
     s_entries[s_count].lifecycle = *lc;
     s_count++;

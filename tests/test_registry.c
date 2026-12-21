@@ -45,6 +45,17 @@ int main(void) {
     const eapps_app_lifecycle_t *lc = eapps_registry_get_lifecycle("test1");
     EAPPS_ASSERT(lc != NULL && lc->init != NULL, "get lifecycle");
 
+    eapps_app_info_t no_id = { .name="No Id" };
+    EAPPS_ASSERT(eapps_registry_register(&no_id, &lc1) == false, "reject NULL id");
+    EAPPS_ASSERT(eapps_registry_count() == 2, "count unchanged after NULL id");
+    EAPPS_ASSERT(eapps_registry_find("x") == NULL, "find after NULL id rejected");
+
+    eapps_app_info_t dup = { .id="test1", .name="Duplicate" };
+    EAPPS_ASSERT(eapps_registry_register(&dup, &lc1) == false, "reject duplicate id");
+    EAPPS_ASSERT(eapps_registry_count() == 2, "count unchanged after duplicate");
+    e = eapps_registry_find("test1");
+    EAPPS_ASSERT(e != NULL && strcmp(e->info.name, "Test App 1") == 0, "first registration kept");
+
     eapps_registry_deinit();
     EAPPS_ASSERT(eapps_registry_count() == 0, "count after deinit");
 
