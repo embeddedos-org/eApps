@@ -112,3 +112,21 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# Native app behaviour tests. Each test #includes one app's .c file (so it can
+# reach the app's static state) and drives it on a headless LVGL display
+# (lv_headless.h). The app library itself is not linked: its symbols would be
+# defined twice. Only built when the app is, which needs LVGL and the app's
+# EAPPS_BUILD_<CATEGORY> option.
+function(eapps_add_app_test name app)
+    if(TARGET ${app})
+        add_executable(${name} ${name}.c)
+        target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR}/apps/${app})
+        target_link_libraries(${name} PRIVATE eapps_ui)
+        if(NOT MSVC)
+            target_link_libraries(${name} PRIVATE m)
+        endif()
+        add_test(NAME ${name} COMMAND ${name})
+    endif()
+endfunction()
+eapps_add_app_test(test_snake snake)

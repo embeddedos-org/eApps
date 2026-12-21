@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Snake game keeps its length and grows when it eats. `snake_tick()` took a segment
+  off on every move that missed the food and added none on a move that hit it, so the snake
+  shrank to nothing within three ticks and its length went negative (-4 after eight ticks,
+  measured), which also switched off the self-collision check. The length is now unchanged on an
+  ordinary move and goes up by one when the snake eats.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
