@@ -225,10 +225,14 @@ set(CPACK_NSIS_PACKAGE_NAME "eApps Suite")
 set(CPACK_NSIS_URL_INFO_ABOUT "https://github.com/embeddedos-org/eApps")
 set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
 set(CPACK_NSIS_MODIFY_PATH OFF)
+# CPack writes these strings into CPackConfig.cmake inside double quotes
+# without re-escaping them, so each backslash NSIS should see must be written
+# as four here: "\\" would reach CPackConfig.cmake as a lone "\" and break
+# its parsing ("Invalid character escape '\e'") for every generator.
 set(CPACK_NSIS_CREATE_ICONS_EXTRA
-    "CreateShortCut '$SMPROGRAMS\\$STARTMENU_FOLDER\\eApps Suite.lnk' '$INSTDIR\\bin\\eapps_suite.exe'")
+    "CreateShortCut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\eApps Suite.lnk' '$INSTDIR\\\\bin\\\\eapps_suite.exe'")
 set(CPACK_NSIS_DELETE_ICONS_EXTRA
-    "Delete '$SMPROGRAMS\\$STARTMENU_FOLDER\\eApps Suite.lnk'")
+    "Delete '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\eApps Suite.lnk'")
 set(CPACK_NSIS_MUI_FINISHPAGE_RUN "eapps_suite.exe")
 
 # ── macOS (DragNDrop → .dmg) ──
@@ -250,49 +254,3 @@ set(CPACK_RPM_PACKAGE_REQUIRES "SDL2 >= 2.0.14")
 set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
 
 include(CPack)
-
-# ═══════════════════════════════════════════════════════════════
-# CPack — Per-platform Suite installers
-# ═══════════════════════════════════════════════════════════════
-if(EAPPS_BUILD_SUITE AND TARGET eapps_suite)
-    set(CPACK_PACKAGE_NAME "eApps-Suite")
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-    set(CPACK_PACKAGE_VENDOR "EmbeddedOS Project")
-    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "eApps Suite — 41 embedded apps in one launcher")
-    set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/embeddedos-org/eApps")
-    set(CPACK_PACKAGE_CONTACT "embeddedos-org <https://github.com/embeddedos-org>")
-    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
-    set(CPACK_PACKAGE_INSTALL_DIRECTORY "EoS/eApps Suite")
-
-    # ── Windows (NSIS) ──
-    set(CPACK_NSIS_DISPLAY_NAME "eApps Suite ${PROJECT_VERSION}")
-    set(CPACK_NSIS_PACKAGE_NAME "eApps Suite")
-    set(CPACK_NSIS_URL_INFO_ABOUT "https://github.com/embeddedos-org/eApps")
-    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
-    set(CPACK_NSIS_MODIFY_PATH OFF)
-    set(CPACK_NSIS_CREATE_ICONS_EXTRA
-        "CreateShortCut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\eApps Suite.lnk' '$INSTDIR\\\\bin\\\\eapps_suite.exe'")
-    set(CPACK_NSIS_DELETE_ICONS_EXTRA
-        "Delete '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\eApps Suite.lnk'")
-    set(CPACK_NSIS_MUI_FINISHPAGE_RUN "eapps_suite.exe")
-
-    # ── macOS (DragNDrop → .dmg) ──
-    set(CPACK_DMG_VOLUME_NAME "eApps Suite ${PROJECT_VERSION}")
-    set(CPACK_DMG_FORMAT "UDBZ")
-
-    # ── Linux DEB ──
-    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "EmbeddedOS Project")
-    set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
-    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libsdl2-2.0-0 (>= 2.0.14)")
-    set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/embeddedos-org/eApps")
-    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
-
-    # ── Linux RPM ──
-    set(CPACK_RPM_PACKAGE_LICENSE "MIT")
-    set(CPACK_RPM_PACKAGE_GROUP "Applications/System")
-    set(CPACK_RPM_PACKAGE_URL "https://github.com/embeddedos-org/eApps")
-    set(CPACK_RPM_PACKAGE_REQUIRES "SDL2 >= 2.0.14")
-    set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
-
-    include(CPack)
-endif()

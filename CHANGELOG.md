@@ -3,6 +3,16 @@
 ## [Unreleased]
 
 ### Fixed
+- `cpack` no longer stops on its own configuration file. The NSIS Start-menu shortcut strings in the root
+  `CMakeLists.txt` had their backslashes escaped once, so the generated `CPackConfig.cmake`
+  contained `'$SMPROGRAMS\$STARTMENU_FOLDER\eApps Suite.lnk'` inside a quoted CMake string and
+  every generator stopped with `Invalid character escape '\e'` before packaging anything. The
+  backslashes are now escaped for both passes, and the second, duplicated CPack block (it only
+  applied when the `eapps_suite` executable was built, re-included `CPack` with a warning and
+  otherwise set the same values) is removed. A ctest now parses the generated
+  `CPackConfig.cmake` and `CPackSourceConfig.cmake`. A package that installs everything still
+  stops later, at LVGL's absolute `/usr/local/include/lvgl` header install rules; a component
+  package (`-D CPACK_ARCHIVE_COMPONENT_INSTALL=ON`) is produced.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

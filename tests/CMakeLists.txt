@@ -112,3 +112,12 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# cpack reads CPackConfig.cmake back as CMake code before it packages anything,
+# so a string the root CMakeLists.txt escapes wrongly breaks every generator
+# (#201). Parsing the generated files is the cheap part of that check: running
+# cpack itself would also install the whole build.
+foreach(cpack_config CPackConfig CPackSourceConfig)
+    add_test(NAME ${cpack_config}_parses
+        COMMAND ${CMAKE_COMMAND} -P ${CMAKE_BINARY_DIR}/${cpack_config}.cmake)
+endforeach()
