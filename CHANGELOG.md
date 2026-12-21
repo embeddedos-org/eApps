@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- A plain configure builds the native tests, so `ctest` has something to run. Nothing
+  set `BUILD_TESTING`, so unless `-DBUILD_TESTING=ON` was passed the `tests/` directory was never
+  added and `ctest --test-dir build --output-on-failure`, as given in `CLAUDE.md`, printed
+  `No tests were found!!!` and exited 0. `BUILD_TESTING` is now an option that defaults to `ON`
+  for native builds and `OFF` for cross and Emscripten builds, whose test binaries the host
+  cannot run.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
