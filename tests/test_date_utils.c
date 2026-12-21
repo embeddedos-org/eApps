@@ -34,6 +34,12 @@ static void test_time_ago(void) {
 
     eapps_time_ago(now - 7200, buf, sizeof(buf));
     EAPPS_ASSERT(strcmp(buf, "2 hr ago") == 0, "2 hr ago");
+
+    eapps_time_ago(now - 86405, buf, sizeof(buf));
+    EAPPS_ASSERT(strcmp(buf, "1 day ago") == 0, "1 day ago");
+
+    eapps_time_ago(now - 2 * 86400 - 5, buf, sizeof(buf));
+    EAPPS_ASSERT(strcmp(buf, "2 days ago") == 0, "2 days ago");
 }
 
 int main(void) {
