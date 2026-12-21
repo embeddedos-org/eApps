@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_rand_range` works for wide ranges. It computed `max - min + 1` in `int`, which
+  overflows for `0..INT_MAX` and `INT_MIN..INT_MAX` (undefined behaviour; for the full range the
+  divisor wraps to 0, a division by zero). The span is now computed in `long long`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
