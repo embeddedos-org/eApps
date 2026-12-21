@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- A very long run of `-`, `(` or `^` no longer crashes the expression parser. Each sign, bracket
+  or power recursed one level with no limit, so a million `-` in front of `1` overflowed the
+  stack. Nesting deeper than 256 levels is now rejected as a syntax error; ordinary input (100
+  nested brackets, 100 signs) is unaffected.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
