@@ -91,7 +91,7 @@ function getTrayPiece(x,y){
 }
 C.addEventListener('mousedown',e=>{const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const idx=getTrayPiece(x,y);if(idx>=0){dragging=true;dragPiece=pieces[idx];dragX=x;dragY=y;draw();}});
 C.addEventListener('mousemove',e=>{if(!dragging)return;const r=C.getBoundingClientRect();dragX=e.clientX-r.left;dragY=e.clientY-r.top;draw();});
-C.addEventListener('mouseup',e=>{
+window.addEventListener('mouseup',e=>{ // on the window: a release off the canvas must end the drag too
   if(!dragging)return;
   const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
   const {r:gr,c:gc}=getCell(x,y);

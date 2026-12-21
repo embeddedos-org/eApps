@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- A piece dragged off the eBlocks canvas and released there goes back to the tray. The page
+  listened for the button release on the canvas only, so a release anywhere else on the page never
+  ended the drag: the piece kept following the pointer with the button up, and the next plain click
+  on the grid placed it. The release is now handled on the window, so it ends the drag wherever it
+  happens, and a release off the grid returns the piece to the tray.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

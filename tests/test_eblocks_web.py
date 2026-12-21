@@ -1,5 +1,6 @@
 """
-eBlocks web app: a placement that fills a row and a column clears both.
+eBlocks web app: a placement that fills a row and a column clears both, and
+a drag released off the canvas ends there.
 
 The inline script in web-apps/eblocks/index.html is run in Node with a
 minimal DOM and canvas stub. Each case sets up the 8x8 grid, places one
@@ -38,7 +39,8 @@ function run({ filled, piece, at }) {
     getBoundingClientRect: () => ({ left: 0, top: 0 }),
   });
   const document = { getElementById: el, addEventListener: noop };
-  const ctx = vm.createContext({ document, navigator: {}, console, Math, JSON, MouseEvent: function () {} });
+  const window = { addEventListener: noop };
+  const ctx = vm.createContext({ document, window, navigator: {}, console, Math, JSON, MouseEvent: function () {} });
   vm.runInContext(script, ctx);
   ctx.__filled = filled;
   ctx.__piece = { cells: piece, color: '#6366f1' };
@@ -137,3 +139,119 @@ def test_completed_lines_are_cleared(results, name):
     assert sorted(got["left"]) == sorted(left)
     assert got["score"] == score
     assert got["shown"] == score
+
+
+# A drag released off the canvas. The canvas and the window keep the
+# listeners the page adds. A mouse event on the canvas goes to the canvas's
+# listeners and then bubbles to the window's, as in a browser; a release off
+# the canvas goes to the window's only. Coordinates are relative to the
+# canvas, which sits at the page origin. Math.random is fixed so every tray
+# piece is the 1x2 piece; the first one's left cell is drawn at (20, 294) to
+# (38, 312).
+DRAG_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const [htmlPath, casesJson] = process.argv.slice(1);  // node -e: argv[0] is node
+const html = fs.readFileSync(htmlPath, 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const cases = JSON.parse(casesJson);
+
+function run(steps) {
+  const noop = () => {};
+  const ctx2d = new Proxy({}, { get: () => noop, set: () => true });
+  const on = () => {
+    const l = {};
+    return { l, add(type, fn) { (l[type] = l[type] || []).push(fn); } };
+  };
+  const canvasL = on(), windowL = on();
+  const els = {};
+  const el = id => (els[id] = els[id] || {
+    id, textContent: '', width: 300, height: 400,
+    getContext: () => ctx2d, addEventListener: canvasL.add, dispatchEvent: noop,
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+  });
+  const window = { addEventListener: windowL.add };
+  // Deterministic tray: 0.9 * SHAPES.length (8) floors to 7, the 1x2 piece.
+  const fixedMath = Object.create(Math);
+  fixedMath.random = () => 0.9;
+  const ctx = vm.createContext({
+    document: { getElementById: el, addEventListener: noop },
+    window, navigator: {}, console, Math: fixedMath, JSON, MouseEvent: function () {},
+  });
+  vm.runInContext(script, ctx);
+  const fire = (where, type, x, y) => {
+    const ev = { clientX: x, clientY: y, preventDefault: noop };
+    if (where === 'canvas') (canvasL.l[type] || []).forEach(fn => fn(ev));
+    (windowL.l[type] || []).forEach(fn => fn(ev));
+  };
+  const first = vm.runInContext('JSON.stringify(pieces[0])', ctx);
+  steps.forEach(([where, type, x, y]) => fire(where, type, x, y));
+  const grid = JSON.parse(vm.runInContext('JSON.stringify(grid)', ctx));
+  return {
+    dragging: vm.runInContext('dragging', ctx),
+    filled: grid.flat().filter(Boolean).length,
+    firstKept: vm.runInContext('JSON.stringify(pieces[0])', ctx) === first,
+  };
+}
+
+process.stdout.write(JSON.stringify(cases.map(run)));
+"""
+
+PICK_UP = [["canvas", "mousedown", 25, 300], ["canvas", "mousemove", 150, 380]]
+LEAVE = [["window", "mousemove", 150, 450]]
+GRID_CLICK = [
+    ["canvas", "mousedown", 90, 90],
+    ["canvas", "mouseup", 90, 90],
+]
+
+# Each case: the events, then whether a drag is left on, the number of grid
+# cells filled, and whether the first tray piece is still in the tray.
+DRAG_CASES = {
+    # the issue's reproduction, first half: the release off the canvas ends
+    # the drag and the piece goes back to the tray
+    "release below the canvas": (
+        PICK_UP + LEAVE + [["window", "mouseup", 150, 450]],
+        False, 0, True,
+    ),
+    "release left of the canvas": (
+        PICK_UP + [["window", "mouseup", -40, 100]],
+        False, 0, True,
+    ),
+    # second half: a plain click on the grid afterwards places nothing
+    "click on the grid after an off-canvas release": (
+        PICK_UP + LEAVE + [["window", "mouseup", 150, 450]] + GRID_CLICK,
+        False, 0, True,
+    ),
+    # a release on the grid still places the piece
+    "release on the grid": (
+        PICK_UP + [["canvas", "mousemove", 90, 90], ["canvas", "mouseup", 90, 90]],
+        False, 2, False,
+    ),
+}
+
+
+def run_drag_cases():
+    payload = [steps for steps, _, _, _ in DRAG_CASES.values()]
+    proc = subprocess.run(
+        [NODE, "-e", DRAG_HARNESS, str(HTML), json.dumps(payload)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return dict(zip(DRAG_CASES, json.loads(proc.stdout)))
+
+
+@pytest.fixture(scope="module")
+def drag_results():
+    return run_drag_cases()
+
+
+@pytest.mark.parametrize("name", list(DRAG_CASES))
+def test_drag_ends_wherever_the_button_is_released(drag_results, name):
+    _, dragging, filled, first_kept = DRAG_CASES[name]
+    got = drag_results[name]
+    assert got["dragging"] is dragging
+    assert got["filled"] == filled
+    assert got["firstKept"] is first_kept
