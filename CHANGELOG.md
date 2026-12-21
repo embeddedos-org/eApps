@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The eCrush web app no longer gets stuck when no swap makes a match. Nothing checked for a
+  valid swap after a cascade, so once none was left every click was undone and only a page reload
+  got out (92 of 100 seeded games got stuck within 100 moves); a freshly dealt board could also
+  start with no valid swap (4 in 2000). A new board is now dealt, keeping the score, when the last
+  valid swap is gone, and a new board always has one.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
