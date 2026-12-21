@@ -33,8 +33,8 @@ static void snake_tick(lv_timer_t *t) {
         if (ctx.body[i].x == head.x && ctx.body[i].y == head.y) { ctx.running = false; return; }
     }
     bool ate = (head.x == ctx.food.x && head.y == ctx.food.y);
-    if (!ate) ctx.len--;
-    for (int i = ctx.len; i > 0; i--) ctx.body[i] = ctx.body[i-1];
+    if (ate) ctx.len++;
+    for (int i = ctx.len - 1; i > 0; i--) ctx.body[i] = ctx.body[i-1];
     ctx.body[0] = head;
     if (ate) { ctx.score += 10; ctx.food.x = (ctx.food.x * 7 + 3) % GRID_W; ctx.food.y = (ctx.food.y * 5 + 2) % GRID_H; }
     lv_label_set_text_fmt(ctx.label_score, "Score: %d", ctx.score);
