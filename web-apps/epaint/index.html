@@ -161,7 +161,17 @@ function resize(){
 }
 window.addEventListener('resize',resize);resize();
 function getPos(e){const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
-function startDraw(e){drawing=true;const p=getPos(e);startX=p.x;startY=p.y;lastX=p.x;lastY=p.y;snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);if(tool==='pen'||tool==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y);}}
+function startDraw(e){if(tool==='fill'){const p=getPos(e);floodFill(Math.floor(p.x),Math.floor(p.y));return;}drawing=true;const p=getPos(e);startX=p.x;startY=p.y;lastX=p.x;lastY=p.y;snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);if(tool==='pen'||tool==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y);}}
+// Fill the region of the clicked pixel's exact colour with the current colour. An
+// explicit stack, not recursion: a blank page is one region of every pixel.
+function floodFill(x,y){const w=canvas.width,h=canvas.height;if(x<0||y<0||x>=w||y>=h)return;
+  const img=ctx.getImageData(0,0,w,h),d=img.data,i0=(y*w+x)*4,hex=document.getElementById('colorPicker').value;
+  const c=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16),255],t=[d[i0],d[i0+1],d[i0+2],d[i0+3]];
+  if(t.every((v,k)=>v===c[k]))return;
+  const stack=[x,y];while(stack.length){const py=stack.pop(),px=stack.pop();if(px<0||py<0||px>=w||py>=h)continue;const i=(py*w+px)*4;
+    if(d[i]!==t[0]||d[i+1]!==t[1]||d[i+2]!==t[2]||d[i+3]!==t[3])continue;
+    d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=c[3];stack.push(px+1,py,px-1,py,px,py+1,px,py-1);}
+  ctx.putImageData(img,0,0);}
 function applyStyle(){const color=document.getElementById('colorPicker').value;const size=document.getElementById('sizeSlider').value;ctx.strokeStyle=tool==='eraser'?'white':color;ctx.lineWidth=size;ctx.lineCap='round';}
 function drawShape(x,y){ctx.beginPath();if(tool==='line'){ctx.moveTo(startX,startY);ctx.lineTo(x,y);ctx.stroke();}else if(tool==='rect'){ctx.strokeRect(startX,startY,x-startX,y-startY);}else if(tool==='circle'){const r=Math.sqrt((x-startX)**2+(y-startY)**2);ctx.arc(startX,startY,r,0,Math.PI*2);ctx.stroke();}}
 function draw(e){if(!drawing)return;e.preventDefault();const p=getPos(e);applyStyle();
