@@ -7,7 +7,8 @@ void eapps_date_format(time_t t, const char *fmt, char *buf, size_t buf_len) {
     if (!buf || buf_len == 0) return;
     struct tm *tm = localtime(&t);
     if (!tm || !fmt) { buf[0] = '\0'; return; }
-    strftime(buf, buf_len, fmt, tm);
+    /* strftime returns 0 and leaves buf indeterminate when the result does not fit. */
+    if (strftime(buf, buf_len, fmt, tm) == 0) buf[0] = '\0';
 }
 
 void eapps_time_ago(time_t t, char *buf, size_t buf_len) {

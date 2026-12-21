@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_date_format` always leaves a terminated string. It ignored the result of `strftime`,
+  which leaves the buffer indeterminate when the date does not fit, so an 8-byte buffer asked
+  for `%Y-%m-%d %H:%M` held `1969-12-` with no NUL and the next read ran past it. A result that
+  does not fit now gives an empty string. `eapps_time_ago` uses it for dates over a week old.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -22,6 +22,21 @@ static void test_format_duration(void) {
     EAPPS_ASSERT(strcmp(buf, "0:00") == 0, "0s = 0:00");
 }
 
+static void test_date_format(void) {
+    char buf[8];
+    /* 2001-09-09 in every time zone, so the year does not depend on TZ. */
+    time_t t = 1000000000;
+
+    memset(buf, 'X', sizeof(buf));
+    eapps_date_format(t, "%Y", buf, sizeof(buf));
+    EAPPS_ASSERT(strcmp(buf, "2001") == 0, "date_format fits");
+
+    memset(buf, 'X', sizeof(buf));
+    eapps_date_format(t, "%Y-%m-%d %H:%M", buf, sizeof(buf));
+    EAPPS_ASSERT(memchr(buf, '\0', sizeof(buf)) != NULL, "date_format too long is terminated");
+    EAPPS_ASSERT(buf[0] == '\0', "date_format too long gives empty string");
+}
+
 static void test_time_ago(void) {
     char buf[64];
     time_t now = time(NULL);
@@ -38,6 +53,7 @@ static void test_time_ago(void) {
 
 int main(void) {
     test_format_duration();
+    test_date_format();
     test_time_ago();
     printf("test_date_utils: %d passed, %d failed\n", passes, failures);
     return failures > 0 ? 1 : 0;
