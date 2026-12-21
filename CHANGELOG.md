@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- `ebot chat` prints the answer when the reply also asks for a tool. The command printed the
+  last message in the history, which is the tool-call line added after the answer, so a reply such
+  as `{"response":"The weather is sunny","tool_call":"weather"}` printed only `[Tool Call] weather`.
+  The answer is now printed first and the tool call on its own line after it; interactive mode
+  already showed both.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

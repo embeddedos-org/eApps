@@ -115,8 +115,53 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* Run `ebot --port <port> chat <msg>` against a server answering `body`;
+ * return what it printed on stdout. */
+static const char *cli_chat_output(const char *body) {
+    static char out[4096];
+    out[0] = '\0';
+    uint16_t port = 0;
+    pid_t pid = serve_once(body, &port);
+    if (pid <= 0)
+        return out;
+    FILE *tmp = tmpfile();
+    if (!tmp) {
+        reap(pid);
+        return out;
+    }
+    char port_arg[8];
+    snprintf(port_arg, sizeof(port_arg), "%u", (unsigned)port);
+    char *argv[] = {"ebot", "--port", port_arg, "chat", "weather?", NULL};
+
+    fflush(stdout);
+    int saved = dup(STDOUT_FILENO);
+    dup2(fileno(tmp), STDOUT_FILENO);
+    ebot_cli_main(5, argv);
+    fflush(stdout);
+    dup2(saved, STDOUT_FILENO);
+    close(saved);
+    reap(pid);
+
+    rewind(tmp);
+    size_t n = fread(out, 1, sizeof(out) - 1, tmp);
+    out[n] = '\0';
+    fclose(tmp);
+    return out;
+}
+
+/* `ebot chat` printed the last message, which is the tool call when the
+ * reply has one, so the answer itself was never shown. */
+static void test_cli_chat_prints_answer(void) {
+    TEST_SUITE("ebot chat prints the answer, and the tool call on its own line");
+    ASSERT_STR_EQ(cli_chat_output("{\"response\":\"The weather is sunny\",\"tool_call\":\"weather\"}"),
+                  "The weather is sunny\n[Tool Call] weather\n", "answer, then tool call");
+    ASSERT_STR_EQ(cli_chat_output("{\"response\":\"Hello\"}"), "Hello\n",
+                  "answer alone when there is no tool call");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_cli_chat_prints_answer();
     TEST_EXIT();
 }
