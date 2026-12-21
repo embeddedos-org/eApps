@@ -1,5 +1,6 @@
 """
-eTimer web app: the timer works in a browser that has no Notification API.
+eTimer web app: the timer works in a browser that has no Notification API, and
+a period finishes on the tick that reaches 00:00.
 
 The inline script in web-apps/etimer/index.html is run in Node with a
 minimal DOM stub and fake timers. Skipped when Node.js is not installed.
@@ -72,7 +73,13 @@ try {
   // Short break: 5 minutes. Run it to the end and one tick past.
   vm.runInContext("setMode('short')", ctx);
   listeners.timerStart.click.forEach(fn => fn());
-  for (let i = 0; i <= 5 * 60; i++) tick();
+  // Record the tick on which the period completed (its interval is cleared)
+  // and what the display showed on the tick before it.
+  for (let i = 1; i <= 5 * 60 + 1; i++) {
+    if (intervals.size) out.before = el('timerDisplay').textContent;
+    tick();
+    if (!intervals.size && out.completedAt === undefined) out.completedAt = i;
+  }
   out.display = el('timerDisplay').textContent;
   out.sessions = el('sessionCount').textContent;
   out.button = el('timerStart').textContent;
@@ -134,3 +141,15 @@ def test_etimer_resets_when_constructing_a_notification_throws():
     assert got["sessions"] == 1
     assert got["button"] == "Start"
     assert got["running"] == 0
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_etimer_finishes_on_the_tick_that_reaches_zero():
+    """A 5:00 break completes on its 300th one-second tick, not its 301st."""
+    got = run("1")
+    assert "error" not in got, got.get("error")
+    assert got["completedAt"] == 5 * 60
+    # The completing tick is the one after 00:01, i.e. the one that reaches 00:00.
+    assert got["before"] == "00:01"
+    assert got["notified"] == ["Short Break complete!"]
+    assert got["display"] == "05:00"

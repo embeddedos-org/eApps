@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Timers in the eTimer web app finish on time. The interval handler checked for zero before it
+  counted down, so the period completed one tick after the display reached 00:00 and a 5:00 break
+  took 5:01. The handler now counts down first and completes on the tick that reaches 00:00; the
+  display then resets to the full period at once, as it did before one second later.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
