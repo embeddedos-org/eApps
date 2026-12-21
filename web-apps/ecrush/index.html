@@ -47,7 +47,7 @@ function clearMatches(){
 }
 function swap(r1,c1,r2,c2){const t=board[r1][c1];board[r1][c1]=board[r2][c2];board[r2][c2]=t;}
 function click(r,c){
-  if(animating)return;
+  if(animating||r<0||r>=ROWS||c<0||c>=COLS)return; // the canvas is wider than the grid
   if(!sel){sel={r,c};draw();return;}
   const dr=Math.abs(r-sel.r),dc=Math.abs(c-sel.c);
   if((dr===1&&dc===0)||(dr===0&&dc===1)){
