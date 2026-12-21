@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eConverter web app shows correct results for pounds and ounces. It used rounded rates for
+  the pound (0.453592 kg) and the ounce (0.0283495 kg), so 2 lb showed as 0.907184 kg, 32 lb as
+  14.5149 kg and 3 oz as 85.0485 g. The rates are now the exact definitions (0.45359237 kg,
+  0.028349523125 kg): 0.907185 kg, 14.515 kg and 85.0486 g.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
