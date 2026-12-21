@@ -3,6 +3,15 @@
 ## [Unreleased]
 
 ### Fixed
+- `run_all_tests.py` no longer reports "ALL TESTS PASSED SUCCESSFULLY! 100% COVERAGE ACHIEVED."
+  without running the real suites. It ran only the three small `tests/functional`,
+  `tests/performance` and `tests/simulation` folders with whatever `python3` was on PATH, counted
+  the unit and integration tests as passed without running them, and printed a coverage figure
+  nothing measured; on master it exited 0 while `pytest tests` had 250 failures. It now runs
+  `pytest tests` with the interpreter running the script and, when CMake is installed, configures,
+  builds and runs `ctest`; it prints PASS, FAIL or NOT RUN for each and exits 1 on any failure (2
+  when nothing failed but a suite could not run). It exits 1 on master today because of the
+  pre-existing `pytest tests` failures.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
