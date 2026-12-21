@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- `data/platform-matrix.json` is removed. It was an empty file, so it was not valid JSON and
+  loading it failed with `JSONDecodeError`; nothing in the repository read it, and the README
+  listed it as part of `data/`. The README mention is removed too.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
