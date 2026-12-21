@@ -16,6 +16,9 @@ typedef struct {
     lv_timer_t *timer;
 } ms_ctx_t;
 static ms_ctx_t ctx;
+/* A 32 px track per cell; LVGL's grid layout needs both arrays to place the buttons. */
+static const int32_t ms_col_dsc[] = {32, 32, 32, 32, 32, 32, 32, 32, 32, LV_GRID_TEMPLATE_LAST};
+static const int32_t ms_row_dsc[] = {32, 32, 32, 32, 32, 32, 32, 32, 32, LV_GRID_TEMPLATE_LAST};
 
 
 static bool minesweeper_init(lv_obj_t *parent) {
@@ -34,10 +37,14 @@ static bool minesweeper_init(lv_obj_t *parent) {
     lv_obj_t *grid = lv_obj_create(parent);
     lv_obj_set_size(grid, MS_W * 32 + 8, MS_H * 32 + 8);
     lv_obj_align(grid, LV_ALIGN_CENTER, 0, 20);
+    lv_obj_set_style_pad_all(grid, 0, 0);
+    lv_obj_set_style_pad_gap(grid, 0, 0);
+    lv_obj_set_grid_dsc_array(grid, ms_col_dsc, ms_row_dsc);
     lv_obj_set_layout(grid, LV_LAYOUT_GRID);
     for (int r = 0; r < MS_H; r++) for (int c = 0; c < MS_W; c++) {
         ctx.btns[r][c] = lv_btn_create(grid);
         lv_obj_set_size(ctx.btns[r][c], 28, 28);
+        lv_obj_set_grid_cell(ctx.btns[r][c], LV_GRID_ALIGN_CENTER, c, 1, LV_GRID_ALIGN_CENTER, r, 1);
     }
     ctx.lbl_status = lv_label_create(parent);
     lv_obj_align(ctx.lbl_status, LV_ALIGN_TOP_MID, 0, 8);

@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Minesweeper and eCalendar apps no longer crash when they are first drawn. Both put
+  their buttons in an LVGL grid layout but gave it no row or column sizes, so LVGL's grid code
+  read uninitialised data on the first layout pass and the app crashed (a segmentation fault;
+  under UBSan, a stack overflow in `grid_align`). The board now has nine 32 px rows and
+  columns, and the month has seven 38 px day columns and six 32 px week rows, with each button
+  placed in its cell and the frame's padding removed so everything fits without scrolling.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
