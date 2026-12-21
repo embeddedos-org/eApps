@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The marketplace search box finds apps by their tags, as its "Search apps, tags, platforms…"
+  placeholder says. The filter in `index.html` only looked at the name, description and
+  platforms, so `productivity` showed 1 app where 5 match by name, description or tag. Tags are now
+  searched too, ignoring case.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
