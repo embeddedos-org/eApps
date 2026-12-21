@@ -196,7 +196,7 @@ jobs:
             .browser_specific_settings = {
               "gecko": {
                 "id": "'${{ matrix.app }}'@embeddedos.org",
-                "strict_min_version": "109.0"
+                "strict_min_version": "121.0"
               }
             }
           ' manifest.json > manifest_ff.json && mv manifest_ff.json manifest.json
