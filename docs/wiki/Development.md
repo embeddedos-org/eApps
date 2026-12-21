@@ -27,7 +27,7 @@ python -m pytest tests/test_merge_validation.py -v
 ```
 
 ```bash
-cmake -B build -DEAPPS_PORT=sdl2 -DBUILD_TESTING=ON
+cmake -B build -DBUILD_TESTING=ON
 ```
 
 ```bash
@@ -39,6 +39,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 ```bash
+cmake -B build -DEAPPS_ENABLE_CPPCHECK=ON
 cmake --build build --target cppcheck
 ```
 
