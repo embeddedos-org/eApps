@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Clearing the input in the eConverter web app clears the result line too. `convert()` emptied the
+  output box for an empty or invalid input but left `convResult` alone, so after deleting 5 km ->
+  m the line under the box still said `5 km = 5000 m`, and so did a tab switch with an empty
+  input. Both are now cleared together.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -146,3 +146,41 @@ def test_econverter_imperial_units_are_exact():
         if shown != expected
     ]
     assert not failures, "\n".join(failures)
+
+
+# Clearing the input must clear the result line under the output box too,
+# both when the input is emptied and when a tab is switched with it empty.
+CLEAR_HARNESS = HARNESS[:HARNESS.index("for (const [cat")] + r"""
+const length = tabs.find(t => t.dataset.cat === 'length');
+const weight = tabs.find(t => t.dataset.cat === 'weight');
+fire(length.handlers, 'click', 'the length tab');
+el('fromUnit').value = 'km';
+el('toUnit').value = 'm';
+el('fromVal').value = '5';
+fire(listeners.fromVal, 'input', 'fromVal');
+out.push([el('toVal').value, el('convResult').textContent]);
+el('fromVal').value = '';
+fire(listeners.fromVal, 'input', 'fromVal');
+out.push([el('toVal').value, el('convResult').textContent]);
+el('fromVal').value = '5';
+fire(listeners.fromVal, 'input', 'fromVal');
+el('fromVal').value = '';
+fire(weight.handlers, 'click', 'the weight tab');
+out.push([el('toVal').value, el('convResult').textContent]);
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_econverter_empty_input_clears_the_result_line():
+    proc = subprocess.run(
+        [NODE, "-e", CLEAR_HARNESS, str(HTML), "[]"],
+        check=False, capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    converted, cleared, tab_switched = json.loads(proc.stdout)
+    # Precondition: the result line was filled before the input was cleared.
+    assert converted == ["5000", "5 km = 5000 m"], converted
+    assert cleared == ["", ""], f"after clearing the input: {cleared!r}"
+    assert tab_switched == ["", ""], \
+        f"after switching tabs with an empty input: {tab_switched!r}"
