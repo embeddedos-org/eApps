@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Line breaks and tabs in a reply now show as line breaks and tabs in the native eBot client,
+  not as the letters `n` and `t`. The reply parser dropped the backslash of every escape sequence
+  and kept the letter after it, so `line1\nline2` was shown as `line1nline2` and `caf\u00e9` as
+  `cafu00e9`. `\n \t \r \b \f` are now decoded to the control character, `\" \\ \/` to the
+  character, and `\uXXXX` (surrogate pairs included) to UTF-8; `\u0000` and an unpaired
+  surrogate become U+FFFD.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

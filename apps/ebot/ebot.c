@@ -84,7 +84,48 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
     return 0;
 }
 
-/* ── Simple JSON value extractor (no dependency on cJSON) ── */
+/* Value of 4 hex digits at p, or -1 if any of them is not a hex digit. */
+static long json_hex4(const char *p) {
+    long v = 0;
+    for (int k = 0; k < 4; k++) {
+        char c = p[k];
+        int d;
+        if (c >= '0' && c <= '9') d = c - '0';
+        else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F') d = c - 'A' + 10;
+        else return -1;
+        v = v * 16 + d;
+    }
+    return v;
+}
+
+/* Encode code point cp as UTF-8 into buf (4 bytes); returns the length. */
+static int utf8_encode(unsigned long cp, char *buf) {
+    if (cp < 0x80) { buf[0] = (char)cp; return 1; }
+    if (cp < 0x800) {
+        buf[0] = (char)(0xC0 | (cp >> 6));
+        buf[1] = (char)(0x80 | (cp & 0x3F));
+        return 2;
+    }
+    if (cp < 0x10000) {
+        buf[0] = (char)(0xE0 | (cp >> 12));
+        buf[1] = (char)(0x80 | ((cp >> 6) & 0x3F));
+        buf[2] = (char)(0x80 | (cp & 0x3F));
+        return 3;
+    }
+    buf[0] = (char)(0xF0 | (cp >> 18));
+    buf[1] = (char)(0x80 | ((cp >> 12) & 0x3F));
+    buf[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
+    buf[3] = (char)(0x80 | (cp & 0x3F));
+    return 4;
+}
+
+/* ── Simple JSON value extractor (no dependency on cJSON) ──
+ * String escapes are decoded: \n \t \r \b \f to the control character,
+ * \" \\ \/ to the character itself, \uXXXX (surrogate pairs included) to
+ * UTF-8. \u0000 and an unpaired surrogate become U+FFFD, since a NUL would
+ * end the C string early. A \u without 4 hex digits, or any other unknown
+ * escape, keeps the character after the backslash, as before. */
 static const char *json_get_string(const char *json, const char *key,
                                    char *out, int max_len) {
     char pattern[128];
@@ -98,8 +139,31 @@ static const char *json_get_string(const char *json, const char *key,
         p++;
         int i = 0;
         while (*p && *p != '"' && i < max_len - 1) {
-            if (*p == '\\' && *(p + 1)) { p++; }
-            out[i++] = *p++;
+            if (*p != '\\' || !*(p + 1)) { out[i++] = *p++; continue; }
+            char e = *(p + 1);
+            p += 2;
+            if (e == 'n') out[i++] = '\n';
+            else if (e == 't') out[i++] = '\t';
+            else if (e == 'r') out[i++] = '\r';
+            else if (e == 'b') out[i++] = '\b';
+            else if (e == 'f') out[i++] = '\f';
+            else if (e == 'u' && json_hex4(p) >= 0) {
+                long cp = json_hex4(p);
+                p += 4;
+                if (cp >= 0xD800 && cp <= 0xDBFF && p[0] == '\\' && p[1] == 'u') {
+                    long lo = json_hex4(p + 2);
+                    if (lo >= 0xDC00 && lo <= 0xDFFF) {
+                        cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+                        p += 6;
+                    }
+                }
+                if (cp == 0 || (cp >= 0xD800 && cp <= 0xDFFF)) cp = 0xFFFD;
+                char u[4];
+                int n = utf8_encode((unsigned long)cp, u);
+                if (i + n > max_len - 1) break;  /* never store half a character */
+                memcpy(out + i, u, (size_t)n);
+                i += n;
+            } else out[i++] = e;  /* \" \\ \/ and unknown escapes */
         }
         out[i] = '\0';
         return out;
