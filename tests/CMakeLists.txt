@@ -112,3 +112,16 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# Tetris (native) gravity, locking and line clears. The test #includes
+# apps/tetris/tetris.c to reach its state, so it links what tetris links, not
+# tetris itself (that would define every tetris symbol twice).
+if(EAPPS_BUILD_GAMES)
+    add_executable(test_tetris_native test_tetris_native.c)
+    target_include_directories(test_tetris_native PRIVATE ${CMAKE_SOURCE_DIR}/apps/tetris)
+    target_link_libraries(test_tetris_native PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_tetris_native PRIVATE m)
+    endif()
+    add_test(NAME test_tetris_native COMMAND test_tetris_native)
+endif()
