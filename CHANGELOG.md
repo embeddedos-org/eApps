@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- An installed web app opens itself instead of the site root. All 33 `web-apps/*/manifest.json`
+  had `"start_url": "/"` and no `scope`; a browser resolves those against the manifest's URL, so an
+  app served from `<site>/<app>/` was launched at the origin root, outside the app. The manifests
+  now have `"start_url": "./"` and `"scope": "./"`, which resolve to the app's own folder.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
