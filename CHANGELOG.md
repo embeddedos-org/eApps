@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- The 14 Python tools in `cli-tools/` can be built and installed. Their `pyproject.toml` named
+  `setuptools.backends._legacy:_Backend` as the build backend, a module setuptools does not have,
+  so `pip wheel` stopped with `ModuleNotFoundError`; and each `eos-<tool>` script pointed at
+  `<tool>.cli:main` while `cli.py` sits at the top of the tool's folder with no `<tool>/` package.
+  The backend is now `setuptools.build_meta`, and `[tool.setuptools]` installs the folder as the
+  `<tool>` package, so the scripts resolve without moving any file.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
