@@ -52,5 +52,7 @@ float eapps_rad_to_deg(float rad) {
 
 int eapps_rand_range(int min_val, int max_val) {
     if (min_val >= max_val) return min_val;
-    return min_val + rand() % (max_val - min_val + 1);
+    /* The span of a wide range (e.g. INT_MIN..INT_MAX) does not fit in int. */
+    long long span = (long long)max_val - min_val + 1;
+    return (int)(min_val + rand() % span);
 }

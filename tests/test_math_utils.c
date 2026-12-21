@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <limits.h>
 #include "../core/common/include/eapps/math_utils.h"
 
 #define EAPPS_ASSERT(cond, msg) do { \
@@ -54,11 +56,30 @@ static void test_format_file_size_unit_rollover(void) {
     check_size(1099511627775ULL, "1.0 TB");  /* 1 TiB - 1 byte */
 }
 
+static void check_rand_range(int lo, int hi, const char *msg) {
+    int ok = 1;
+    for (int i = 0; i < 1000; i++) {
+        int v = eapps_rand_range(lo, hi);
+        if (v < lo || v > hi) { ok = 0; break; }
+    }
+    EAPPS_ASSERT(ok, msg);
+}
+
+static void test_rand_range(void) {
+    srand(1);
+    check_rand_range(-3, 3, "rand_range(-3, 3) in range");
+    check_rand_range(0, INT_MAX, "rand_range(0, INT_MAX) in range");
+    check_rand_range(INT_MIN, INT_MAX, "rand_range(INT_MIN, INT_MAX) in range");
+    check_rand_range(INT_MIN, 0, "rand_range(INT_MIN, 0) in range");
+    EAPPS_ASSERT(eapps_rand_range(5, 5) == 5, "rand_range(5, 5) = 5");
+}
+
 int main(void) {
     test_clamp();
     test_lerp();
     test_format_file_size();
     test_format_file_size_unit_rollover();
+    test_rand_range();
     printf("test_math_utils: %d passed, %d failed\n", passes, failures);
     return failures > 0 ? 1 : 0;
 }
