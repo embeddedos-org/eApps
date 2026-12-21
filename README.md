@@ -129,7 +129,7 @@ cd mobile-apps/eserviceapps && flutter pub get && flutter test
 | Native C unit tests | `ctest --test-dir build` | `tests/CMakeLists.txt`: expression parser, math/string/date utils, registry, game engine, prefs, app lifecycle, eRemote, eWiFi, eBot |
 | Functional / performance / simulation | `python3 run_all_tests.py` | Small standalone suites. The "100% coverage" line the script prints is fixed text, not a measurement |
 | Structure checks | `pytest tests/test_web_apps.py tests/test_browser_extensions.py tests/test_native_apps.py` | Currently report failures for the missing service workers, popup scripts and some native app metadata |
-| Merge validation | `python3 -m unittest tests/test_merge_validation.py` | **Out of date.** It still expects the EoStudio and EoSim sources and parts of eOffice, eBrowser and eServiceApps, which have moved to their own repositories, so 34 of its 94 checks fail or error |
+| Merge validation | `python3 -m unittest tests/test_merge_validation.py` | Checks the marketplace, the catalogue and the trees still in this repository (extensions, `service-apps/`, `shared/`, CI, native apps). The eOffice, EoStudio, EoSim and eBrowser checks were removed when those moved to their own repositories |
 
 ---
 

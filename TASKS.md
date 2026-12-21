@@ -29,7 +29,6 @@ correct. Each needs product decisions, so none was invented here.
 |---|---|---|
 | Web apps with no `service-worker.js` | 33 | `tests/test_web_apps.py::TestServiceWorker` — 5 assertions each (exists, non-empty, cache name, install handler, fetch handler) = 165 failures. No build step generates them. |
 | Browser extensions with no `popup.js` / `background.js` | 20 | `tests/test_browser_extensions.py` — 40 failures. Every `popup.html` has `<script src="popup.js">`; the file exists in none of the 20 extensions, and nothing generates it. Each extension is currently `manifest.json` + `popup.html` + icons only, so every popup is non-functional. |
-| Files an incomplete merge should have produced | 10 | `tests/test_merge_validation.py` — e.g. `desktop-apps/eoffice/desktop/main.js`, `desktop-apps/eoffice/packages/core`. |
 
 ---
 
