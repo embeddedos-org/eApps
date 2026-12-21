@@ -115,8 +115,70 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* Fields were searched from the "name" key to the end of the reply, so a
+ * model without a tier got the next model's tier. */
+static void test_model_fields_per_object(void) {
+    TEST_SUITE("each model's fields come from its own object");
+    const char *body =
+        "{\"models\":[{\"name\":\"a\",\"params\":\"1B\"},"
+        "{\"tier\":\"pro\",\"name\":\"b}\",\"params\":\"7B\"},"
+        "{\"name\":\"c\"}]}";
+    uint16_t port = 0;
+    pid_t pid = serve_once(body, &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+
+    static ebot_state_t s;
+    ebot_state_init(&s, "127.0.0.1", port);
+    /* Leftovers from an earlier listing must not survive either. */
+    snprintf(s.models[2].tier, sizeof(s.models[2].tier), "stale");
+    int rc = ebot_fetch_models(&s);
+    reap(pid);
+
+    ASSERT_EQ(rc, 0, "fetch_models returns 0");
+    ASSERT_EQ(s.model_count, 3, "three models listed");
+    if (s.model_count >= 3) {
+        ASSERT_STR_EQ(s.models[0].name, "a", "first model");
+        ASSERT_STR_EQ(s.models[0].tier, "", "model without a tier has no tier");
+        ASSERT_STR_EQ(s.models[0].params, "1B", "first model's params");
+        ASSERT_STR_EQ(s.models[1].name, "b}", "second model, brace in its name");
+        ASSERT_STR_EQ(s.models[1].tier, "pro", "tier before name stays with its model");
+        ASSERT_STR_EQ(s.models[1].params, "7B", "second model's params");
+        ASSERT_STR_EQ(s.models[2].tier, "", "old tier is cleared");
+        ASSERT_STR_EQ(s.models[2].params, "", "model without params has no params");
+    }
+}
+
+static void test_tool_fields_per_object(void) {
+    TEST_SUITE("each tool's fields come from its own object");
+    const char *body =
+        "{\"tools\":[{\"name\":\"calc\"},"
+        "{\"name\":\"files\",\"description\":\"Read files\",\"permission\":\"read\"}]}";
+    uint16_t port = 0;
+    pid_t pid = serve_once(body, &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+
+    static ebot_state_t s;
+    ebot_state_init(&s, "127.0.0.1", port);
+    int rc = ebot_fetch_tools(&s);
+    reap(pid);
+
+    ASSERT_EQ(rc, 0, "fetch_tools returns 0");
+    ASSERT_EQ(s.tool_count, 2, "two tools listed");
+    if (s.tool_count >= 2) {
+        ASSERT_STR_EQ(s.tools[0].description, "", "tool without a description has none");
+        ASSERT_STR_EQ(s.tools[0].permission, "", "tool without a permission has none");
+        ASSERT_STR_EQ(s.tools[1].permission, "read", "second tool's permission");
+    }
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_model_fields_per_object();
+    test_tool_fields_per_object();
     TEST_EXIT();
 }

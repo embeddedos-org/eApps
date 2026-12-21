@@ -107,6 +107,38 @@ static const char *json_get_string(const char *json, const char *key,
     return NULL;
 }
 
+/* ── Bounds of the JSON object whose key starts at `at` ──
+ * Scans `json` from the start, skipping strings, so braces inside values do
+ * not count. On success *start is the object's '{' and *end its '}'.
+ * Returns -1 if `at` is inside a string (a value, not a key), is not inside
+ * an object, or the object is nested deeper than this scanner tracks. */
+static int json_enclosing_object(const char *json, const char *at,
+                                 const char **start, const char **end) {
+    const char *open[16];
+    int depth = 0, target = -1;
+    bool in_str = false;
+    for (const char *q = json; *q; q++) {
+        if (q == at) {
+            if (in_str || depth < 1 || depth > 16) return -1;
+            *start = open[depth - 1];
+            target = depth;
+        }
+        if (in_str) {
+            if (*q == '\\' && *(q + 1)) q++;
+            else if (*q == '"') in_str = false;
+        } else if (*q == '"') {
+            in_str = true;
+        } else if (*q == '{') {
+            if (depth < 16) open[depth] = q;
+            depth++;
+        } else if (*q == '}') {
+            if (depth == target) { *end = q; return 0; }
+            if (depth > 0) depth--;
+        }
+    }
+    return -1;
+}
+
 /* ── Add a message to chat history ── */
 static void ebot_add_message(ebot_state_t *s, ebot_msg_type_t type,
                               const char *text) {
@@ -239,28 +271,42 @@ int ebot_fetch_models(ebot_state_t *state) {
                                response, EBOT_RESPONSE_BUF);
     if (rc == 0) {
         state->model_count = 0;
-        const char *p = strstr(response, "\"name\""); /* p + 1 then finds the next */
+        const char *p = strstr(response, "\"name\"");
         while (p && state->model_count < EBOT_MAX_MODELS) {
+            /* Read each model's fields from its own object only: cut the
+             * response after the object's '}' so a missing field is not
+             * taken from the next model, and clear the entry first. */
+            const char *obj, *obj_end;
+            if (json_enclosing_object(response, p, &obj, &obj_end) != 0) {
+                p = strstr(p + 1, "\"name\"");
+                continue;
+            }
+            char *cut = response + (obj_end - response) + 1;
+            char saved = *cut;
+            *cut = '\0';
+            ebot_model_t *m = &state->models[state->model_count];
+            memset(m, 0, sizeof(*m));
+
             char name[64];
-            if (!json_get_string(p, "name", name, sizeof(name))) break;
-            strncpy(state->models[state->model_count].name, name, 63);
-            state->models[state->model_count].name[63] = '\0';
+            if (!json_get_string(p, "name", name, sizeof(name))) { *cut = saved; break; }
+            strncpy(m->name, name, 63);
+            m->name[63] = '\0';
 
             char tier[16];
-            if (json_get_string(p, "tier", tier, sizeof(tier))) {
-                strncpy(state->models[state->model_count].tier, tier, 15);
-                state->models[state->model_count].tier[15] = '\0';
+            if (json_get_string(obj, "tier", tier, sizeof(tier))) {
+                strncpy(m->tier, tier, 15);
+                m->tier[15] = '\0';
             }
 
             char params[16];
-            if (json_get_string(p, "params", params, sizeof(params))) {
-                strncpy(state->models[state->model_count].params, params, 15);
-                state->models[state->model_count].params[15] = '\0';
+            if (json_get_string(obj, "params", params, sizeof(params))) {
+                strncpy(m->params, params, 15);
+                m->params[15] = '\0';
             }
 
+            *cut = saved;
             state->model_count++;
-            p = strstr(p + 1, "\"name\"");
-            if (!p) break;
+            p = strstr(cut, "\"name\"");
         }
     }
 
@@ -277,28 +323,41 @@ int ebot_fetch_tools(ebot_state_t *state) {
                                response, EBOT_RESPONSE_BUF);
     if (rc == 0) {
         state->tool_count = 0;
-        const char *p = strstr(response, "\"name\""); /* p + 1 then finds the next */
+        const char *p = strstr(response, "\"name\"");
         while (p && state->tool_count < EBOT_MAX_TOOLS) {
+            /* Each tool's fields come from its own object only; see
+             * ebot_fetch_models. */
+            const char *obj, *obj_end;
+            if (json_enclosing_object(response, p, &obj, &obj_end) != 0) {
+                p = strstr(p + 1, "\"name\"");
+                continue;
+            }
+            char *cut = response + (obj_end - response) + 1;
+            char saved = *cut;
+            *cut = '\0';
+            ebot_tool_t *t = &state->tools[state->tool_count];
+            memset(t, 0, sizeof(*t));
+
             char name[64];
-            if (!json_get_string(p, "name", name, sizeof(name))) break;
-            strncpy(state->tools[state->tool_count].name, name, 63);
-            state->tools[state->tool_count].name[63] = '\0';
+            if (!json_get_string(p, "name", name, sizeof(name))) { *cut = saved; break; }
+            strncpy(t->name, name, 63);
+            t->name[63] = '\0';
 
             char desc[256];
-            if (json_get_string(p, "description", desc, sizeof(desc))) {
-                strncpy(state->tools[state->tool_count].description, desc, 255);
-                state->tools[state->tool_count].description[255] = '\0';
+            if (json_get_string(obj, "description", desc, sizeof(desc))) {
+                strncpy(t->description, desc, 255);
+                t->description[255] = '\0';
             }
 
             char perm[64];
-            if (json_get_string(p, "permission", perm, sizeof(perm))) {
-                strncpy(state->tools[state->tool_count].permission, perm, 63);
-                state->tools[state->tool_count].permission[63] = '\0';
+            if (json_get_string(obj, "permission", perm, sizeof(perm))) {
+                strncpy(t->permission, perm, 63);
+                t->permission[63] = '\0';
             }
 
+            *cut = saved;
             state->tool_count++;
-            p = strstr(p + 1, "\"name\"");
-            if (!p) break;
+            p = strstr(cut, "\"name\"");
         }
     }
 

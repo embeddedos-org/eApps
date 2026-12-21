@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- A model listed without a tier no longer shows the next model's tier in the native eBot client,
+  and the same holds for a tool's description and permission. Each field was searched from the
+  model's `"name"` key to the end of the reply rather than within the model's own object, and the
+  entry was not cleared first, so `{"name":"a","params":"1B"},{"name":"b","tier":"pro",...}`
+  listed `a` as `pro`. Fields are now read from the model's or tool's own object only.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
