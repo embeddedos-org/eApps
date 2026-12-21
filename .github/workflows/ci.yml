@@ -60,6 +60,8 @@ jobs:
         run: python3 -m pytest tests/test_tetris_web.py -v
       - name: ePaint web-app regression tests
         run: python3 -m pytest tests/test_epaint_web.py -v
+      - name: test_office365_manifest regression tests
+        run: python3 -m pytest tests/test_office365_manifest.py -v
   build:
     name: Native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
