@@ -26,6 +26,11 @@ static void eclock_timer_cb(lv_timer_t *t) {
         lv_label_set_text_fmt(ctx.label_sw, "%02lu:%02lu.%03lu", m, s, ms);
     }
 }
+static void eclock_sw_btn_cb(lv_event_t *e) {
+    (void)e;
+    ctx.sw_running = !ctx.sw_running;
+    lv_label_set_text(lv_obj_get_child(ctx.btn_stopwatch,0), ctx.sw_running ? "Stop Stopwatch" : "Start Stopwatch");
+}
 
 static bool eclock_init(lv_obj_t *parent) {
 
@@ -41,6 +46,7 @@ static bool eclock_init(lv_obj_t *parent) {
     lv_obj_align(ctx.btn_stopwatch, LV_ALIGN_CENTER, 0, 60);
     lv_obj_t *lbl = lv_label_create(ctx.btn_stopwatch);
     lv_label_set_text(lbl, "Start Stopwatch");
+    lv_obj_add_event_cb(ctx.btn_stopwatch, eclock_sw_btn_cb, LV_EVENT_CLICKED, NULL);
     ctx.label_sw = lv_label_create(parent);
     lv_obj_align(ctx.label_sw, LV_ALIGN_CENTER, 0, 110);
     lv_label_set_text(ctx.label_sw, "00:00.000");

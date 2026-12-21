@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- The Start Stopwatch button in the native eClock app works. The button was created with no
+  click handler, so the stopwatch could never be started and stayed at 00:00.000. A click now
+  starts the stopwatch and the button changes to Stop Stopwatch; a second click stops it.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
