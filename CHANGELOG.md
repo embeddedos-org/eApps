@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- Tagging an eOffice browser release updates the extension auto-update manifests. The
+  update-auto-update-manifest job checked out the tag, which leaves no branch checked out, so its
+  `git push` failed with `fatal: You are not currently on a branch.` on every tag. It also ran for
+  every tag and rewrote `updates/firefox-updates.json` to point at an `eoffice-firefox-*.xpi` that
+  Chrome, Safari and `eos-ext-*` tags never build. The job now checks out master and pushes to it,
+  runs only for `eoffice-chrome-v*` and `eoffice-firefox-v*` tags, and writes only that browser's
+  manifest.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
