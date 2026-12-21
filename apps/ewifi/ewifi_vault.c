@@ -51,10 +51,15 @@ void ewifi_vault_init(ewifi_vault_t *v)
 bool ewifi_vault_set_pin(ewifi_vault_t *v, const char *pin)
 {
     if (!pin || strlen(pin) < 4 || strlen(pin) >= EWIFI_PIN_MAX) return false;
+    bool was_locked = !v->unlocked;
+    /* Entries in an unlocked vault stay readable: restore any obfuscated
+     * under the old PIN while it is still set, and leave obfuscation to
+     * ewifi_vault_lock(), which uses the new one. */
+    if (!was_locked) ewifi_vault_decrypt_all(v);
     strncpy(v->master_pin, pin, EWIFI_PIN_MAX - 1);
     v->pin_set = true;
     v->unlocked = true;
-    ewifi_vault_encrypt_all(v);
+    if (was_locked) ewifi_vault_encrypt_all(v);
     return true;
 }
 
@@ -85,6 +90,10 @@ bool ewifi_vault_add(ewifi_vault_t *v, const char *ssid, const char *pass,
     int existing = ewifi_vault_find(v, ssid);
     if (existing >= 0) {
         strncpy(v->entries[existing].password, pass, EWIFI_PASS_MAX - 1);
+        /* The new passphrase replaces any obfuscated copy of the old one;
+         * left marked, unlock would bring the old one back over it. */
+        memset(v->entries[existing].encrypted, 0, EWIFI_PASS_MAX);
+        v->entries[existing].is_encrypted = false;
         if (note) strncpy(v->entries[existing].note, note, 31);
         v->entries[existing].auto_connect = auto_conn;
         return true;

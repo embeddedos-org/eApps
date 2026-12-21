@@ -189,6 +189,67 @@ static void test_vault_encrypt_decrypt_roundtrip(void) {
                   "password preserved after encrypt/decrypt roundtrip");
 }
 
+static void test_vault_set_pin_keeps_entries_usable(void) {
+    ewifi_vault_t v;
+    ewifi_vault_init(&v);
+    ewifi_vault_add(&v, "HomeNetwork", "correct-horse", NULL, true);
+
+    ASSERT_TRUE(ewifi_vault_set_pin(&v, "1234"), "set PIN on an unlocked vault");
+    ASSERT_TRUE(v.unlocked, "vault stays unlocked after set_pin");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "correct-horse",
+                  "unlocked vault still holds the password after set_pin");
+    ASSERT_FALSE(ewifi_vault_get(&v, 0)->is_encrypted,
+                 "entry is not obfuscated while the vault is unlocked");
+
+    ewifi_vault_lock(&v);
+    ASSERT_TRUE(ewifi_vault_get(&v, 0)->is_encrypted, "lock obfuscates the entry");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "",
+                  "lock clears the plaintext password");
+    ASSERT_TRUE(ewifi_vault_unlock(&v, "1234"), "unlock with the new PIN");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "correct-horse",
+                  "unlock restores the password set before the PIN");
+}
+
+static void test_vault_change_pin_while_unlocked(void) {
+    ewifi_vault_t v;
+    ewifi_vault_init(&v);
+    ewifi_vault_set_pin(&v, "1234");
+    ewifi_vault_add(&v, "Office", "office-secret", NULL, true);
+    ewifi_vault_encrypt_all(&v);
+
+    ASSERT_TRUE(ewifi_vault_set_pin(&v, "5678"), "change PIN on an unlocked vault");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "office-secret",
+                  "entry obfuscated under the old PIN is readable after the change");
+
+    ewifi_vault_lock(&v);
+    ASSERT_FALSE(ewifi_vault_unlock(&v, "1234"), "old PIN no longer unlocks");
+    ASSERT_TRUE(ewifi_vault_unlock(&v, "5678"), "new PIN unlocks");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "office-secret",
+                  "new PIN recovers the password");
+}
+
+static void test_vault_update_replaces_obfuscated_secret(void) {
+    ewifi_vault_t v;
+    ewifi_vault_init(&v);
+    ewifi_vault_set_pin(&v, "1234");
+    ewifi_vault_add(&v, "HomeNetwork", "correct-horse", NULL, true);
+    ewifi_vault_encrypt_all(&v);
+
+    ASSERT_TRUE(ewifi_vault_add(&v, "HomeNetwork", "new-pass-2027", NULL, true),
+                "update an obfuscated entry");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "new-pass-2027",
+                  "updated password is readable");
+    ASSERT_FALSE(ewifi_vault_get(&v, 0)->is_encrypted,
+                 "updated entry is no longer marked obfuscated");
+
+    ewifi_vault_lock(&v);
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "",
+                  "lock obfuscates the updated password");
+    ewifi_vault_unlock(&v, "1234");
+    ASSERT_STR_EQ(ewifi_vault_get(&v, 0)->password, "new-pass-2027",
+                  "unlock returns the updated password, not the old one");
+}
+
 /* ---- Pre-Connect Validation (6 Red Flags) Tests ---- */
 
 static void test_validation_wep_flag(void) {
@@ -274,6 +335,9 @@ int main(void) {
     test_vault_pin_lock_unlock();
     test_vault_wrong_pin();
     test_vault_encrypt_decrypt_roundtrip();
+    test_vault_set_pin_keeps_entries_usable();
+    test_vault_change_pin_while_unlocked();
+    test_vault_update_replaces_obfuscated_secret();
 
     TEST_SUITE("eWiFi Pre-Connect Validation (6 Red Flags)");
     test_validation_wep_flag();
