@@ -213,5 +213,25 @@ class TestAiCapabilities(unittest.TestCase):
         self.assertEqual(validate(data, registry=load_registry()), [])
 
 
+class TestCatalogueLinks(unittest.TestCase):
+    """data/apps.json as shipped: the page opens app.repo on click and reads
+    app.platform for the chips (issue #164)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        repo = Path(__file__).resolve().parent.parent
+        with open(repo / "data" / "apps.json", encoding="utf-8") as f:
+            cls.apps = json.load(f)["apps"]
+
+    def test_repo_is_an_absolute_https_url(self):
+        bad = [(a["id"], a["repo"]) for a in self.apps
+               if "repo" in a and not a["repo"].startswith("https://")]
+        self.assertEqual(bad, [])
+
+    def test_no_app_keeps_platforms_outside_the_platform_key(self):
+        self.assertEqual([a["id"] for a in self.apps if "platforms" in a], [])
+
+
 if __name__ == "__main__":
     unittest.main()

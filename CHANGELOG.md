@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- The six Health apps in the marketplace open their repository and show their real platforms.
+  `data/apps.json` gave them a bare `repo` (`HealthKey-Ulta`, `HEALTH-BAND-Neuro`), which the page
+  opened as a path under the site and so led to a 404, and labelled every one of them `mobile`,
+  the desktop apps and browser extensions included, while the real platforms sat in a `platforms`
+  key the page never reads. `repo` now points at `https://github.com/embeddedos-org/eos-health`,
+  the repository that holds both devices and their apps, and the platforms are in `platform`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
