@@ -74,7 +74,7 @@ function checkWin(){
   const unrevealed=revealed.flat().filter(v=>!v).length;
   if(!gameOver&&unrevealed===MINES){gameOver=true;clearInterval(timerInt);alert('🎉 You Win! Time: '+seconds+'s');}
 }
-function flag(e,r,c){e.preventDefault();if(gameOver||revealed[r][c])return;flagged[r][c]=!flagged[r][c];render();}
+function flag(e,r,c){e.preventDefault();if(gameOver||revealed[r][c])return;flagged[r][c]=!flagged[r][c];document.getElementById('mineCount').textContent=MINES-flagged.flat().filter(Boolean).length;render();}
 function render(){
   const el=document.getElementById('board');
   el.style.gridTemplateColumns=`repeat(${COLS},28px)`;
