@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- The steps for adding a native app in `docs/adding-apps.md` and `CONTRIBUTING.md` match the
+  code. They said to add a `REG(<app_id>)` call to `apps/suite/suite.c` or to register the app in
+  `core/common/src/registry.c`, but neither file holds a list of apps and no app calls
+  `eapps_registry_register()`. The guides now list the real wiring (`add_subdirectory` in the
+  root `CMakeLists.txt`, the suite's `SUITE_LINK_LIBS`, and the lifecycle test), and
+  `CONTRIBUTING.md` counts 45 app modules plus the suite launcher instead of 38.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

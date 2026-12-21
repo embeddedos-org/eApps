@@ -76,10 +76,11 @@ app(ezip): add TAR extraction support
 ## Adding a New App
 
 1. Create `apps/<name>/` with `CMakeLists.txt`, `<name>.c`, and `<name>.h`
-2. Register the app in `core/common/src/registry.c`
-3. Add `add_subdirectory(apps/<name>)` to the root `CMakeLists.txt`
-4. Add a row to the app table in `README.md`
-5. See [Adding Apps Guide](docs/adding-apps.md) for details
+2. Add `add_subdirectory(apps/<name>)` to the root `CMakeLists.txt`
+3. Add `<name>` to the category's `SUITE_LINK_LIBS` list in `apps/suite/CMakeLists.txt`
+4. Add the app to `tests/test_app_lifecycle.c` and `tests/CMakeLists.txt`
+5. Update the native app counts in `README.md` (it has no per-app table)
+6. See [Adding Apps Guide](docs/adding-apps.md) for details
 
 ## Reporting Issues
 
@@ -97,7 +98,7 @@ Key modules:
 - `core/storage/` — Key-value preferences (file-backed)
 - `core/network/` — HTTP client (POSIX/Win32/Web backends)
 - `core/platform/` — Platform abstraction (Linux/Win32/EoS/Web)
-- `apps/` — 38 application modules
+- `apps/` — 45 application modules plus the `suite` launcher
 - `port/` — Display + input drivers per platform
 
 ## License
