@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- `extensions/github/app.yml` parses as YAML. It was one line with the two characters `\n` where
+  the line breaks belong, so YAML parsers stopped at "mapping values are not allowed here". The
+  `\n` sequences are now real line breaks; the content is otherwise unchanged.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
