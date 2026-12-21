@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- A click on the strip at the right or bottom edge of the eCrush board is ignored. The canvas is
+  280 px square but the 7x7 grid is 266 px, and the click handler did not check the cell it
+  computed, so a click on the strip selected row or column 7, which does not exist, and a click
+  on a gem next to it then threw `TypeError: Cannot read properties of undefined`. `click()` now
+  ignores cells outside the grid.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
