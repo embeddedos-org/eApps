@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Pieces land in the native Tetris game. The gravity timer moved the piece down until row 19,
+  then put it back at the top without writing it to the board and added 10 points, so nothing
+  ever stacked, no line could clear and the score rose on its own. The piece now falls until the
+  cell below it is taken, locks into the board, full rows clear (100, 300, 500 or 800 points for
+  one to four), and the game ends when the next piece has no room. Moving and rotating pieces and
+  drawing the board are still missing. A new ctest, `test_tetris_native`, drives the timer.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
