@@ -3662,18 +3662,15 @@
    "version": "1.8.0",
    "description": "Biometric authentication with fingerprint, NFC, and TOTP 2FA. Secures your browser sessions with hardware-backed health identity.",
    "icon": "icons/healthkey.svg",
-   "repo": "HealthKey-Ulta",
-   "platforms": [
+   "repo": "https://github.com/embeddedos-org/eos-health",
+   "platform": [
     "chrome",
     "firefox",
     "edge"
    ],
    "tests_passed": true,
    "test_count": 13,
-   "release": "v1.8.0",
-   "platform": [
-    "mobile"
-   ]
+   "release": "v1.8.0"
   },
   {
    "id": "healthkey-webapp",
@@ -3683,18 +3680,15 @@
    "version": "1.8.0",
    "description": "PWA dashboard for HealthKey-Ulta device. Monitor biometric auth sessions, TOTP codes, NFC tag management, and health identity vault.",
    "icon": "icons/healthkey-web.svg",
-   "repo": "HealthKey-Ulta",
-   "platforms": [
+   "repo": "https://github.com/embeddedos-org/eos-health",
+   "platform": [
     "web",
     "pwa",
     "mobile"
    ],
    "tests_passed": true,
    "test_count": 9,
-   "release": "v1.8.0",
-   "platform": [
-    "mobile"
-   ]
+   "release": "v1.8.0"
   },
   {
    "id": "healthband-extension",
@@ -3704,18 +3698,15 @@
    "version": "1.8.0",
    "description": "Real-time ECG, EEG, sEMG, SpO2 and GPS monitoring from your HEALTH-BAND-Neuro device. Live vitals overlay on any webpage.",
    "icon": "icons/healthband.svg",
-   "repo": "HEALTH-BAND-Neuro",
-   "platforms": [
+   "repo": "https://github.com/embeddedos-org/eos-health",
+   "platform": [
     "chrome",
     "firefox",
     "edge"
    ],
    "tests_passed": true,
    "test_count": 13,
-   "release": "v1.8.0",
-   "platform": [
-    "mobile"
-   ]
+   "release": "v1.8.0"
   },
   {
    "id": "healthband-webapp",
@@ -3725,18 +3716,15 @@
    "version": "1.8.0",
    "description": "Full biosignal monitoring PWA. Live ECG waveform, EEG band spectrum, SpO2, HRV, sEMG, GPS tracking, emergency SOS, and CSV export.",
    "icon": "icons/healthband-web.svg",
-   "repo": "HEALTH-BAND-Neuro",
-   "platforms": [
+   "repo": "https://github.com/embeddedos-org/eos-health",
+   "platform": [
     "web",
     "pwa",
     "mobile"
    ],
    "tests_passed": true,
    "test_count": 10,
-   "release": "v1.8.0",
-   "platform": [
-    "mobile"
-   ]
+   "release": "v1.8.0"
   },
   {
    "id": "healthband-desktop",
@@ -3746,18 +3734,15 @@
    "version": "1.8.0",
    "description": "Python desktop application for HEALTH-BAND-Neuro. Full ECG/EEG signal processing, arrhythmia detection, GPS activity tracking, and wellness scoring.",
    "icon": "icons/healthband-desktop.svg",
-   "repo": "HEALTH-BAND-Neuro",
-   "platforms": [
+   "repo": "https://github.com/embeddedos-org/eos-health",
+   "platform": [
     "linux",
     "windows",
     "macos"
    ],
    "tests_passed": true,
    "test_count": 43,
-   "release": "v1.8.0",
-   "platform": [
-    "mobile"
-   ]
+   "release": "v1.8.0"
   },
   {
    "id": "healthkey-desktop",
@@ -3767,18 +3752,15 @@
    "version": "1.8.0",
    "description": "Python desktop application for HealthKey-Ulta. Fingerprint enrollment, NFC tag management, TOTP generation, AES-256 health data encryption.",
    "icon": "icons/healthkey-desktop.svg",
-   "repo": "HealthKey-Ulta",
-   "platforms": [
+   "repo": "https://github.com/embeddedos-org/eos-health",
+   "platform": [
     "linux",
     "windows",
     "macos"
    ],
    "tests_passed": true,
    "test_count": 16,
-   "release": "v1.8.0",
-   "platform": [
-    "mobile"
-   ]
+   "release": "v1.8.0"
   },
   {
    "id": "eride",
