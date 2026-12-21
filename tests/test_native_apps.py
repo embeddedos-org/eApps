@@ -3,20 +3,52 @@ Cross-platform test suite for all 46 EoS native LVGL apps.
 Tests: source structure, CMake build, lifecycle API, LVGL widget compliance,
        state machine, input handlers, app metadata.
 """
-import os, re, subprocess, pytest
+import glob, os, re, shutil, subprocess, pytest
 
-APPS_DIR = os.path.join(os.path.dirname(__file__), "..", "apps")
+REPO_DIR = os.path.join(os.path.dirname(__file__), "..")
+APPS_DIR = os.path.join(REPO_DIR, "apps")
 ALL_APPS = sorted([d for d in os.listdir(APPS_DIR)
                    if os.path.isdir(os.path.join(APPS_DIR, d))])
 
 REQUIRED_LIFECYCLE = ["_init", "_deinit", "_on_show", "_on_hide"]
-REQUIRED_INFO_FIELDS = [".id =", ".name =", ".icon =", ".description =", ".category =", ".version ="]
-REQUIRED_LIFECYCLE_FIELDS = [".init =", ".deinit =", ".on_show =", ".on_hide ="]
-VALID_CATEGORIES = [
-    "EAPPS_CAT_PRODUCTIVITY", "EAPPS_CAT_GAMES", "EAPPS_CAT_SYSTEM",
-    "EAPPS_CAT_MEDIA", "EAPPS_CAT_NETWORK", "EAPPS_CAT_SECURITY",
-    "EAPPS_CAT_COMMUNICATION",
-]
+# Designated-initializer fields, matched as `.field =` with any spacing
+# (`.id="etrack"` and `.id = "ebot"` are both valid C).
+REQUIRED_INFO_FIELDS = ["id", "name", "icon", "description", "category", "version"]
+REQUIRED_LIFECYCLE_FIELDS = ["init", "deinit", "on_show", "on_hide"]
+
+
+def has_field(src, field):
+    return re.search(rf"\.{field}\s*=", src) is not None
+
+
+def read_categories():
+    # Taken from the eapps_category_t enum itself, so a category added to
+    # types.h is valid here without a second list to keep in step.
+    with open(os.path.join(REPO_DIR, "core", "common", "include", "eapps", "types.h")) as f:
+        types_h = f.read()
+    body = re.search(r"typedef enum \{([^}]*)\} eapps_category_t;", types_h).group(1)
+    return [c for c in re.findall(r"\b(EAPPS_CAT_\w+)", body) if c != "EAPPS_CAT_COUNT"]
+
+
+VALID_CATEGORIES = read_categories()
+
+
+def find_lvgl():
+    # The LVGL tree the CMake build compiles against, in the order it is
+    # looked for there: an explicit override, the extern/lvgl submodule, then
+    # the copy FetchContent downloads into a build directory.
+    candidates = [os.environ.get("EAPPS_LVGL_DIR", ""),
+                  os.path.join(REPO_DIR, "extern", "lvgl")]
+    candidates += sorted(glob.glob(os.path.join(REPO_DIR, "*", "_deps", "lvgl-src")))
+    for d in candidates:
+        if d and os.path.isfile(os.path.join(d, "lvgl.h")) and \
+                os.path.isdir(os.path.join(d, "src")):
+            return os.path.abspath(d)
+    return None
+
+
+LVGL_DIR = find_lvgl()
+CC = os.environ.get("CC") or shutil.which("gcc") or shutil.which("cc")
 
 def read_source(app_id):
     src = os.path.join(APPS_DIR, app_id, f"{app_id}.c")
@@ -61,13 +93,13 @@ class TestNativeAppStructure:
         src, _ = read_source(app_id)
         assert f"{app_id}_info" in src
         for field in REQUIRED_INFO_FIELDS:
-            assert field in src, f"Missing info field {field}"
+            assert has_field(src, field), f"Missing info field .{field}"
 
     def test_source_has_lifecycle_struct(self, app_id):
         src, _ = read_source(app_id)
         assert f"{app_id}_lifecycle" in src
         for field in REQUIRED_LIFECYCLE_FIELDS:
-            assert field in src, f"Missing lifecycle field {field}"
+            assert has_field(src, field), f"Missing lifecycle field .{field}"
 
     def test_source_has_valid_category(self, app_id):
         src, _ = read_source(app_id)
@@ -114,141 +146,40 @@ class TestNativeAppStructure:
 
 @pytest.mark.parametrize("app_id", ALL_APPS)
 class TestNativeAppBuildability:
-    """Test that the C source compiles without errors using gcc in syntax-check mode."""
+    """Test that the C source compiles in syntax-check mode against the real
+    LVGL and eApps headers.
+
+    The previous version compiled against a hand-written LVGL stub written to
+    the fixed path /tmp/eapps_stubs. The stub lacked part of the API the apps
+    use (lv_obj_clean, lv_pct, LV_SIZE_CONTENT, ...) and eapps/theme.h was not
+    on its include path, so apps failed for reasons that were not theirs. A
+    stub can only ever lag the real API, so the real headers are used instead:
+    the LVGL tree the CMake build uses (extern/lvgl, or the copy FetchContent
+    downloads into <build>/_deps/lvgl-src), or the one named by
+    EAPPS_LVGL_DIR. Without one of those the test is skipped, not passed.
+    """
     def test_c_syntax_valid(self, app_id):
+        if LVGL_DIR is None:
+            pytest.skip("LVGL sources not found: set EAPPS_LVGL_DIR, or configure "
+                        "CMake once so FetchContent downloads them to "
+                        "<build>/_deps/lvgl-src")
+        if CC is None:
+            pytest.skip("no C compiler found (set CC)")
         src_path = os.path.join(APPS_DIR, app_id, f"{app_id}.c")
-        # Use gcc -fsyntax-only with stub includes to check syntax
-        stub_dir = "/tmp/eapps_stubs"
-        os.makedirs(stub_dir, exist_ok=True)
-        # Write minimal stubs if not already there
-        lvgl_h = os.path.join(stub_dir, "lvgl")
-        os.makedirs(lvgl_h, exist_ok=True)
-        stub_lvgl = os.path.join(lvgl_h, "lvgl.h")
-        with open(stub_lvgl, "w") as f:
-            f.write("""
-#pragma once
-#include <stdint.h>
-#include <stdbool.h>
-#include <string.h>
-#include <stdarg.h>
-typedef struct _lv_obj_t lv_obj_t;
-typedef struct _lv_timer_t lv_timer_t;
-typedef struct _lv_event_t lv_event_t;
-typedef uint32_t lv_color_t;
-typedef void (*lv_event_cb_t)(lv_event_t *);
-typedef void (*lv_timer_cb_t)(lv_timer_t *);
-#define LV_ALIGN_CENTER 0
-#define LV_ALIGN_TOP_MID 1
-#define LV_ALIGN_BOTTOM_MID 2
-#define LV_ALIGN_TOP_LEFT 3
-#define LV_ALIGN_BOTTOM_LEFT 4
-#define LV_ALIGN_BOTTOM_RIGHT 5
-#define LV_ALIGN_TOP_RIGHT 6
-#define LV_ALIGN_CENTER 0
-#define LV_LAYOUT_GRID 0
-#define LV_EVENT_CLICKED 0
-#define LV_EVENT_VALUE_CHANGED 1
-#define lv_font_montserrat_48 (*((void*)0))
-#define lv_font_montserrat_24 (*((void*)0))
-static inline lv_obj_t* lv_label_create(lv_obj_t*p){(void)p;return 0;}
-static inline lv_obj_t* lv_btn_create(lv_obj_t*p){(void)p;return 0;}
-static inline lv_obj_t* lv_obj_create(lv_obj_t*p){(void)p;return 0;}
-static inline lv_obj_t* lv_canvas_create(lv_obj_t*p){(void)p;return 0;}
-static inline lv_obj_t* lv_textarea_create(lv_obj_t*p){(void)p;return 0;}
-static inline lv_obj_t* lv_obj_get_child(lv_obj_t*p,int i){(void)p;(void)i;return 0;}
-static inline void lv_label_set_text(lv_obj_t*o,const char*t){(void)o;(void)t;}
-static inline void lv_label_set_text_fmt(lv_obj_t*o,const char*f,...){(void)o;(void)f;}
-static inline const char* lv_textarea_get_text(lv_obj_t*o){(void)o;return "";}
-static inline void lv_textarea_set_placeholder_text(lv_obj_t*o,const char*t){(void)o;(void)t;}
-static inline void lv_obj_set_size(lv_obj_t*o,int w,int h){(void)o;(void)w;(void)h;}
-static inline void lv_obj_align(lv_obj_t*o,int a,int x,int y){(void)o;(void)a;(void)x;(void)y;}
-static inline void lv_obj_set_layout(lv_obj_t*o,int l){(void)o;(void)l;}
-static inline void lv_obj_set_style_text_font(lv_obj_t*o,void*f,int s){(void)o;(void)f;(void)s;}
-static inline void lv_obj_add_event_cb(lv_obj_t*o,lv_event_cb_t cb,int e,void*d){(void)o;(void)cb;(void)e;(void)d;}
-static inline lv_timer_t* lv_timer_create(lv_timer_cb_t cb,uint32_t p,void*d){(void)cb;(void)p;(void)d;return 0;}
-static inline void lv_timer_del(lv_timer_t*t){(void)t;}
-static inline void lv_timer_pause(lv_timer_t*t){(void)t;}
-static inline void lv_timer_resume(lv_timer_t*t){(void)t;}
-static inline int lv_snprintf(char*b,int n,const char*f,...){(void)b;(void)n;(void)f;return 0;}
-static inline char* lv_strncat(char*d,const char*s,int n){(void)n;return strncat(d,s,n);}
-#define LV_SYMBOL_OK "\xEF\x80\x80"
-#define LV_SYMBOL_PAUSE "\xEF\x80\x81"
-#define LV_SYMBOL_STOP "\xEF\x80\x82"
-#define LV_SYMBOL_PLAY "\xEF\x80\x83"
-#define LV_SYMBOL_CLOSE "\xEF\x80\x84"
-#define LV_SYMBOL_WARNING "\xEF\x80\x85"
-#define LV_SYMBOL_SETTINGS "\xEF\x80\x86"
-#define LV_SYMBOL_HOME "\xEF\x80\x87"
-#define LV_SYMBOL_WIFI "\xEF\x80\x88"
-#define LV_SYMBOL_BATTERY_FULL "\xEF\x80\x89"
-static inline void lv_obj_set_width(lv_obj_t*o,int w){(void)o;(void)w;}
-static inline lv_obj_t* lv_event_get_target(lv_event_t*e){(void)e;return 0;}
-static inline uint16_t lv_dropdown_get_selected(lv_obj_t*o){(void)o;return 0;}
-static inline void lv_dropdown_set_selected(lv_obj_t*o,uint16_t s){(void)o;(void)s;}
-static inline lv_obj_t* lv_dropdown_create(lv_obj_t*p){(void)p;return 0;}
-static inline void lv_dropdown_set_options(lv_obj_t*o,const char*s){(void)o;(void)s;}
-static inline void lv_obj_center(lv_obj_t*o){(void)o;}
-static inline void lv_obj_set_flex_flow(lv_obj_t*o,int f){(void)o;(void)f;}
-static inline void lv_obj_set_flex_align(lv_obj_t*o,int m,int c,int t){(void)o;(void)m;(void)c;(void)t;}
-static inline void lv_obj_set_style_pad_all(lv_obj_t*o,int p,int s){(void)o;(void)p;(void)s;}
-static inline void lv_obj_set_style_pad_row(lv_obj_t*o,int p,int s){(void)o;(void)p;(void)s;}
-static inline void lv_obj_set_style_pad_column(lv_obj_t*o,int p,int s){(void)o;(void)p;(void)s;}
-static inline void lv_obj_set_style_bg_color(lv_obj_t*o,lv_color_t c,int s){(void)o;(void)c;(void)s;}
-static inline void lv_obj_set_style_text_color(lv_obj_t*o,lv_color_t c,int s){(void)o;(void)c;(void)s;}
-static inline void lv_obj_set_style_border_width(lv_obj_t*o,int w,int s){(void)o;(void)w;(void)s;}
-static inline void lv_obj_set_style_radius(lv_obj_t*o,int r,int s){(void)o;(void)r;(void)s;}
-static inline void lv_obj_remove_style_all(lv_obj_t*o){(void)o;}
-static inline void lv_obj_clear_flag(lv_obj_t*o,int f){(void)o;(void)f;}
-static inline void lv_obj_add_flag(lv_obj_t*o,int f){(void)o;(void)f;}
-#define LV_FLEX_FLOW_COLUMN 0
-#define LV_FLEX_FLOW_ROW 1
-#define LV_FLEX_ALIGN_CENTER 0
-#define LV_FLEX_ALIGN_START 1
-#define LV_FLEX_ALIGN_END 2
-#define LV_OBJ_FLAG_HIDDEN 1
-#define LV_STATE_DEFAULT 0
-#define lv_font_montserrat_16 (*((void*)0))
-#define lv_font_montserrat_14 (*((void*)0))
-#define lv_font_montserrat_12 (*((void*)0))
-#define lv_color_make(r,g,b) ((lv_color_t)0)
-#define lv_color_hex(c) ((lv_color_t)0)
-#define lv_color_white() ((lv_color_t)0)
-#define lv_color_black() ((lv_color_t)0)
-""")
-        stub_core = os.path.join(stub_dir, "eapps_core.h")
-        with open(stub_core, "w") as f:
-            f.write("""
-#pragma once
-#include <stdbool.h>
-#include "lvgl/lvgl.h"
-typedef enum {
-    EAPPS_CAT_PRODUCTIVITY, EAPPS_CAT_GAMES, EAPPS_CAT_SYSTEM,
-    EAPPS_CAT_MEDIA, EAPPS_CAT_NETWORK, EAPPS_CAT_SECURITY,
-    EAPPS_CAT_COMMUNICATION,
-} eapps_category_t;
-typedef struct {
-    const char *id, *name, *icon, *description, *version;
-    eapps_category_t category;
-} eapps_app_info_t;
-typedef struct {
-    bool (*init)(lv_obj_t *parent);
-    void (*deinit)(void);
-    void (*on_show)(void);
-    void (*on_hide)(void);
-} eapps_app_lifecycle_t;
-""")
         result = subprocess.run(
-            # The stub is written to <stub_dir>/lvgl/lvgl.h, but the app sources
-            # do `#include "lvgl.h"`. With only -I<stub_dir> on the command line
-            # that never resolved, so every app in this class failed with
-            # "fatal error: lvgl.h: No such file or directory" and the failure
-            # was reported as the app's own syntax error.
-            ["gcc", "-fsyntax-only", "-std=c11", "-Wall",
-             f"-I{stub_dir}",
-             f"-I{os.path.join(stub_dir, 'lvgl')}",
+            # Same LVGL configuration as the root CMakeLists.txt: lv_conf.h is
+            # extern/lv_conf.h, found through LV_CONF_INCLUDE_SIMPLE. The LVGL
+            # tree comes before extern/ so that extern/'s minimal lvgl.h stub
+            # does not shadow the real lvgl.h.
+            [CC, "-fsyntax-only", "-std=c11", "-Wall",
+             "-DLV_CONF_INCLUDE_SIMPLE=1", "-DLV_USE_DRAW_SW_COMPLEX=0",
+             f"-I{LVGL_DIR}",
+             f"-I{os.path.join(REPO_DIR, 'extern')}",
+             f"-I{os.path.join(REPO_DIR, 'core', 'common', 'include')}",
+             f"-I{os.path.join(REPO_DIR, 'core', 'ui', 'include')}",
              f"-I{os.path.join(APPS_DIR, app_id)}",
              src_path],
-            capture_output=True, text=True, timeout=10
+            capture_output=True, text=True, timeout=60
         )
         assert result.returncode == 0, \
             f"{app_id} syntax error:\n{result.stderr[:500]}"

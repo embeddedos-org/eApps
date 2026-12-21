@@ -3,6 +3,16 @@
 ## [Unreleased]
 
 ### Fixed
+- `tests/test_native_apps.py` no longer fails apps for faults of its own. Its category list
+  lacked `EAPPS_CAT_CONNECTIVITY` and `EAPPS_CAT_WEB`, its field checks wanted `.id =` with spaces
+  (so `.id="etrack"` failed), and the compile check used a hand-written LVGL stub in
+  `/tmp/eapps_stubs` that lacked part of the API (`lv_obj_clean`, `lv_pct`, ...) and had no
+  `eapps/theme.h` on its include path. Categories are now read from `types.h`, the field checks
+  accept any spacing, and the compile check uses the real LVGL tree the CMake build uses
+  (`extern/lvgl`, `<build>/_deps/lvgl-src` or `EAPPS_LVGL_DIR`) and the real eApps headers; it is
+  skipped, not passed, when no LVGL tree is found. Five eTrack checks still fail: its app info
+  has no `.description`, its icon is `LV_SYMBOL_GPS` rather than a short text code, and it has no
+  `on_show`/`on_hide` handlers.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
