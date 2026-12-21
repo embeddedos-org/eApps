@@ -66,14 +66,22 @@ target_include_directories(<app_id> PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(<app_id> PUBLIC eapps_ui)
 ```
 
-### 5. Register in Suite
-
-Add extern declarations and `REG(<app_id>)` call in `apps/suite/suite.c`.
-
-### 6. Add to Root CMakeLists.txt
+### 5. Add to Root CMakeLists.txt
 
 Add `add_subdirectory(apps/<app_id>)` under the appropriate category flag.
 
-### 7. Link in Suite CMakeLists.txt
+### 6. Link in Suite CMakeLists.txt
 
 Add `<app_id>` to the appropriate `SUITE_LINK_LIBS` list in `apps/suite/CMakeLists.txt`.
+If the app builds a `<app_id>_standalone` executable (see `apps/ecal/CMakeLists.txt`), also add
+it to the matching `foreach(app ...)` install list in the same file.
+
+### 7. Add to the Lifecycle Test
+
+In `tests/test_app_lifecycle.c`, add the `extern` declarations for `<app_id>_info` and
+`<app_id>_lifecycle` and a `CHECK_APP(<app_id>);` line under the app's category `#ifdef`. Add
+`<app_id>` to that category's `LIFECYCLE_LIBS` list in `tests/CMakeLists.txt`.
+
+There is no runtime registration step. `apps/suite/suite.c` holds no list of apps, and no app
+calls `eapps_registry_register()` (only `tests/test_registry.c` does), so the wiring above is
+everything that connects an app to the build.
