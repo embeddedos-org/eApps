@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- eWiFi on macOS finds the saved passwords of preferred networks. The network list printed by
+  `networksetup -listpreferredwirelessnetworks` puts a tab before each name, and the tab stayed in
+  the SSID, so the keychain was asked for `"\tHomeNetwork"` and no password was ever found. The
+  leading tab is now dropped before the name is used.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

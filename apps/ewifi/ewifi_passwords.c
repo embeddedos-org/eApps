@@ -276,10 +276,13 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
     int count = 0;
     while (fgets(line, sizeof(line), fp) && count < max) {
         trim(line);
-        if (strlen(line) == 0) continue;
+        /* networksetup indents each name with a tab; it is not part of the
+         * SSID, and left in it the keychain lookup below never matches. */
+        const char *name = (line[0] == '\t') ? line + 1 : line;
+        if (strlen(name) == 0) continue;
 
         memset(&out[count], 0, sizeof(ewifi_saved_cred_t));
-        strncpy(out[count].ssid, line, EWIFI_SSID_MAX - 1);
+        strncpy(out[count].ssid, name, EWIFI_SSID_MAX - 1);
 
         /* Try to get password from keychain. A preferred-network name is an
          * SSID the machine once joined, so quote it before it reaches the
