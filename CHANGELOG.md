@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- The native build no longer fails when an `eos` checkout sits next to `eApps`. The port layer
+  found `<eos/hal_extended.h>` in `../eos/hal/include` and built, but that header includes
+  `<eos/eos_config.h>` from `../eos/include`, which was not on the include path (`fatal error:
+  'eos/eos_config.h' file not found`), and `eos_config.h` leaves the display and touch APIs the
+  ports call switched off. The port is now built only when `eos_config.h` is found and the HAL
+  declares the API the port uses; otherwise configure says why it skipped the port, as it already
+  did when no `eos` checkout was found.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
