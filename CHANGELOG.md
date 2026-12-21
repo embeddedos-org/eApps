@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- An app with no description no longer breaks the marketplace page. The catalogue schema does not
+  require `description`, but `index.html` printed it as is, so the card read "undefined", and the
+  search called `toLowerCase()` on it, so every search threw a `TypeError` and left the grid as it
+  was. A missing description is now treated as empty.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
