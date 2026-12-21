@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- A negative dice count in the Dice Roller web app rolls one die. The count was capped at 10 but
+  had no lower bound (`min="1"` on the field does not stop a typed value), so -3 rolled nothing,
+  showed "-3d6: [] = 0" and set the canvas height to -75. The count is now kept between 1 and 10.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
