@@ -99,6 +99,8 @@ if (!out.error) {
   }
   out.scoreBeforeGameOver = String(el('score').textContent);
   out.linesBeforeGameOver = String(el('lines').textContent);
+  out.levelAfterClear = String(el('level').textContent);
+  out.timersAfterClear = liveMs();
 
   // Phase 2: stop steering and let the stack top out.
   out.timerIdBeforeGameOver = liveIds().slice(-1)[0] || 0;
@@ -169,3 +171,18 @@ def test_restart_clears_a_nonzero_score():
         "the restarted game kept the previous score"
     assert out["linesAfterRestart"] == "0", \
         "the restarted game kept the previous line count"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_clearing_lines_without_a_level_up_keeps_the_drop_speed():
+    out = _run_page()
+    assert out["error"] is None, f"script stopped on load: {out['error']}"
+    # Precondition: lines were cleared and the level did not change.
+    assert out["linesBeforeGameOver"] == "2", \
+        f"expected 2 cleared lines, got {out['linesBeforeGameOver']}"
+    assert out["levelAfterClear"] == "1", \
+        f"expected level 1 after 2 lines, got {out['levelAfterClear']}"
+    # The drop speed depends on the level only: still level 1, so still the
+    # 500 ms the game started with.
+    assert out["timersAfterClear"] == [500], \
+        f"level 1 drop timer changed to {out['timersAfterClear']} after a line clear"
