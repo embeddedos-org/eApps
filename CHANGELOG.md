@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Word Count and Shuffle Text treat an emoji as one character in the 18 web apps that share the
+  feature script (eBot, eBuffer, eCal, eChat, eFiles, eGallery, eMusic, ePDF, ePlay, eRide,
+  eSocial, eSurfer, eTools, eTravel, eVideo, eViewer, eWeb, eZip). Both worked on UTF-16 code
+  units, so `😀👍` counted as 4 characters and Shuffle could split an emoji into two broken
+  halves. Both now work on code points (`Array.from`). A character built from several code points,
+  such as a flag or a family emoji, can still be taken apart by Shuffle.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
