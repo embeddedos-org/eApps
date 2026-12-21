@@ -112,3 +112,16 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# eNote (native) word count. The test #includes apps/enote/enote.c to reach
+# its callbacks and state, so it links what enote links, not enote itself
+# (that would define every enote symbol twice).
+if(EAPPS_BUILD_PRODUCTIVITY)
+    add_executable(test_enote_native test_enote_native.c)
+    target_include_directories(test_enote_native PRIVATE ${CMAKE_SOURCE_DIR}/apps/enote)
+    target_link_libraries(test_enote_native PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_enote_native PRIVATE m)
+    endif()
+    add_test(NAME test_enote_native COMMAND test_enote_native)
+endif()
