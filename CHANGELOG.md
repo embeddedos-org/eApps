@@ -3,6 +3,15 @@
 ## [Unreleased]
 
 ### Fixed
+- Release tags for the eOffice VS Code, Chrome and Firefox extensions no longer send the Release
+  App workflow into folders that do not exist, and an `eos-ext-etrack-v*` tag no longer starts a
+  mobile build. The build-extension job ran `cd extensions/<app id>`, so `eoffice-vscode`,
+  `eoffice-chrome` and `eoffice-firefox` went to `extensions/eoffice-vscode` and so on instead of
+  `extensions/vscode` and `extensions/browser`; it now maps each id to its folder. The mobile job
+  matched any id containing `etrack`, which includes the `eos-ext-etrack` browser extension; it
+  now leaves `eos-ext-` ids alone. parse-tag took the version from after the first `-v`, which in
+  `eoffice-vscode-v1.9.0` is inside `-vscode`, so it read `scode-v1.9.0` and failed; it now takes
+  what follows `<app id>-v`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
