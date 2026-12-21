@@ -18,6 +18,18 @@ option(EAPPS_BUILD_WEB          "Build web apps (eweb, echat)"                  
 option(EAPPS_BUILD_SUITE        "Build the suite launcher"                                 ON)
 option(EAPPS_BUILD_STANDALONE   "Build standalone executables per app"                    OFF)
 
+# Tests are built by default so that a plain configure followed by ctest runs
+# them; with BUILD_TESTING unset, ctest found no tests and still exited 0.
+# Cross and Emscripten builds produce test binaries the host cannot run, so
+# they keep tests off unless asked. option() rather than include(CTest): the
+# latter also adds CDash dashboard targets that nothing here uses.
+if(CMAKE_CROSSCOMPILING OR EMSCRIPTEN)
+    set(EAPPS_BUILD_TESTING_DEFAULT OFF)
+else()
+    set(EAPPS_BUILD_TESTING_DEFAULT ON)
+endif()
+option(BUILD_TESTING "Build the unit tests (run them with ctest)" ${EAPPS_BUILD_TESTING_DEFAULT})
+
 # --- Platform detection ---
 if(CMAKE_TOOLCHAIN_FILE MATCHES "eos\\.cmake$")
     set(EAPPS_PLATFORM_EOS ON)

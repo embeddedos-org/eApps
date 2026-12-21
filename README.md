@@ -106,6 +106,10 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
+`BUILD_TESTING` is `ON` by default for native builds, so `-DBUILD_TESTING=ON` is only a
+reminder; pass `-DBUILD_TESTING=OFF` to skip the tests. Cross and Emscripten builds default it
+to `OFF`, because the host cannot run what they build.
+
 Category options (all `ON` by default): `EAPPS_BUILD_PRODUCTIVITY`, `EAPPS_BUILD_MEDIA`,
 `EAPPS_BUILD_GAMES`, `EAPPS_BUILD_CONNECTIVITY`, `EAPPS_BUILD_SECURITY`,
 `EAPPS_BUILD_WEB`, `EAPPS_BUILD_SUITE`. Cross-compile toolchain files are in `cmake/`
