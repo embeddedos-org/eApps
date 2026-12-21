@@ -56,6 +56,10 @@ set(EAPPS_EOS_ROOT "${CMAKE_SOURCE_DIR}/../eos" CACHE PATH
 find_path(EAPPS_EOS_HAL_INCLUDE_DIR
     NAMES eos/hal_extended.h
     HINTS "${EAPPS_EOS_ROOT}/hal/include")
+# hal_extended.h includes <eos/eos_config.h>, which eos keeps in include/.
+find_path(EAPPS_EOS_CONFIG_INCLUDE_DIR
+    NAMES eos/eos_config.h
+    HINTS "${EAPPS_EOS_ROOT}/include")
 
 set(EAPPS_PORT_SKIP_REASON "")
 
@@ -80,6 +84,47 @@ if(NOT EAPPS_PORT_SKIP_REASON
         "<eos/hal_extended.h> not found - point EAPPS_EOS_ROOT at an eos checkout")
 endif()
 
+if(NOT EAPPS_PORT_SKIP_REASON
+   AND (EAPPS_PLATFORM_SDL2 OR EAPPS_PLATFORM_EOS)
+   AND NOT EAPPS_EOS_CONFIG_INCLUDE_DIR)
+    set(EAPPS_PORT_SKIP_REASON
+        "<eos/eos_config.h> not found under ${EAPPS_EOS_ROOT}/include")
+endif()
+
+# hal_extended.h only declares a peripheral API when its EOS_ENABLE_* flag is
+# set, and eos_config.h defaults the display and touch flags to 0. Check that
+# the API this port calls is declared (display for SDL2, touch for EoS) before
+# building it, instead of failing on undeclared eos_* names later. The check
+# only compiles: it says nothing about whether eos provides the functions.
+if(NOT EAPPS_PORT_SKIP_REASON AND (EAPPS_PLATFORM_SDL2 OR EAPPS_PLATFORM_EOS))
+    if(EAPPS_PLATFORM_SDL2)
+        set(_eos_api display)
+    else()
+        set(_eos_api touch)
+    endif()
+    include(CheckCSourceCompiles)
+    set(CMAKE_REQUIRED_INCLUDES
+        ${EAPPS_EOS_HAL_INCLUDE_DIR} ${EAPPS_EOS_CONFIG_INCLUDE_DIR})
+    set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+    # Re-run on every configure so a changed EAPPS_EOS_ROOT or eos_config.h is
+    # seen; the result is otherwise cached forever.
+    unset(EAPPS_EOS_HAL_HAS_API CACHE)
+    check_c_source_compiles("
+#include <eos/hal_extended.h>
+int main(void)
+{
+    eos_${_eos_api}_config_t cfg;
+    (void)cfg;
+    (void)&eos_${_eos_api}_init;
+    return 0;
+}" EAPPS_EOS_HAL_HAS_API)
+    if(NOT EAPPS_EOS_HAL_HAS_API)
+        string(TOUPPER "${_eos_api}" _eos_api_upper)
+        set(EAPPS_PORT_SKIP_REASON
+            "<eos/hal_extended.h> does not declare the ${_eos_api} API (EOS_ENABLE_${_eos_api_upper} is off in the eos configuration)")
+    endif()
+endif()
+
 if(EAPPS_PORT_SKIP_REASON)
     message(STATUS "Skipping eapps_port: ${EAPPS_PORT_SKIP_REASON}")
     return()
@@ -89,7 +134,8 @@ add_library(eapps_port STATIC ${PORT_SOURCES})
 target_link_libraries(eapps_port PUBLIC eapps_ui eapps_platform lvgl)
 
 if(EAPPS_PLATFORM_SDL2 OR EAPPS_PLATFORM_EOS)
-    target_include_directories(eapps_port PUBLIC ${EAPPS_EOS_HAL_INCLUDE_DIR})
+    target_include_directories(eapps_port PUBLIC
+        ${EAPPS_EOS_HAL_INCLUDE_DIR} ${EAPPS_EOS_CONFIG_INCLUDE_DIR})
 endif()
 
 if(EAPPS_PLATFORM_SDL2)
