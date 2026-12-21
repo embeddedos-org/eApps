@@ -112,3 +112,16 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# eTrack (native) card taps. The test #includes apps/etrack/etrack.c to reach
+# its views, so it links what etrack links, not etrack itself (that would
+# define every etrack symbol twice).
+if(EAPPS_BUILD_CONNECTIVITY)
+    add_executable(test_etrack_native test_etrack_native.c)
+    target_include_directories(test_etrack_native PRIVATE ${CMAKE_SOURCE_DIR}/apps/etrack)
+    target_link_libraries(test_etrack_native PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_etrack_native PRIVATE m)
+    endif()
+    add_test(NAME test_etrack_native COMMAND test_etrack_native)
+endif()

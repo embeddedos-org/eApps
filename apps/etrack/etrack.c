@@ -60,6 +60,7 @@ static void show_list(void){clr();const eapps_palette_t*p=eapps_theme_get_palett
         lv_obj_add_event_cb(c,on_ic,LV_EVENT_CLICKED,(void*)(intptr_t)i);
         lv_obj_t*r=lv_obj_create(c);lv_obj_set_size(r,LV_PCT(100),LV_SIZE_CONTENT);
         lv_obj_set_style_bg_opa(r,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(r,0,0);lv_obj_set_style_pad_all(r,0,0);
+        lv_obj_remove_flag(r,LV_OBJ_FLAG_CLICKABLE);   /* let taps on the name row reach the card's on_ic */
         lv_obj_set_flex_flow(r,LV_FLEX_FLOW_ROW);lv_obj_set_flex_align(r,LV_FLEX_ALIGN_SPACE_BETWEEN,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_CENTER);
         char b[128];snprintf(b,128,"%s %s",ci(it->car),it->lbl[0]?it->lbl:cn(it->car));
         lv_obj_t*n=lv_label_create(r);lv_label_set_text(n,b);lv_obj_set_style_text_font(n,&lv_font_montserrat_12,0);lv_obj_set_style_text_color(n,hx(p->on_surface),0);

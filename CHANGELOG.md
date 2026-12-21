@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- Tapping a package's name or status in the native eTrack list opens its details. The row that
+  holds them was a plain `lv_obj`, which LVGL makes clickable, so it took the tap itself and had
+  no handler; only a tap on the tracking-number line reached the card. The row is no longer
+  clickable, so a tap anywhere on the card opens the details. A new ctest,
+  `test_etrack_native`, taps each part of a card through a pointer input device.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
