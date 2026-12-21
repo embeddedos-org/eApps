@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- eWiFi keeps the spaces at the start and end of a saved Wi-Fi passphrase. The passphrase read
+  back from netsh, nmcli or the macOS keychain went through the same `trim()` as names, which drops
+  spaces at both ends, so `"  pass with spaces  "` was imported as `"pass with spaces"` and a
+  reconnect used the wrong key. Only the line ending is now removed from a passphrase.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

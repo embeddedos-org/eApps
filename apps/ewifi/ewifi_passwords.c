@@ -33,6 +33,16 @@ static void trim(char *s)
     if (start != s) memmove(s, start, strlen(start) + 1);
 }
 
+/* ---- Strip the line ending only ----
+ * For passphrases: a WPA passphrase may start or end with spaces, so trim()
+ * would change the key. */
+static void chomp(char *s)
+{
+    size_t len = strlen(s);
+    while (len > 0 && (s[len-1] == '\n' || s[len-1] == '\r'))
+        s[--len] = '\0';
+}
+
 /* ================================================================
  *  WINDOWS: netsh wlan show profiles / show profile key=clear
  * ================================================================ */
@@ -113,7 +123,7 @@ static bool extract_key_for_profile_win(const char *ssid, ewifi_saved_cred_t *cr
             char *val = strstr(line, ": ");
             if (val) {
                 val += 2;
-                trim(val);
+                chomp(val);
                 strncpy(cred->password, val, sizeof(cred->password) - 1);
                 cred->password[sizeof(cred->password) - 1] = '\0';
                 cred->password_found = (strlen(cred->password) > 0);
@@ -201,7 +211,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
         if (fp2) {
             char pass[EWIFI_PASS_MAX] = {0};
             if (fgets(pass, sizeof(pass), fp2)) {
-                trim(pass);
+                chomp(pass);
                 if (strlen(pass) > 0) {
                     strncpy(out[count].password, pass, EWIFI_PASS_MAX - 1);
                     out[count].password_found = true;
@@ -250,7 +260,7 @@ bool ewifi_extract_password_for_ssid(const char *ssid, ewifi_saved_cred_t *out)
 
     char pass[EWIFI_PASS_MAX] = {0};
     if (fgets(pass, sizeof(pass), fp)) {
-        trim(pass);
+        chomp(pass);
         if (strlen(pass) > 0) {
             strncpy(out->password, pass, EWIFI_PASS_MAX - 1);
             out->password_found = true;
@@ -297,7 +307,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
         if (fp2) {
             char pass[EWIFI_PASS_MAX] = {0};
             if (fgets(pass, sizeof(pass), fp2)) {
-                trim(pass);
+                chomp(pass);
                 if (strlen(pass) > 0 && strstr(pass, "could not be found") == NULL) {
                     strncpy(out[count].password, pass, EWIFI_PASS_MAX - 1);
                     out[count].password_found = true;
@@ -334,7 +344,7 @@ bool ewifi_extract_password_for_ssid(const char *ssid, ewifi_saved_cred_t *out)
 
     char pass[EWIFI_PASS_MAX] = {0};
     if (fgets(pass, sizeof(pass), fp)) {
-        trim(pass);
+        chomp(pass);
         if (strlen(pass) > 0 && strstr(pass, "could not be found") == NULL) {
             strncpy(out->password, pass, EWIFI_PASS_MAX - 1);
             out->password_found = true;
