@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The eOffice browser-extension update manifests point at downloads that exist.
+  `updates/chrome-updates.xml` and `updates/firefox-updates.json` used `releases/latest/download/…`,
+  which resolves against the newest release in the repository, one that does not carry the
+  extension, so both links returned 404. They now use the `eoffice-chrome-v0.1.0` and
+  `eoffice-firefox-v0.1.0` release URLs, as the release workflow already writes them.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
