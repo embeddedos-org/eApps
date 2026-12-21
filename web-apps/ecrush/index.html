@@ -30,7 +30,7 @@ let board,score,sel,animating;
 function rand(){return Math.floor(Math.random()*GEMS.length);}
 function newBoard(){
   do{board=Array.from({length:ROWS},()=>Array.from({length:COLS},rand));}
-  while(findMatches().length>0);
+  while(findMatches().length>0||!hasMove());
 }
 function findMatches(){
   const m=new Set();
@@ -46,6 +46,10 @@ function clearMatches(){
   return true;
 }
 function swap(r1,c1,r2,c2){const t=board[r1][c1];board[r1][c1]=board[r2][c2];board[r2][c2]=t;}
+function hasMove(){
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)for(const[r2,c2]of[[r,c+1],[r+1,c]]){if(r2>=ROWS||c2>=COLS)continue;swap(r,c,r2,c2);const ok=findMatches().length>0;swap(r,c,r2,c2);if(ok)return true;}
+  return false;
+}
 function click(r,c){
   if(animating)return;
   if(!sel){sel={r,c};draw();return;}
@@ -53,7 +57,7 @@ function click(r,c){
   if((dr===1&&dc===0)||(dr===0&&dc===1)){
     swap(r,c,sel.r,sel.c);
     if(!clearMatches()){swap(r,c,sel.r,sel.c);}
-    else{while(clearMatches());} // cascade
+    else{while(clearMatches());if(!hasMove())newBoard();} // cascade, then a new board when no swap is left
   }
   sel=null;draw();
 }
