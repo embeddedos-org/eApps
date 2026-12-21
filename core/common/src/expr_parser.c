@@ -19,6 +19,7 @@ typedef struct {
 } parser_t;
 
 static double parse_expr(parser_t *p);
+static double parse_unary(parser_t *p);
 
 static void skip_ws(parser_t *p) {
     while (p->str[p->pos] && isspace((unsigned char)p->str[p->pos])) p->pos++;
@@ -72,15 +73,6 @@ static double parse_primary(parser_t *p) {
         return val;
     }
 
-    if (c == '-') {
-        p->pos++;
-        return -parse_primary(p);
-    }
-    if (c == '+') {
-        p->pos++;
-        return parse_primary(p);
-    }
-
     if (isalpha((unsigned char)c)) {
         char name[16];
         int ni = 0;
@@ -104,29 +96,46 @@ static double parse_power(parser_t *p) {
     skip_ws(p);
     if (p->str[p->pos] == '^') {
         p->pos++;
-        double exp_val = parse_power(p);
+        double exp_val = parse_unary(p);
         if (p->err != EAPPS_EXPR_OK) return 0;
         return pow(base, exp_val);
     }
     return base;
 }
 
+/* Unary sign sits below ^ so that -2^2 is -(2^2), as in ordinary notation;
+ * the exponent of ^ is parsed here too so that 2^-1 still works. */
+static double parse_unary(parser_t *p) {
+    skip_ws(p);
+    if (p->err != EAPPS_EXPR_OK) return 0;
+    char c = p->str[p->pos];
+    if (c == '-') {
+        p->pos++;
+        return -parse_unary(p);
+    }
+    if (c == '+') {
+        p->pos++;
+        return parse_unary(p);
+    }
+    return parse_power(p);
+}
+
 static double parse_term(parser_t *p) {
-    double left = parse_power(p);
+    double left = parse_unary(p);
     if (p->err != EAPPS_EXPR_OK) return 0;
     while (1) {
         skip_ws(p);
         char c = p->str[p->pos];
-        if (c == '*') { p->pos++; left *= parse_power(p); }
+        if (c == '*') { p->pos++; left *= parse_unary(p); }
         else if (c == '/') {
             p->pos++;
-            double d = parse_power(p);
+            double d = parse_unary(p);
             if (p->err != EAPPS_EXPR_OK) return 0;
             if (d == 0.0) { p->err = EAPPS_EXPR_ERR_DIV_ZERO; return 0; }
             left /= d;
         } else if (c == '%') {
             p->pos++;
-            double d = parse_power(p);
+            double d = parse_unary(p);
             if (p->err != EAPPS_EXPR_OK) return 0;
             if (d == 0.0) { p->err = EAPPS_EXPR_ERR_DIV_ZERO; return 0; }
             left = fmod(left, d);

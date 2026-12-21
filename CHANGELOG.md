@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- The expression parser reads `-2^2` as -4. A leading minus was applied to the base before `^`,
+  so `-2^2` gave 4 and `-3^2+1` gave 10 instead of -8. The sign is now applied after the power,
+  as in ordinary notation; `(-2)^2` is 4, and `2*-3` (-6) and `2^-1` (0.5) are unchanged.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

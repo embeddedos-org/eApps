@@ -33,6 +33,20 @@ static void test_precedence(void) {
     EAPPS_ASSERT(eapps_expr_eval(&ctx, "2^3", &r) == EAPPS_EXPR_OK && r == 8.0, "2^3=8");
 }
 
+static void test_unary_sign(void) {
+    eapps_expr_ctx_t ctx;
+    eapps_expr_ctx_init(&ctx);
+    double r;
+
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "-2^2", &r) == EAPPS_EXPR_OK && r == -4.0, "-2^2=-4");
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "-3^2+1", &r) == EAPPS_EXPR_OK && r == -8.0, "-3^2+1=-8");
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "(-2)^2", &r) == EAPPS_EXPR_OK && r == 4.0, "(-2)^2=4");
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "2*-3", &r) == EAPPS_EXPR_OK && r == -6.0, "2*-3=-6");
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "2^-1", &r) == EAPPS_EXPR_OK && r == 0.5, "2^-1=0.5");
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "--2", &r) == EAPPS_EXPR_OK && r == 2.0, "--2=2");
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, "+2^2", &r) == EAPPS_EXPR_OK && r == 4.0, "+2^2=4");
+}
+
 static void test_functions(void) {
     eapps_expr_ctx_t ctx;
     eapps_expr_ctx_init(&ctx);
@@ -86,6 +100,7 @@ static void test_memory(void) {
 int main(void) {
     test_basic_arithmetic();
     test_precedence();
+    test_unary_sign();
     test_functions();
     test_errors();
     test_constants();
