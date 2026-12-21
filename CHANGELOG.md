@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Minesweeper board responds to taps. Its 81 cell buttons were created with no event
+  handler, so nothing could be revealed or flagged. A click now reveals a cell (a cell with no
+  mines around it opens the area around it), a long press toggles a flag, a mine ends the game
+  and revealing every safe cell wins; the status line shows the flag count and the result.
+  Revealed cells, numbers, flags and mines are painted by one draw callback on the grid instead
+  of a label per cell, because 81 buttons already use most of LVGL's 64 KiB pool and 71 labels
+  did not fit. A new ctest, `test_minesweeper_native`, sends the cell events directly.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
