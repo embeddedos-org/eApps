@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- `formatBytes()` in `shared/js/utils.js` no longer shows "1024 KB" or an "undefined" unit. The
+  unit index came from a logarithm of the raw value and was never bounded, so a value just under a
+  unit boundary rounded up to "1024 KB" (1048575 B), anything from 1 PiB up read "1 undefined",
+  and values below 1 byte or negative read "512 undefined" and "NaN undefined". The unit now moves
+  up when rounding reaches 1024, stops at TB, and stays at B below 1 byte; negative sizes keep
+  their sign.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

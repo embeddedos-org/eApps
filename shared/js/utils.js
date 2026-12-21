@@ -26,8 +26,16 @@ export function formatBytes(bytes, decimals = 2) {
   if (bytes === 0) return '0 B';
   const k = 1024;
   const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(decimals))} ${sizes[i]}`;
+  const abs = Math.abs(bytes);
+  // Below 1 byte (and for NaN) stay in bytes; above the last unit stay in it.
+  let i = abs >= 1 ? Math.min(Math.floor(Math.log(abs) / Math.log(k)), sizes.length - 1) : 0;
+  let value = parseFloat((bytes / Math.pow(k, i)).toFixed(decimals));
+  // Rounding can reach k (1048575 B -> "1024 KB"): move up to the next unit.
+  if (Math.abs(value) >= k && i < sizes.length - 1) {
+    i += 1;
+    value = parseFloat((bytes / Math.pow(k, i)).toFixed(decimals));
+  }
+  return `${value} ${sizes[i]}`;
 }
 
 export function formatDate(date, locale = 'en-US') {
