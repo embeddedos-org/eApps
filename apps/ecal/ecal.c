@@ -14,6 +14,9 @@ typedef struct {
 static ecal_ctx_t ctx;
 static const char *MONTHS[] = {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
 static const int DAYS_IN_MONTH[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+/* 7 day columns by 6 week rows; LVGL's grid layout needs both arrays to place the buttons. */
+static const int32_t CAL_COL_DSC[] = {38, 38, 38, 38, 38, 38, 38, LV_GRID_TEMPLATE_LAST};
+static const int32_t CAL_ROW_DSC[] = {32, 32, 32, 32, 32, 32, LV_GRID_TEMPLATE_LAST};
 
 
 static bool ecal_init(lv_obj_t *parent) {
@@ -25,10 +28,14 @@ static bool ecal_init(lv_obj_t *parent) {
     lv_obj_t *grid = lv_obj_create(parent);
     lv_obj_set_size(grid, 280, 200);
     lv_obj_align(grid, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_set_style_pad_all(grid, 0, 0);
+    lv_obj_set_style_pad_gap(grid, 0, 0);
+    lv_obj_set_grid_dsc_array(grid, CAL_COL_DSC, CAL_ROW_DSC);
     lv_obj_set_layout(grid, LV_LAYOUT_GRID);
     for (int i = 0; i < 42; i++) {
         ctx.day_btns[i] = lv_btn_create(grid);
         lv_obj_set_size(ctx.day_btns[i], 36, 28);
+        lv_obj_set_grid_cell(ctx.day_btns[i], LV_GRID_ALIGN_CENTER, i % 7, 1, LV_GRID_ALIGN_CENTER, i / 7, 1);
         lv_obj_t *l = lv_label_create(ctx.day_btns[i]);
         int d = i - 2; /* May 2025 starts on Thu=4, offset 4 */
         if (d >= 1 && d <= 31) lv_label_set_text_fmt(l, "%d", d);
