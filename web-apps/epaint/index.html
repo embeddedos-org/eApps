@@ -168,7 +168,9 @@ function draw(e){if(!drawing)return;e.preventDefault();const p=getPos(e);applySt
   if(tool==='pen'||tool==='eraser'){ctx.lineTo(p.x,p.y);ctx.stroke();}
   else{ctx.putImageData(snapshot,0,0);drawShape(p.x,p.y);}
   lastX=p.x;lastY=p.y;}
-function endDraw(){drawing=false;}
+// A click with no move strokes nothing, so paint a dot of the brush size on the spot.
+// A filled circle, not a zero-length round-capped line: Chrome draws nothing for that.
+function endDraw(){if(drawing&&(tool==='pen'||tool==='eraser')&&lastX===startX&&lastY===startY){applyStyle();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(startX,startY,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}drawing=false;}
 canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);canvas.addEventListener('mouseup',endDraw);
 canvas.addEventListener('touchstart',startDraw,{passive:false});canvas.addEventListener('touchmove',draw,{passive:false});canvas.addEventListener('touchend',endDraw);
 document.querySelectorAll('.tool-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tool-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.tool;}));
