@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Copy to Clipboard shows "Copy failed" instead of failing silently in the 18 web apps that share
+  the feature script (eBot, eBuffer, eCal, eChat, eFiles, eGallery, eMusic, ePDF, ePlay, eRide,
+  eSocial, eSurfer, eTools, eTravel, eVideo, eViewer, eWeb, eZip). The Clipboard API exists only
+  on https:// and localhost pages, so on a plain http:// page (a LAN address) the button threw a
+  `TypeError`, and when the browser refused clipboard access the rejection was never handled.
+  Both cases now show "Copy failed".
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
