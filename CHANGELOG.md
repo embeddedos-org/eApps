@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The shared API client (`shared/js/api.js`) no longer throws on a successful response with no
+  body. `request()` called `res.json()` on every success, so a 204 No Content (the usual answer to
+  a DELETE) or an empty 200 rejected with `SyntaxError: Unexpected end of JSON input` although the
+  request had worked. Such responses now resolve to `null`; JSON bodies are parsed as before.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

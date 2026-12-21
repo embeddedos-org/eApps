@@ -27,7 +27,10 @@ export class EosApiClient {
       throw error;
     }
 
-    return res.json();
+    // 204 No Content (and any empty body) has nothing for res.json() to parse.
+    if (res.status === 204) return null;
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
   }
 
   get(endpoint) {
