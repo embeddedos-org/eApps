@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The 14 VS Code extensions in `dev-tools/` compile. Each `package.json` runs `tsc -p ./` and
+  loads `./out/extension.js`, but no extension folder had a `tsconfig.json`, so `npm run compile`
+  stopped with `error TS5057: Cannot find a tsconfig.json file` and there was nothing for VS Code
+  to load. Each folder now has a `tsconfig.json` that compiles `src/` to `out/` as CommonJS
+  (ES2020, strict).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
