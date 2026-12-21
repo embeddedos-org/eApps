@@ -112,3 +112,17 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# Minesweeper (native) cell clicks. The test #includes
+# apps/minesweeper/minesweeper.c to reach its state, so it links what
+# minesweeper links, not minesweeper itself (that would define every
+# minesweeper symbol twice).
+if(EAPPS_BUILD_GAMES)
+    add_executable(test_minesweeper_native test_minesweeper_native.c)
+    target_include_directories(test_minesweeper_native PRIVATE ${CMAKE_SOURCE_DIR}/apps/minesweeper)
+    target_link_libraries(test_minesweeper_native PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_minesweeper_native PRIVATE m)
+    endif()
+    add_test(NAME test_minesweeper_native COMMAND test_minesweeper_native)
+endif()
