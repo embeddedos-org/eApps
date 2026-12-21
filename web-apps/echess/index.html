@@ -56,7 +56,7 @@ const INIT=[
 let board,turn,selected,legalMoves,history,wCap,bCap,moves;
 function newGame(){
   board=[...INIT];turn='w';selected=null;legalMoves=[];history=[];wCap=0;bCap=0;moves=0;
-  document.getElementById('statusBar').textContent='White to move';
+  document.getElementById('statusBar').textContent=statusText();
   document.getElementById('wCap').textContent=0;
   document.getElementById('bCap').textContent=0;
   document.getElementById('moveCount').textContent=0;
@@ -64,7 +64,7 @@ function newGame(){
 }
 function isOwn(idx){return board[idx]&&board[idx][0]===turn;}
 function isEnemy(idx){return board[idx]&&board[idx][0]!==(turn==='w'?'b':'w');}
-function getLegal(idx){
+function getPseudo(idx){
   const p=board[idx];if(!p)return[];
   const type=p[1],color=p[0];
   const row=Math.floor(idx/8),col=idx%8;
@@ -82,6 +82,20 @@ function getLegal(idx){
   else if(type==='K'){[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(([dr,dc])=>add(row+dr,col+dc));}
   return moves;
 }
+// A king is in check when an enemy piece's move list reaches its square. Pawn pushes only go to
+// empty squares, so they never count as an attack on the king.
+function inCheck(color){const k=board.indexOf(color+'K');return k>=0&&board.some((p,i)=>p&&p[0]!==color&&getPseudo(i).includes(k));}
+// Legal moves: the pseudo-legal ones that do not leave the mover's own king in check.
+function getLegal(idx){
+  const p=board[idx];if(!p)return[];
+  return getPseudo(idx).filter(to=>{const t=board[to];board[to]=p;board[idx]='';const ok=!inCheck(p[0]);board[idx]=p;board[to]=t;return ok;});
+}
+function statusText(){
+  const side=turn==='w'?'White':'Black',other=turn==='w'?'Black':'White';
+  const canMove=board.some((p,i)=>p&&p[0]===turn&&getLegal(i).length);
+  if(!canMove)return inCheck(turn)?'Checkmate — '+other+' wins':'Stalemate — draw';
+  return side+' to move'+(inCheck(turn)?' — check':'');
+}
 function clickSq(idx){
   if(selected!==null&&legalMoves.includes(idx)){
     // Make move
@@ -95,14 +109,14 @@ function clickSq(idx){
     board[selected]='';
     moves++;document.getElementById('moveCount').textContent=moves;
     turn=turn==='w'?'b':'w';
-    document.getElementById('statusBar').textContent=(turn==='w'?'White':'Black')+' to move';
+    document.getElementById('statusBar').textContent=statusText();
     selected=null;legalMoves=[];render();return;
   }
   if(isOwn(idx)){selected=idx;legalMoves=getLegal(idx);}
   else{selected=null;legalMoves=[];}
   render();
 }
-function undoMove(){if(!history.length)return;const s=history.pop();board=s.board;turn=s.turn;wCap=s.wCap;bCap=s.bCap;moves=s.moves;document.getElementById('wCap').textContent=wCap;document.getElementById('bCap').textContent=bCap;document.getElementById('moveCount').textContent=moves;document.getElementById('statusBar').textContent=(turn==='w'?'White':'Black')+' to move';selected=null;legalMoves=[];render();}
+function undoMove(){if(!history.length)return;const s=history.pop();board=s.board;turn=s.turn;wCap=s.wCap;bCap=s.bCap;moves=s.moves;document.getElementById('wCap').textContent=wCap;document.getElementById('bCap').textContent=bCap;document.getElementById('moveCount').textContent=moves;document.getElementById('statusBar').textContent=statusText();selected=null;legalMoves=[];render();}
 function render(){
   const el=document.getElementById('board');el.innerHTML='';
   for(let i=0;i<64;i++){
