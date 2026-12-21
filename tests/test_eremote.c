@@ -20,6 +20,44 @@ static void test_ir_db_find_nonexistent(void) {
     ASSERT_NULL(e, "ir_db_find Nonexistent returns NULL");
 }
 
+/* NEC sends each byte LSB-first; the hex strings write each byte MSB-first. */
+static unsigned rev8(unsigned b) {
+    unsigned r = 0;
+    for (int k = 0; k < 8; k++)
+        if (b & (1u << k))
+            r |= 1u << (7 - k);
+    return r;
+}
+
+/* Every NEC code's fields must rebuild its stored hex frame. The Samsung
+ * Soundbar and Daikin AC entries are left out on purpose: their hex strings
+ * are not NEC frames (no inverse bytes) and match none of their fields, and
+ * the right codes need captures from the real remotes (issue #226). */
+static void test_ir_db_nec_fields_match_hex(void) {
+    eremote_ir_db_init();
+    const struct { const char *brand; eremote_device_type_t type; } nec[] = {
+        {"Samsung", EREMOTE_DEV_TV},
+        {"LG", EREMOTE_DEV_TV},
+    };
+    for (size_t n = 0; n < sizeof(nec) / sizeof(nec[0]); n++) {
+        const eremote_ir_db_entry_t *e = eremote_ir_db_find(nec[n].brand, nec[n].type);
+        ASSERT_NOT_NULL(e, "NEC entry present");
+        if (!e)
+            continue;
+        for (int k = 0; k < e->code_count; k++) {
+            const eremote_ir_code_t *c = &e->codes[k];
+            char frame[16], what[96];
+            snprintf(frame, sizeof(frame), "%02X%02X%02X%02X",
+                     rev8(c->nec.address), rev8(c->nec.address_inv),
+                     rev8(c->nec.command), rev8(c->nec.command_inv));
+            snprintf(what, sizeof(what), "%s %s code %d: fields rebuild %s",
+                     e->brand, e->model, k, c->hex_code);
+            ASSERT_EQ(c->proto, IR_PROTO_NEC, "NEC protocol");
+            ASSERT_STR_EQ(frame, c->hex_code, what);
+        }
+    }
+}
+
 /* ---- Protocol & Connection Label Tests ---- */
 
 static void test_proto_name(void) {
@@ -91,6 +129,7 @@ int main(void) {
     test_ir_db_find_sony();
     test_ir_db_find_samsung();
     test_ir_db_find_nonexistent();
+    test_ir_db_nec_fields_match_hex();
 
     TEST_SUITE("eRemote Protocol & Connection Labels");
     test_proto_name();
