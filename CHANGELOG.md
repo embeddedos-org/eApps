@@ -3,6 +3,14 @@
 ## [Unreleased]
 
 ### Fixed
+- Installing or packaging eApps no longer writes LVGL's headers to `/usr/local`. LVGL's own
+  install rules put its headers at `${CMAKE_INSTALL_PREFIX}/include/lvgl`, expanded when the
+  project is configured, so the generated install script held absolute paths such as
+  `/usr/local/include/lvgl` that ignore the prefix `cmake --install --prefix` and `cpack` stage
+  into. eApps links LVGL statically and installs only its own executables, so LVGL's directory is
+  now marked `EXCLUDE_FROM_ALL`, which drops its install rules; the `lvgl` library is still built
+  because the eApps targets link it. A new test checks every install script the top-level one
+  reaches for an absolute destination.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

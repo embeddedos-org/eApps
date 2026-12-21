@@ -74,6 +74,18 @@ else()
     endif()
 endif()
 
+# eApps links LVGL statically and installs only its own executables, so LVGL's
+# install rules are not wanted. They are also unusable for packaging: LVGL
+# installs its headers to "${CMAKE_INSTALL_PREFIX}/include/lvgl", expanded at
+# configure time, so the absolute path ignores the staging prefix cpack and
+# `cmake --install --prefix` use (#307). Marking LVGL's directory
+# EXCLUDE_FROM_ALL drops those rules from the install; the lvgl library is
+# still built because the eApps targets link it.
+if(TARGET lvgl)
+    get_target_property(_lvgl_dir lvgl SOURCE_DIR)
+    set_property(DIRECTORY "${_lvgl_dir}" PROPERTY EXCLUDE_FROM_ALL TRUE)
+endif()
+
 if(WIN32 AND TARGET lvgl)
     target_compile_definitions(lvgl PUBLIC LV_ATTRIBUTE_EXTERN_DATA=)
 endif()
