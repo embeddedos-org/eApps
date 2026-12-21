@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_time_ago` says `1 day ago` instead of `1 days ago`. The day branch always used the
+  plural. The hour and minute wording (`1 hr ago`, `1 min ago`) is unchanged.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

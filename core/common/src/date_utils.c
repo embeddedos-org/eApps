@@ -19,7 +19,7 @@ void eapps_time_ago(time_t t, char *buf, size_t buf_len) {
     if (diff < 60)          snprintf(buf, buf_len, "just now");
     else if (diff < 3600)   snprintf(buf, buf_len, "%ld min ago", diff / 60);
     else if (diff < 86400)  snprintf(buf, buf_len, "%ld hr ago", diff / 3600);
-    else if (diff < 604800) snprintf(buf, buf_len, "%ld days ago", diff / 86400);
+    else if (diff < 604800) snprintf(buf, buf_len, diff < 172800 ? "%ld day ago" : "%ld days ago", diff / 86400);
     else                    eapps_date_format(t, "%b %d, %Y", buf, buf_len);
 }
 
