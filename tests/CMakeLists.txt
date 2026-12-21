@@ -47,6 +47,28 @@ if(EAPPS_BUILD_CONNECTIVITY)
         target_link_libraries(test_ewifi_shellsafe PRIVATE m)
     endif()
     add_test(NAME test_ewifi_shellsafe COMMAND test_ewifi_shellsafe)
+
+    # eWiFi saved-credential readers against canned command output. Each test
+    # compiles one OS branch of ewifi_passwords.c with popen() routed to a fake
+    # (ewifi_fake_popen.h), so it builds ewifi_shellsafe.c itself rather than
+    # link the ewifi library, which holds the host's own branch. The fake
+    # forces the platform macros and uses tmpfile(), so POSIX hosts only.
+    if(UNIX)
+        foreach(os WINDOWS LINUX MACOS)
+            string(TOLOWER ${os} os_lower)
+            set(t test_ewifi_passphrase_spaces_${os_lower})
+            add_executable(${t} test_ewifi_passphrase_spaces.c
+                ${CMAKE_CURRENT_SOURCE_DIR}/../apps/ewifi/ewifi_shellsafe.c)
+            target_compile_definitions(${t} PRIVATE EWIFI_FAKE_OS_${os}=1)
+            # The Windows branch includes <windows.h>; ewifi_win_stub
+            # supplies an empty one.
+            target_include_directories(${t} PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/../apps/ewifi
+                ${CMAKE_CURRENT_SOURCE_DIR}/ewifi_win_stub)
+            target_link_libraries(${t} PRIVATE eapps_common eapps_ui)
+            add_test(NAME ${t} COMMAND ${t})
+        endforeach()
+    endif()
 else()
     message(STATUS "test_eremote, test_ewifi, test_ewifi_shellsafe skipped: EAPPS_BUILD_CONNECTIVITY is OFF")
 endif()
