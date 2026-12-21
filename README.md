@@ -76,7 +76,6 @@ These need only Python 3 and the standard library.
 python3 scripts/validate_apps.py data/apps.json
 python3 -m unittest discover -s tests -p "test_app_metadata.py"
 python3 -m unittest discover -s tests -p "test_generate_apps_total.py"
-python3 run_all_tests.py          # functional, performance and simulation suites
 ```
 
 The web app regression tests need `pytest` and Node.js, as in CI:
@@ -127,7 +126,7 @@ cd mobile-apps/eserviceapps && flutter pub get && flutter test
 | Catalog validator + unit tests | see Quick start | Run in CI (`ci.yml`) |
 | Web app regressions | `pytest tests/test_*_web.py` | Run in CI; needs Node.js |
 | Native C unit tests | `ctest --test-dir build` | `tests/CMakeLists.txt`: expression parser, math/string/date utils, registry, game engine, prefs, app lifecycle, eRemote, eWiFi, eBot |
-| Functional / performance / simulation | `python3 run_all_tests.py` | Small standalone suites. The "100% coverage" line the script prints is fixed text, not a measurement |
+| Everything above, in one run | `python3 run_all_tests.py` | Runs `pytest tests` (including `tests/functional`, `tests/performance`, `tests/simulation`) with the current interpreter, then configures `build-run-all-tests/` with `BUILD_TESTING=ON`, builds and runs `ctest`. Prints PASS / FAIL / NOT RUN per suite; exits 0 only if both ran and passed, 1 on any failure, 2 if nothing failed but a suite could not run (no pytest, no cmake, or `--skip-cmake`). `--cmake-arg=...` passes extra configure arguments. Currently exits 1: the structure and merge-validation checks below report failures |
 | Structure checks | `pytest tests/test_web_apps.py tests/test_browser_extensions.py tests/test_native_apps.py` | Currently report failures for the missing service workers, popup scripts and some native app metadata |
 | Merge validation | `python3 -m unittest tests/test_merge_validation.py` | **Out of date.** It still expects the EoStudio and EoSim sources and parts of eOffice, eBrowser and eServiceApps, which have moved to their own repositories, so 34 of its 94 checks fail or error |
 
