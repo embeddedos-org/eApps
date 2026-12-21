@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native eNote app counts words separated by a tab as two words. The word counter only
+  treated a space and a newline as separators, so `one\ttwo` showed `Words: 1`, as did text
+  made only of tabs. Any whitespace (`isspace`) now separates words. A new ctest,
+  `test_enote_native`, drives the app's text area headlessly to check it.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // eNote — EoS LVGL Application
 #include "enote.h"
+#include <ctype.h>
 #include <stdbool.h>
 #include <string.h>
 
@@ -18,7 +19,7 @@ static void enote_text_changed_cb(lv_event_t *e) {
     const char *txt = lv_textarea_get_text(ctx.textarea);
     int words = 0; bool in_word = false;
     for (int i = 0; txt[i]; i++) {
-        if (txt[i] == ' ' || txt[i] == '\n') in_word = false;
+        if (isspace((unsigned char)txt[i])) in_word = false;
         else if (!in_word) { in_word = true; words++; }
     }
     lv_label_set_text_fmt(ctx.lbl_wordcount, "Words: %d", words);
