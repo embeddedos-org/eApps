@@ -1,5 +1,6 @@
 """
-eBlocks web app: a placement that fills a row and a column clears both.
+eBlocks web app: a placement that fills a row and a column clears both, and
+the game ends, and starts again, when no tray piece fits.
 
 The inline script in web-apps/eblocks/index.html is run in Node with a
 minimal DOM and canvas stub. Each case sets up the 8x8 grid, places one
@@ -137,3 +138,119 @@ def test_completed_lines_are_cleared(results, name):
     assert sorted(got["left"]) == sorted(left)
     assert got["score"] == score
     assert got["shown"] == score
+
+
+# Game over. The grid is set to a checkerboard: no row or column is full and
+# no two free cells touch, so only a 1x1 piece fits. The first tray piece is
+# dragged from the tray to the free cell (0, 1) through the page's own mouse
+# listeners, and the alerts shown and the state afterwards are read back.
+# Math.random is fixed (0.9 * SHAPES.length floors to 7, the 1x2 piece), so
+# the tray dealt by a restart is known.
+GAME_OVER_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const [htmlPath, casesJson] = process.argv.slice(1);  // node -e: argv[0] is node
+const html = fs.readFileSync(htmlPath, 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const cases = JSON.parse(casesJson);
+
+function run({ tray, score }) {
+  const noop = () => {};
+  const ctx2d = new Proxy({}, { get: () => noop, set: () => true });
+  const listeners = {};
+  const add = (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); };
+  const els = {};
+  const el = id => (els[id] = els[id] || {
+    id, textContent: '', width: 300, height: 400,
+    getContext: () => ctx2d, addEventListener: add, dispatchEvent: noop,
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+  });
+  const alerts = [];
+  const fixedMath = Object.create(Math);
+  fixedMath.random = () => 0.9;
+  const ctx = vm.createContext({
+    document: { getElementById: el, addEventListener: noop },
+    window: { addEventListener: add }, navigator: {}, console, Math: fixedMath, JSON,
+    MouseEvent: function () {}, alert: msg => alerts.push(String(msg)),
+  });
+  vm.runInContext(script, ctx);
+  ctx.__tray = tray;
+  ctx.__score = score;
+  vm.runInContext(
+    'grid.forEach((row, r) => row.forEach((_, c) => { row[c] = (r + c) % 2 ? 0 : "#0891b2"; }));' +
+    'pieces = __tray.map(cells => ({ cells, color: "#6366f1" }));' +
+    'score = __score;', ctx);
+  const fire = (type, x, y) => (listeners[type] || []).forEach(fn => fn({ clientX: x, clientY: y }));
+  fire('mousedown', 25, 300);  // the first tray piece's top-left cell
+  fire('mousemove', 61, 27);   // grid cell (0, 1)
+  fire('mouseup', 61, 27);
+  const grid = JSON.parse(vm.runInContext('JSON.stringify(grid)', ctx));
+  return {
+    alerts,
+    filled: grid.flat().filter(Boolean).length,
+    score: vm.runInContext('score', ctx),
+    shown: String(els.score.textContent),
+    tray: JSON.parse(vm.runInContext('JSON.stringify(pieces.map(p => p && p.cells))', ctx)),
+  };
+}
+
+process.stdout.write(JSON.stringify(cases.map(run)));
+"""
+
+ONE = [[0, 0]]
+WIDE = [[0, 0], [0, 1]]
+TALL = [[0, 0], [1, 0]]
+SQUARE = [[0, 0], [0, 1], [1, 0], [1, 1]]
+
+# Each case: the tray, the score before the move, then the alerts expected,
+# the grid cells filled afterwards, the score and the tray.
+GAME_OVER_CASES = {
+    # the issue's case: after the 1x1 goes in, neither piece left fits; the
+    # final score is shown and a new game starts
+    "no piece left fits": (
+        [ONE, WIDE, SQUARE], 120,
+        ["Game Over! Score: 120"], 0, 0, [WIDE, WIDE, WIDE],
+    ),
+    "tall and wide left": (
+        [ONE, TALL, WIDE], 30,
+        ["Game Over! Score: 30"], 0, 0, [WIDE, WIDE, WIDE],
+    ),
+    # another 1x1 still fits: the game goes on
+    "a piece still fits": (
+        [ONE, ONE, WIDE], 120,
+        [], 33, 120, [None, ONE, WIDE],
+    ),
+}
+
+
+def run_game_over_cases():
+    payload = [
+        {"tray": tray, "score": score}
+        for tray, score, _, _, _, _ in GAME_OVER_CASES.values()
+    ]
+    proc = subprocess.run(
+        [NODE, "-e", GAME_OVER_HARNESS, str(HTML), json.dumps(payload)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return dict(zip(GAME_OVER_CASES, json.loads(proc.stdout)))
+
+
+@pytest.fixture(scope="module")
+def game_over_results():
+    return run_game_over_cases()
+
+
+@pytest.mark.parametrize("name", list(GAME_OVER_CASES))
+def test_game_ends_when_no_piece_fits(game_over_results, name):
+    _, _, alerts, filled, score, tray = GAME_OVER_CASES[name]
+    got = game_over_results[name]
+    assert got["alerts"] == alerts
+    assert got["filled"] == filled
+    assert got["score"] == score
+    if alerts:  # the restart puts the new game's score in the header
+        assert got["shown"] == "0"
+    assert got["tray"] == tray

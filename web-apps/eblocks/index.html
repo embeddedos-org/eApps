@@ -40,6 +40,7 @@ const SHAPES=[
 function randPiece(){return JSON.parse(JSON.stringify(SHAPES[Math.floor(Math.random()*SHAPES.length)]));}
 function newGame(){grid=Array.from({length:GRID},()=>Array(GRID).fill(0));score=0;pieces=[randPiece(),randPiece(),randPiece()];dragging=false;document.getElementById('score').textContent=0;draw();}
 function canPlace(piece,gr,gc){return piece.cells.every(([r,c])=>{const nr=gr+r,nc=gc+c;return nr>=0&&nr<GRID&&nc>=0&&nc<GRID&&!grid[nr][nc];});}
+function fitsAnywhere(piece){for(let r=0;r<GRID;r++)for(let c=0;c<GRID;c++)if(canPlace(piece,r,c))return true;return false;}
 function place(piece,gr,gc){piece.cells.forEach(([r,c])=>grid[gr+r][gc+c]=piece.color);checkLines();}
 function checkLines(){
   // Find every full row and column first: clearing a row before checking the
@@ -98,6 +99,7 @@ C.addEventListener('mouseup',e=>{
   const idx=pieces.indexOf(dragPiece);
   if(canPlace(dragPiece,gr,gc)){place(dragPiece,gr,gc);pieces[idx]=null;if(pieces.every(p=>!p))pieces=[randPiece(),randPiece(),randPiece()];}
   dragging=false;dragPiece=null;draw();
+  if(!pieces.some(p=>p&&fitsAnywhere(p))){alert('Game Over! Score: '+score);newGame();}
 });
 newGame();
 C.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];C.dispatchEvent(new MouseEvent('click',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});

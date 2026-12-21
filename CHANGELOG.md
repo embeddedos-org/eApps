@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eBlocks web app ends the game when no tray piece fits on the board. Nothing checked after a
+  placement whether a remaining piece could still go anywhere, and `newGame()` ran only when the
+  page loaded, so a full board left the game stuck until the page was reloaded. The page now shows
+  "Game Over!" with the final score and starts a new game.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
