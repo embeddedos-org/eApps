@@ -256,6 +256,25 @@ class TestBackgroundServiceWorker:
             assert bg.get("type") in ("module", None), \
                 f"{extension['name']}: background type should be 'module' or omitted"
 
+    def test_background_scripts_fallback_for_firefox(self, extension):
+        """Firefox ignores background.service_worker; without background.scripts
+        `web-ext lint` fails with BACKGROUND_SERVICE_WORKER_NOFALLBACK (issue #153)."""
+        with open(extension["dir"] / "manifest.json") as f:
+            data = json.load(f)
+        bg = data.get("background", {})
+        if "service_worker" in bg:
+            assert bg.get("scripts") == [bg["service_worker"]], \
+                f"{extension['name']}: background.scripts must list the service worker for Firefox"
+
+    def test_background_scripts_needs_chrome_121(self, extension):
+        """Chrome before 121 refuses to load an MV3 extension that has
+        background.scripts, so minimum_chrome_version must say 121 or later."""
+        with open(extension["dir"] / "manifest.json") as f:
+            data = json.load(f)
+        if "scripts" in data.get("background", {}):
+            assert int(data.get("minimum_chrome_version", "0")) >= 121, \
+                f"{extension['name']}: background.scripts needs minimum_chrome_version 121+"
+
 
 class TestCrossBrowserCompatibility:
     """TC-EXT-05: Cross-browser compatibility (Chrome, Firefox, Edge, Brave)."""

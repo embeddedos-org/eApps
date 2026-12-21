@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- The 20 browser extensions in `browser-extensions/` can be loaded in Firefox. Their manifests
+  named only `background.service_worker`, which Firefox does not support, so `web-ext lint`
+  rejected each one with `BACKGROUND_SERVICE_WORKER_NOFALLBACK`. Each manifest now also lists
+  `background.js` under `background.scripts`. Chrome before 121 refuses to load a Manifest V3
+  extension that has that key, and Firefox before 121 does not start the background script when
+  `service_worker` is also present, so `minimum_chrome_version` is raised from 102 to 121 and the
+  Firefox build's `strict_min_version` from 109.0 to 121.0.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
