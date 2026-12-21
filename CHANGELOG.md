@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- `docs/platform-guide.md` describes the CMake build the repository actually has. It documented a
+  Kotlin/Compose Gradle build (`./gradlew build`, `jvmRun`, `wasmJsBrowserRun`, `build.gradle.kts`)
+  that does not exist here, and its clone command (`eapps.git`, then `cd eApps`) failed on a
+  case-sensitive file system. It now gives the CMake configure, build and test commands, the
+  category options, what the port layer needs, and the cross-platform configure commands the
+  workflows use. `llms-full.txt` carries the same text.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
