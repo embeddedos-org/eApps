@@ -168,6 +168,17 @@ bool ewifi_extract_password_for_ssid(const char *ssid, ewifi_saved_cred_t *out)
  * ================================================================ */
 #elif defined(__linux__)
 
+/* nmcli -t writes ':' and '\' inside a value as "\:" and "\\". */
+static void nmcli_unescape(char *s)
+{
+    char *w = s;
+    for (const char *r = s; *r; r++) {
+        if (*r == '\\' && r[1]) r++;
+        *w++ = *r;
+    }
+    *w = '\0';
+}
+
 int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
 {
     /* nmcli -t -f NAME,TYPE connection show --active */
@@ -178,10 +189,12 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
     int count = 0;
     while (fgets(line, sizeof(line), fp) && count < max) {
         trim(line);
-        /* Format: SSID:802-11-wireless */
+        /* Format: SSID:802-11-wireless. A ':' inside the name is escaped and
+         * the type has none, so the name ends at the last one. */
         if (!strstr(line, "wireless")) continue;
-        char *colon = strchr(line, ':');
+        char *colon = strrchr(line, ':');
         if (colon) *colon = '\0';
+        nmcli_unescape(line);
 
         memset(&out[count], 0, sizeof(ewifi_saved_cred_t));
         strncpy(out[count].ssid, line, EWIFI_SSID_MAX - 1);
@@ -195,7 +208,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
             continue;
 
         snprintf(cmd, sizeof(cmd),
-                 "nmcli -s -g 802-11-wireless-security.psk connection show %s 2>/dev/null",
+                 "nmcli --escape no -s -g 802-11-wireless-security.psk connection show %s 2>/dev/null",
                  q_ssid);
         FILE *fp2 = popen(cmd, "r");
         if (fp2) {
@@ -212,7 +225,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
 
         /* Get auth type */
         snprintf(cmd, sizeof(cmd),
-                 "nmcli -g 802-11-wireless-security.key-mgmt connection show %s 2>/dev/null",
+                 "nmcli --escape no -g 802-11-wireless-security.key-mgmt connection show %s 2>/dev/null",
                  q_ssid);
         FILE *fp3 = popen(cmd, "r");
         if (fp3) {
@@ -243,7 +256,7 @@ bool ewifi_extract_password_for_ssid(const char *ssid, ewifi_saved_cred_t *out)
     if (!ewifi_shell_quote_posix(ssid, q_ssid, sizeof(q_ssid))) return false;
 
     snprintf(cmd, sizeof(cmd),
-             "nmcli -s -g 802-11-wireless-security.psk connection show %s 2>/dev/null",
+             "nmcli --escape no -s -g 802-11-wireless-security.psk connection show %s 2>/dev/null",
              q_ssid);
     FILE *fp = popen(cmd, "r");
     if (!fp) return false;
