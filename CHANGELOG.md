@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Fixed
+- `web-apps/README.md` was an empty file. It now lists the 33 web apps, says which 18 share one
+  template, how to serve an app, how the apps are deployed, and how to run their tests.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
