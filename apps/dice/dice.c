@@ -3,6 +3,7 @@
 #include "dice.h"
 #include <stdbool.h>
 #include <string.h>
+#include <time.h>
 
 typedef struct {
     lv_obj_t *lbl_result;
@@ -29,7 +30,10 @@ static void dice_roll_cb(lv_event_t *e) {
 
 static bool dice_init(lv_obj_t *parent) {
 
-    ctx.hist_len = 0; ctx.seed = 42;
+    /* Seed from the wall clock and LVGL's millisecond tick: the first differs
+     * between launches seconds apart, the second within the same second. */
+    ctx.hist_len = 0; ctx.seed = (uint64_t)time(NULL) ^ lv_tick_get();
+    if (ctx.seed == 0) ctx.seed = 42;
     lv_obj_t *btn = lv_btn_create(parent);
     lv_obj_align(btn, LV_ALIGN_CENTER, 0, -40);
     lv_obj_set_size(btn, 140, 56);
