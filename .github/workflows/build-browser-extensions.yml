@@ -58,7 +58,7 @@ jobs:
         working-directory: extensions/browser
         run: |
           VERSION="${GITHUB_REF_NAME#eoffice-chrome-v}"
-          [ "$VERSION" = "$GITHUB_REF_NAME" ] && VERSION="0.0.0-dev"
+          [ "$VERSION" = "$GITHUB_REF_NAME" ] && VERSION=$(jq -r '.version' manifest.json)
 
           jq --arg v "$VERSION" '.version = $v' manifest.json > tmp.json && mv tmp.json manifest.json
 
@@ -92,7 +92,7 @@ jobs:
         working-directory: extensions/browser
         run: |
           VERSION="${GITHUB_REF_NAME#eoffice-firefox-v}"
-          [ "$VERSION" = "$GITHUB_REF_NAME" ] && VERSION="0.0.0-dev"
+          [ "$VERSION" = "$GITHUB_REF_NAME" ] && VERSION=$(jq -r '.version' manifest.json)
 
           jq --arg v "$VERSION" '
             .version = $v |
