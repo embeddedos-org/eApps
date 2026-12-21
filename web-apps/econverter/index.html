@@ -168,8 +168,12 @@ function convert(){
 document.getElementById('swapBtn').addEventListener('click',()=>{
   const f=document.getElementById('fromUnit').value,t=document.getElementById('toUnit').value;
   document.getElementById('fromUnit').value=t;document.getElementById('toUnit').value=f;
-  document.getElementById('fromVal').value=document.getElementById('toVal').value;
-  convert();
+  const typed=document.getElementById('fromVal').value,shown=document.getElementById('toVal').value;
+  document.getElementById('fromVal').value=shown;
+  if(shown===''){convert();return;}
+  // The old input is the exact value of the shown result; converting the rounded result back drifts (1 mi -> 0.999998 mi).
+  document.getElementById('toVal').value=typed;
+  document.getElementById('convResult').textContent=`${parseFloat(shown)} ${t} = ${typed} ${f}`;
 });
 document.querySelectorAll('.conv-tab').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;document.querySelectorAll('.conv-tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');populateUnits();convert();}));
 ['fromVal','fromUnit','toUnit'].forEach(id=>document.getElementById(id).addEventListener('input',convert));

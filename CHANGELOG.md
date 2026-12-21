@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- Swap in the eConverter web app no longer changes the value. It copied the shown result, already
+  rounded to 6 digits, back in as the input and converted it again, so 1 mi -> km (1.60934)
+  swapped to 0.999998 mi and 3 lb -> g swapped to 3.00001 lb. Swap now exchanges the input and
+  the result as they are: the old input is the exact value of the old result, so swapping twice
+  gives back what was typed.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
