@@ -54,7 +54,7 @@ function drawDice(ctx,x,y,size,val,color){
   else{ctx.font=`bold ${size*0.4}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(val,x+size/2,y+size/2);}
 }
 function roll(){
-  const n=Math.min(10,parseInt(document.getElementById('numDice').value)||1);
+  const n=Math.max(1,Math.min(10,parseInt(document.getElementById('numDice').value)||1));
   const sides=parseInt(document.getElementById('diceType').value)||6;
   const mod=parseInt(document.getElementById('modifier').value)||0;
   rolls=Array.from({length:n},()=>Math.floor(Math.random()*sides)+1);
