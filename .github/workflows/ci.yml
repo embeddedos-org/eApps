@@ -60,6 +60,8 @@ jobs:
         run: python3 -m pytest tests/test_tetris_web.py -v
       - name: ePaint web-app regression tests
         run: python3 -m pytest tests/test_epaint_web.py -v
+      - name: dev-tools VS Code tsconfig regression tests
+        run: python3 -m pytest tests/test_dev_tools_vscode_tsconfig.py -v
   build:
     name: Native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
