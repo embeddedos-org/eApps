@@ -294,3 +294,194 @@ def test_the_canvas_follows_the_window(results, name):
     """The page must size the canvas to the element on load and on every resize."""
     got = results[name]
     assert (got["width"], got["height"]) == (got["offsetWidth"], got["offsetHeight"]), got
+
+
+# --- Fill tool --------------------------------------------------------------
+#
+# The flood fill reads and writes real pixels, so these cases use a second
+# canvas stub backed by an RGBA byte array. It implements what the page uses
+# on the way to a fill: fillRect (the white page), strokeRect (as a 1-pixel
+# outline on integer coordinates, so a closed shape has a known border), and
+# getImageData()/putImageData() over the whole bitmap. Paths draw nothing.
+# The canvas is 20x12 so the expected pictures can be written out in full.
+
+FILL_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const [htmlPath, casesJson] = process.argv.slice(1);  // node -e: argv[0] is node
+const html = fs.readFileSync(htmlPath, 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+const RGB = { white: [255, 255, 255], '#ffffff': [255, 255, 255], '#ff0000': [255, 0, 0],
+              '#0000ff': [0, 0, 255], '#00ff00': [0, 255, 0] };
+const NAME = { '255,255,255,255': 'W', '255,0,0,255': 'R', '0,0,255,255': 'B',
+               '0,255,0,255': 'G', '0,0,0,0': '.' };
+
+function run(steps) {
+  const noop = () => {};
+  let width = 300, height = 150, px = new Uint8ClampedArray(width * height * 4);
+  const resizeBitmap = () => { px = new Uint8ClampedArray(width * height * 4); };
+  const set = (x, y, rgb) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    px.set([...rgb, 255], (y * width + x) * 4);
+  };
+  let reads = 0, writes = 0;
+  const ctx2d = {
+    fillStyle: '#000000', strokeStyle: '#000000', lineWidth: 1, lineCap: 'butt',
+    beginPath: noop, moveTo: noop, lineTo: noop, arc: noop, stroke: noop,
+    fillRect(x, y, w, h) {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, RGB[this.fillStyle]);
+    },
+    strokeRect(x, y, w, h) {
+      const x2 = x + w, y2 = y + h;
+      for (let i = Math.min(x, x2); i <= Math.max(x, x2); i++) { set(i, y, RGB[this.strokeStyle]); set(i, y2, RGB[this.strokeStyle]); }
+      for (let j = Math.min(y, y2); j <= Math.max(y, y2); j++) { set(x, j, RGB[this.strokeStyle]); set(x2, j, RGB[this.strokeStyle]); }
+    },
+    getImageData(x, y, w, h) {
+      if (x !== 0 || y !== 0 || w !== width || h !== height) throw new Error('partial getImageData');
+      reads++;
+      return { data: new Uint8ClampedArray(px), width: w, height: h };
+    },
+    putImageData(img, dx, dy) {
+      if (dx !== 0 || dy !== 0 || img.width !== width || img.height !== height) throw new Error('partial putImageData');
+      writes++;
+      px = new Uint8ClampedArray(img.data);
+    },
+  };
+  const listeners = {};
+  const on = (target) => (type, fn) => { (listeners[`${target}:${type}`] ||= []).push(fn); };
+  const fire = (target, type, ev) => (listeners[`${target}:${type}`] || []).forEach(fn => fn(ev));
+  const canvas = {
+    offsetWidth: 20, offsetHeight: 12,
+    get width() { return width; },
+    set width(v) { width = v; resizeBitmap(); },
+    get height() { return height; },
+    set height(v) { height = v; resizeBitmap(); },
+    getContext: () => ctx2d,
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    addEventListener: on('canvas'),
+    toDataURL: () => '',
+  };
+  const inputs = { colorPicker: { value: '#0000ff' }, sizeSlider: { value: '1' } };
+  const el = id => (id === 'paintCanvas' ? canvas
+    : inputs[id] || { addEventListener: on(id), value: '' });
+  const document = { getElementById: el, querySelectorAll: () => [], createElement: () => ({ click: noop }) };
+  const window = { addEventListener: on('window') };
+  const ctx = vm.createContext({ document, window, navigator: {}, console, Math });
+  vm.runInContext(script, ctx);
+
+  const ev = (p) => ({ clientX: p[0], clientY: p[1], preventDefault: noop });
+  const tev = (p) => ({ touches: [{ clientX: p[0], clientY: p[1] }], preventDefault: noop });
+  let writesBefore = 0;
+  for (const [kind, a, b] of steps) {
+    if (kind === 'tool') vm.runInContext(`tool=${JSON.stringify(a)}`, ctx);
+    else if (kind === 'color') inputs.colorPicker.value = a;
+    else if (kind === 'mark') writesBefore = writes;
+    else if (kind === 'click') { fire('canvas', 'mousedown', ev(a)); fire('canvas', 'mouseup', ev(a)); }
+    else if (kind === 'tap') { fire('canvas', 'touchstart', tev(a)); fire('canvas', 'touchend', { touches: [] }); }
+    else if (kind === 'drag') {
+      fire('canvas', 'mousedown', ev(a));
+      fire('canvas', 'mousemove', ev(b));
+      fire('canvas', 'mouseup', ev(b));
+    }
+  }
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    let row = '';
+    for (let x = 0; x < width; x++) row += NAME[px.slice((y * width + x) * 4, (y * width + x) * 4 + 4).join(',')] || '?';
+    rows.push(row);
+  }
+  return { rows, writes: writes - writesBefore };
+}
+
+process.stdout.write(JSON.stringify(JSON.parse(casesJson).map(run)));
+"""
+
+# A blue 1-pixel rectangle outline from (4,2) to (14,8) on the white page.
+OUTLINE = [["tool", "rect"], ["color", "#0000ff"], ["drag", [4, 2], [14, 8]]]
+
+
+def picture(inside, outside):
+    """The 20x12 picture with the OUTLINE rectangle, interior and exterior as given."""
+    rows = []
+    for y in range(12):
+        row = ""
+        for x in range(20):
+            on_edge = (x in (4, 14) and 2 <= y <= 8) or (y in (2, 8) and 4 <= x <= 14)
+            inner = 4 < x < 14 and 2 < y < 8
+            row += "B" if on_edge else inside if inner else outside
+        rows.append(row)
+    return rows
+
+
+# Each case: the steps, the picture afterwards, and whether the last fill
+# (after a "mark" step) wrote the canvas.
+FILL_CASES = {
+    "fill inside a closed shape": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["click", [8, 5]]],
+        picture("R", "W"),
+        1,
+    ),
+    "fill outside a closed shape": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["click", [1, 1]]],
+        picture("W", "R"),
+        1,
+    ),
+    "fill the shape's border": (
+        OUTLINE + [["tool", "fill"], ["color", "#00ff00"], ["mark"], ["click", [4, 5]]],
+        [r.replace("B", "G") for r in picture("W", "W")],
+        1,
+    ),
+    "a fill by touch": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["tap", [8, 5]]],
+        picture("R", "W"),
+        1,
+    ),
+    "a click between pixels fills the pixel it is on": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["click", [13.9, 7.9]]],
+        picture("R", "W"),
+        1,
+    ),
+    "a blank page fills whole": (
+        [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["click", [10, 6]]],
+        ["R" * 20] * 12,
+        1,
+    ),
+    "filling with the region's own colour changes nothing": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["click", [8, 5]], ["mark"], ["click", [8, 5]]],
+        picture("R", "W"),
+        0,
+    ),
+    "a drag with the fill tool fills once and draws no shape": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["drag", [8, 5], [18, 10]]],
+        picture("R", "W"),
+        1,
+    ),
+    "a press off the canvas does nothing": (
+        OUTLINE + [["tool", "fill"], ["color", "#ff0000"], ["mark"], ["click", [-3, 5]]],
+        picture("W", "W"),
+        0,
+    ),
+}
+
+
+@pytest.fixture(scope="module")
+def fill_results():
+    payload = [steps for steps, _, _ in FILL_CASES.values()]
+    proc = subprocess.run(
+        [NODE, "-e", FILL_HARNESS, str(HTML), json.dumps(payload)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return dict(zip(FILL_CASES, json.loads(proc.stdout)))
+
+
+@pytest.mark.parametrize("name", list(FILL_CASES))
+def test_fill_tool_floods_the_region(fill_results, name):
+    _, expected, writes = FILL_CASES[name]
+    got = fill_results[name]
+    assert got["rows"] == expected, "\n" + "\n".join(got["rows"])
+    assert got["writes"] == writes
