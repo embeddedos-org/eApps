@@ -67,7 +67,7 @@ static int extract_profiles_win(ewifi_saved_cred_t *out, int max)
 
 /* ---- Windows profile parsing ------------------------------------------- */
 
-/* Map a netsh "Security"/"Cipher" value to the security enum. Unknown or
+/* Map a netsh "Authentication" value to the security enum. Unknown or
  * missing values fall back to OPEN so callers never read garbage. */
 static ewifi_security_t ewifi_security_from_str(const char *s)
 {
@@ -101,7 +101,6 @@ static bool extract_key_for_profile_win(const char *ssid, ewifi_saved_cred_t *cr
     if (!fp) return false;
 
     char line[256];
-    bool security_set = false;
     memset(cred, 0, sizeof(*cred));
     strncpy(cred->ssid, ssid, sizeof(cred->ssid) - 1);
     cred->ssid[sizeof(cred->ssid) - 1] = '\0';
@@ -119,7 +118,7 @@ static bool extract_key_for_profile_win(const char *ssid, ewifi_saved_cred_t *cr
                 cred->password_found = (strlen(cred->password) > 0);
             }
         }
-        /* Authentication : WPA2-Personal */
+        /* Authentication : WPA2-Personal -> auth_type and security enum. */
         if (strstr(line, "Authentication") || strstr(line, "authentication")) {
             char *val = strstr(line, ": ");
             if (val) {
@@ -127,19 +126,15 @@ static bool extract_key_for_profile_win(const char *ssid, ewifi_saved_cred_t *cr
                 trim(val);
                 strncpy(cred->auth_type, val, sizeof(cred->auth_type) - 1);
                 cred->auth_type[sizeof(cred->auth_type) - 1] = '\0';
+                cred->security = ewifi_security_from_str(val);
             }
         }
-        /* Cipher / Security -> security enum. */
-        if (!security_set &&
-            (strstr(line, "Cipher") || strstr(line, "cipher") ||
-             strstr(line, "Security") || strstr(line, "security"))) {
+        /* Cipher : CCMP names no security type, but a WEP profile shows
+         * "Authentication : Open" with "Cipher : WEP". */
+        if ((strstr(line, "Cipher") || strstr(line, "cipher")) &&
+            cred->security == EWIFI_SEC_OPEN) {
             char *val = strstr(line, ": ");
-            if (val) {
-                val += 2;
-                trim(val);
-                cred->security = ewifi_security_from_str(val);
-                security_set = true;
-            }
+            if (val && strstr(val, "WEP")) cred->security = EWIFI_SEC_WEP;
         }
     }
     pclose(fp);

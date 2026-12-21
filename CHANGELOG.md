@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- eWiFi on Windows reports the security type of a saved WPA2 or WPA3 profile instead of Open.
+  The type was taken from the first `Cipher` or `Security` line of `netsh wlan show profile
+  key=clear`, which is `Cipher : CCMP` and names no type, so every WPA2 profile came out Open. It
+  is now taken from the `Authentication` line, and a `Cipher : WEP` line still marks a WEP profile.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
