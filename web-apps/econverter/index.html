@@ -147,7 +147,7 @@ function populateUnits(){
 }
 function convert(){
   const val=parseFloat(document.getElementById('fromVal').value);
-  if(isNaN(val)){document.getElementById('toVal').value='';return;}
+  if(isNaN(val)){document.getElementById('toVal').value='';document.getElementById('convResult').textContent='';return;}
   const from=document.getElementById('fromUnit').value,to=document.getElementById('toUnit').value;
   let result;
   if(cat==='temp'){
