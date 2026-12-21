@@ -123,6 +123,7 @@ def test_econverter_result_is_a_valid_number_input_value():
 
 # A mile is 5280 ft and an acre is 43560 ft² by definition, and the yard and
 # foot rates are exact, so these must come out whole at the 6 digits shown.
+# The pound and ounce cases check the weight rates against their definitions.
 EXACT_CASES = [
     ("length", 1, "mi", "ft", "5280"),
     ("length", 1, "mi", "yd", "1760"),
@@ -134,6 +135,15 @@ EXACT_CASES = [
     ("area", 1, "in²", "ft²", "0.00694444"),
     ("area", 1, "ft²", "in²", "144"),
     ("area", 1, "acre", "m²", "4046.86"),
+    # 1 lb = 0.45359237 kg and 1 oz = 1/16 lb = 0.028349523125 kg exactly.
+    ("weight", 2, "lb", "kg", "0.907185"),
+    ("weight", 7, "lb", "kg", "3.17515"),
+    ("weight", 32, "lb", "kg", "14.515"),
+    ("weight", 1, "lb", "oz", "16"),
+    ("weight", 1, "kg", "lb", "2.20462"),
+    ("weight", 3, "oz", "g", "85.0486"),
+    ("weight", 7, "oz", "g", "198.447"),
+    ("weight", 2, "kg", "oz", "70.5479"),
 ]
 
 
