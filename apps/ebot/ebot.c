@@ -449,6 +449,10 @@ int ebot_cli_main(int argc, char **argv) {
         }
         if (ebot_send_message(&state, argv[cmd_idx + 1]) == 0) {
             ebot_message_t *last = &state.messages[state.msg_count - 1];
+            /* A tool call is added after the reply; print the reply first. */
+            if (last->type == EBOT_MSG_TOOL_CALL && state.msg_count >= 2 &&
+                state.messages[state.msg_count - 2].type == EBOT_MSG_BOT)
+                printf("%s\n", state.messages[state.msg_count - 2].text);
             printf("%s\n", last->text);
         } else {
             fprintf(stderr, "Error: could not reach EAI at %s:%d\n", host, port);
