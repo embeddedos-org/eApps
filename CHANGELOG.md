@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The marketplace page's counts match its catalogue. The header badges, stats bar and footer of
+  `index.html` showed 120 apps, 3,128 tests and 9 categories typed into the markup while
+  `data/apps.json`, which the same page loads, has 124 apps, 2,883 tests and 12 categories. They
+  are now filled in from the loaded catalogue, and the meta description no longer states counts.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
