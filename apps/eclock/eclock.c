@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // eClock — EoS LVGL Application
 #include "eclock.h"
+#include "eapps/date_utils.h"
 #include <stdbool.h>
 #include <string.h>
+#include <time.h>
 
 typedef struct {
     lv_obj_t *label_time;
@@ -16,8 +18,18 @@ typedef struct {
 static eclock_ctx_t ctx;
 
 
+static void eclock_show_now(void) {
+    char buf[32];
+    time_t now = time(NULL);
+    eapps_date_format(now, "%H:%M:%S", buf, sizeof(buf));
+    lv_label_set_text(ctx.label_time, buf);
+    eapps_date_format(now, "%a, %d %b %Y", buf, sizeof(buf));
+    lv_label_set_text(ctx.label_date, buf);
+}
+
 static void eclock_timer_cb(lv_timer_t *t) {
     (void)t;
+    eclock_show_now();
     if (ctx.sw_running) {
         ctx.sw_ms += 100;
         uint32_t m = ctx.sw_ms / 60000;
@@ -33,10 +45,9 @@ static bool eclock_init(lv_obj_t *parent) {
     ctx.label_time = lv_label_create(parent);
     lv_obj_set_style_text_font(ctx.label_time, &lv_font_montserrat_48, 0);
     lv_obj_align(ctx.label_time, LV_ALIGN_CENTER, 0, -60);
-    lv_label_set_text(ctx.label_time, "00:00:00");
     ctx.label_date = lv_label_create(parent);
     lv_obj_align(ctx.label_date, LV_ALIGN_CENTER, 0, -10);
-    lv_label_set_text(ctx.label_date, "Wed, 28 May 2025");
+    eclock_show_now();
     ctx.btn_stopwatch = lv_btn_create(parent);
     lv_obj_align(ctx.btn_stopwatch, LV_ALIGN_CENTER, 0, 60);
     lv_obj_t *lbl = lv_label_create(ctx.btn_stopwatch);

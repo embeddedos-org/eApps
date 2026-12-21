@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native eClock app shows the real time and date. The face was set once to a fixed
+  `00:00:00` and `Wed, 28 May 2025` and the timer only updated the stopwatch, so the clock never
+  told the time. Both labels are now read from the system clock when the app opens and on every
+  timer tick.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
