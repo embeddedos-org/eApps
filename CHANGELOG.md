@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `cmake -S desktop-apps/ebrowser` configures. Its `CMakeLists.txt` held the two characters `\n`
+  between `cmake_minimum_required()` and `project()` instead of a line break, so CMake stopped
+  with "Parse error. Expected a command name". The `\n` is now a real line break; the project
+  still defines no targets.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
