@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- eWiFi on Linux finds the saved password of a connection whose name contains `:` or `\`.
+  `nmcli -t` writes those characters as `\:` and `\\`, and the name was cut at the first `:`, so
+  `Cafe:Guest` was looked up as `Cafe\` and no password was found. The name now ends at the last
+  `:` and is unescaped, and the single-field password and key-management reads pass
+  `--escape no` so a passphrase containing those characters is not returned with added
+  backslashes.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
