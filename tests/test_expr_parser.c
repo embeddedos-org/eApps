@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "../core/common/include/eapps/expr_parser.h"
 
@@ -56,6 +57,53 @@ static void test_errors(void) {
     EAPPS_ASSERT(eapps_expr_eval(&ctx, "foo(1)", &r) == EAPPS_EXPR_ERR_UNKNOWN_FUNC, "unknown func");
 }
 
+/* n copies of c followed by tail; the caller frees it */
+static char *repeat(char c, size_t n, const char *tail) {
+    size_t tl = strlen(tail);
+    char *s = malloc(n + tl + 1);
+    if (!s) return NULL;
+    memset(s, c, n);
+    memcpy(s + n, tail, tl + 1);
+    return s;
+}
+
+static void test_nesting_limit(void) {
+    eapps_expr_ctx_t ctx;
+    eapps_expr_ctx_init(&ctx);
+    double r;
+    char *s;
+
+    /* Deep input used to recurse once per character and overflow the stack. */
+    s = repeat('-', 1000000, "1");
+    EAPPS_ASSERT(s && eapps_expr_eval(&ctx, s, &r) == EAPPS_EXPR_ERR_SYNTAX, "1e6 '-' rejected");
+    free(s);
+
+    s = repeat('(', 1000000, "1");
+    EAPPS_ASSERT(s && eapps_expr_eval(&ctx, s, &r) == EAPPS_EXPR_ERR_SYNTAX, "1e6 '(' rejected");
+    free(s);
+
+    s = malloc(2 * 500000 + 2);
+    if (s) {
+        for (size_t i = 0; i < 500000; i++) { s[2 * i] = '1'; s[2 * i + 1] = '^'; }
+        s[1000000] = '1';
+        s[1000001] = '\0';
+    }
+    EAPPS_ASSERT(s && eapps_expr_eval(&ctx, s, &r) == EAPPS_EXPR_ERR_SYNTAX, "5e5 '^' chain rejected");
+    free(s);
+
+    /* Ordinary nesting is still accepted. */
+    s = repeat('-', 100, "1");
+    EAPPS_ASSERT(s && eapps_expr_eval(&ctx, s, &r) == EAPPS_EXPR_OK && r == 1.0, "100 '-' = 1");
+    free(s);
+
+    char nested[2 * 100 + 2];
+    memset(nested, '(', 100);
+    nested[100] = '1';
+    memset(nested + 101, ')', 100);
+    nested[201] = '\0';
+    EAPPS_ASSERT(eapps_expr_eval(&ctx, nested, &r) == EAPPS_EXPR_OK && r == 1.0, "100 nested parens = 1");
+}
+
 static void test_constants(void) {
     eapps_expr_ctx_t ctx;
     eapps_expr_ctx_init(&ctx);
@@ -88,6 +136,7 @@ int main(void) {
     test_precedence();
     test_functions();
     test_errors();
+    test_nesting_limit();
     test_constants();
     test_memory();
     printf("test_expr_parser: %d passed, %d failed\n", passes, failures);

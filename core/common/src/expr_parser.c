@@ -12,10 +12,17 @@
 #define M_E 2.71828182845904523536
 #endif
 
+/* Every recursive path (a run of unary signs, nested parentheses or function
+ * calls, a chain of ^) passes through parse_primary or parse_power, so a
+ * nesting limit there bounds the stack use for any input. 256 levels is far
+ * beyond what anyone types into a calculator. */
+#define EXPR_MAX_DEPTH 256
+
 typedef struct {
     const char *str;
     int         pos;
     eapps_expr_error_t err;
+    int         depth;
 } parser_t;
 
 static double parse_expr(parser_t *p);
@@ -56,7 +63,9 @@ static double parse_func(parser_t *p, const char *name) {
     return 0;
 }
 
-static double parse_primary(parser_t *p) {
+static double parse_primary(parser_t *p);
+
+static double parse_primary_inner(parser_t *p) {
     skip_ws(p);
     if (p->err != EAPPS_EXPR_OK) return 0;
 
@@ -98,7 +107,16 @@ static double parse_primary(parser_t *p) {
     return parse_number(p);
 }
 
-static double parse_power(parser_t *p) {
+static double parse_primary(parser_t *p) {
+    if (++p->depth > EXPR_MAX_DEPTH) { p->err = EAPPS_EXPR_ERR_SYNTAX; p->depth--; return 0; }
+    double val = parse_primary_inner(p);
+    p->depth--;
+    return val;
+}
+
+static double parse_power(parser_t *p);
+
+static double parse_power_inner(parser_t *p) {
     double base = parse_primary(p);
     if (p->err != EAPPS_EXPR_OK) return 0;
     skip_ws(p);
@@ -109,6 +127,13 @@ static double parse_power(parser_t *p) {
         return pow(base, exp_val);
     }
     return base;
+}
+
+static double parse_power(parser_t *p) {
+    if (++p->depth > EXPR_MAX_DEPTH) { p->err = EAPPS_EXPR_ERR_SYNTAX; p->depth--; return 0; }
+    double val = parse_power_inner(p);
+    p->depth--;
+    return val;
 }
 
 static double parse_term(parser_t *p) {
@@ -162,7 +187,7 @@ eapps_expr_error_t eapps_expr_eval(eapps_expr_ctx_t *ctx, const char *expr, doub
     while (*expr && isspace((unsigned char)*expr)) expr++;
     if (*expr == '\0') return EAPPS_EXPR_ERR_EMPTY;
 
-    parser_t p = { .str = expr, .pos = 0, .err = EAPPS_EXPR_OK };
+    parser_t p = { .str = expr, .pos = 0, .err = EAPPS_EXPR_OK, .depth = 0 };
     *result = parse_expr(&p);
     if (p.err != EAPPS_EXPR_OK) return p.err;
     skip_ws(&p);
