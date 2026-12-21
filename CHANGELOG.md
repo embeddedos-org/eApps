@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- `tests/test_merge_validation.py` passes again (49 passed; it was 34 failed, 60 passed). It still
+  checked the eOffice desktop, EoStudio, EoSim and eBrowser trees that #12 moved to their own
+  repositories (and whose skeletons #37 removed). It also wanted at least 80 files under
+  `service-apps/lib` (no commit ever had more than 63), a `service-apps/lib/core/` that no commit
+  ever had, and a `service-apps/assets/` that moved to `mobile-apps/eserviceapps/`. Those checks are
+  removed rather than skipped, the `service-apps/lib` floor is the 57 files it holds, and
+  `desktop-apps/README.md` no longer documents EoStudio and EoSim as folders here.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

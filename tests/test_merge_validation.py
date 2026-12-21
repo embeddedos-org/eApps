@@ -1,8 +1,13 @@
 """
 EoS eApps — Merge Validation Test Suite
 
-Validates that all source repos (eOffice, EoStudio, EoSim, eServiceApps, eBrowser)
-have been fully merged into eApps with correct structure and file integrity.
+Validates the marketplace, the catalogue and the trees that still live in
+eApps (extensions, service-apps, shared code, CI, native apps).
+
+eOffice, EoStudio, EoSim and eBrowser were moved to their own repositories
+(#12; the eosim/eostudio skeletons were removed in #37), so their merge
+checks were removed rather than skipped: they described a tree that is no
+longer here.
 
 Usage:
     python tests/test_merge_validation.py
@@ -189,225 +194,6 @@ class TestEOfficeExtensionsMerge(unittest.TestCase):
         self.assertGreaterEqual(count, 65)
 
 
-class TestEOfficeDesktopMerge(unittest.TestCase):
-    """Validate eOffice desktop/browser/packages/apps are fully merged."""
-
-    def test_desktop_dir_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eoffice/desktop"))
-
-    def test_desktop_has_main_js(self):
-        self.assertTrue(file_exists("desktop-apps/eoffice/desktop/main.js"))
-
-    def test_desktop_has_package_json(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eoffice/desktop/package.json")
-        )
-
-    def test_browser_web_apps_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/eoffice/browser"))
-        self.assertTrue(file_exists("desktop-apps/eoffice/browser/index.html"))
-
-    def test_packages_core_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eoffice/packages/core"))
-
-    def test_packages_server_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eoffice/packages/server"))
-
-    def test_packages_ebot_client_exists(self):
-        self.assertTrue(
-            dir_exists("desktop-apps/eoffice/packages/ebot-client")
-        )
-
-    def test_office_apps_all_present(self):
-        expected = [
-            "econnect", "edb", "edocs", "edrive", "eforms",
-            "email", "enotes", "eplanner", "esheets", "eslides",
-            "esway", "launcher",
-        ]
-        for app in expected:
-            self.assertTrue(
-                dir_exists(f"desktop-apps/eoffice/apps/{app}"),
-                f"Missing office app: {app}",
-            )
-
-    def test_config_files_present(self):
-        configs = [
-            "package.json", "tsconfig.json", "pnpm-workspace.yaml",
-            "Dockerfile", "docker-compose.yml", "build.yaml",
-        ]
-        for f in configs:
-            self.assertTrue(
-                file_exists(f"desktop-apps/eoffice/{f}"),
-                f"Missing config: {f}",
-            )
-
-
-class TestEoStudioMerge(unittest.TestCase):
-    """Validate EoStudio is fully merged."""
-
-    def test_source_dir_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eostudio/eostudio"))
-
-    def test_has_init(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eostudio/eostudio/__init__.py")
-        )
-
-    def test_cli_exists(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eostudio/eostudio/cli/main.py")
-        )
-
-    def test_codegen_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eostudio/eostudio/codegen"))
-        codegen_files = os.listdir(
-            os.path.join(EAPPS_ROOT, "desktop-apps/eostudio/eostudio/codegen")
-        )
-        self.assertGreater(len(codegen_files), 10)
-
-    def test_core_modules_exist(self):
-        expected = [
-            "ai", "cad", "design", "design3d", "game",
-            "geometry", "hardware", "ide", "image",
-        ]
-        for mod in expected:
-            self.assertTrue(
-                dir_exists(f"desktop-apps/eostudio/eostudio/core/{mod}"),
-                f"Missing core module: {mod}",
-            )
-
-    def test_gui_exists(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eostudio/eostudio/gui/app.py")
-        )
-
-    def test_plugins_exist(self):
-        self.assertTrue(
-            file_exists(
-                "desktop-apps/eostudio/eostudio/plugins/plugin_base.py"
-            )
-        )
-
-    def test_tests_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/eostudio/tests"))
-        test_count = count_files(
-            os.path.join(EAPPS_ROOT, "desktop-apps/eostudio/tests")
-        )
-        self.assertGreaterEqual(test_count, 8)
-
-    def test_pyproject_toml_exists(self):
-        self.assertTrue(file_exists("desktop-apps/eostudio/pyproject.toml"))
-
-    def test_docs_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/eostudio/docs"))
-
-    def test_source_file_count(self):
-        count = count_files(
-            os.path.join(EAPPS_ROOT, "desktop-apps/eostudio/eostudio")
-        )
-        self.assertGreaterEqual(count, 140)
-
-
-class TestEoSimMerge(unittest.TestCase):
-    """Validate EoSim is fully merged."""
-
-    def test_source_dir_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eosim/eosim"))
-
-    def test_has_init(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eosim/eosim/__init__.py")
-        )
-
-    def test_has_main(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eosim/eosim/__main__.py")
-        )
-
-    def test_cli_exists(self):
-        self.assertTrue(
-            file_exists("desktop-apps/eosim/eosim/cli/main.py")
-        )
-
-    def test_engine_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eosim/eosim/engine"))
-        self.assertTrue(
-            file_exists("desktop-apps/eosim/eosim/engine/backend.py")
-        )
-
-    def test_native_engine_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eosim/eosim/engine/native"))
-        for sub in ["bus", "cpu", "memory", "peripherals", "simulators"]:
-            self.assertTrue(
-                dir_exists(f"desktop-apps/eosim/eosim/engine/native/{sub}"),
-                f"Missing native engine: {sub}",
-            )
-
-    def test_qemu_integration_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/eosim/eosim/engine/qemu"))
-        self.assertTrue(
-            file_exists("desktop-apps/eosim/eosim/engine/qemu/qmp_client.py")
-        )
-
-    def test_gui_renderers_exist(self):
-        expected = [
-            "vehicle", "drone", "satellite", "medical",
-            "weather", "finance", "gaming", "robot",
-        ]
-        for renderer in expected:
-            self.assertTrue(
-                file_exists(
-                    f"desktop-apps/eosim/eosim/gui/renderers/{renderer}.py"
-                ),
-                f"Missing renderer: {renderer}",
-            )
-
-    def test_platforms_count(self):
-        plat_dir = os.path.join(EAPPS_ROOT, "desktop-apps/eosim/platforms")
-        platforms = list_dirs(plat_dir)
-        self.assertGreaterEqual(len(platforms), 60)
-
-    def test_key_platforms_present(self):
-        expected = [
-            "stm32f4", "stm32h7", "esp32", "nrf52", "raspi4",
-            "jetson-nano", "riscv64", "arm64", "x86_64", "rp2040",
-        ]
-        for plat in expected:
-            self.assertTrue(
-                dir_exists(f"desktop-apps/eosim/platforms/{plat}"),
-                f"Missing platform: {plat}",
-            )
-
-    def test_integrations_exist(self):
-        expected = ["gazebo", "openocd", "xplane", "openfoam", "eos_runner"]
-        for integ in expected:
-            self.assertTrue(
-                file_exists(
-                    f"desktop-apps/eosim/eosim/integrations/{integ}.py"
-                ),
-                f"Missing integration: {integ}",
-            )
-
-    def test_tests_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/eosim/tests"))
-        test_count = count_files(
-            os.path.join(EAPPS_ROOT, "desktop-apps/eosim/tests")
-        )
-        self.assertGreaterEqual(test_count, 10)
-
-    def test_pyproject_toml_exists(self):
-        self.assertTrue(file_exists("desktop-apps/eosim/pyproject.toml"))
-
-    def test_dockerfile_exists(self):
-        self.assertTrue(file_exists("desktop-apps/eosim/Dockerfile"))
-
-    def test_source_file_count(self):
-        count = count_files(
-            os.path.join(EAPPS_ROOT, "desktop-apps/eosim/eosim")
-        )
-        self.assertGreaterEqual(count, 100)
-
-
 class TestEServiceAppsMerge(unittest.TestCase):
     """Validate eServiceApps is fully merged."""
 
@@ -432,17 +218,6 @@ class TestEServiceAppsMerge(unittest.TestCase):
                 f"Missing feature: {feat}",
             )
 
-    def test_core_modules_present(self):
-        expected = [
-            "models", "providers", "services",
-            "router", "theme", "utils", "widgets",
-        ]
-        for mod in expected:
-            self.assertTrue(
-                dir_exists(f"service-apps/lib/core/{mod}"),
-                f"Missing core module: {mod}",
-            )
-
     def test_pubspec_exists(self):
         self.assertTrue(file_exists("service-apps/pubspec.yaml"))
 
@@ -458,70 +233,13 @@ class TestEServiceAppsMerge(unittest.TestCase):
         )
         self.assertGreaterEqual(test_count, 5)
 
-    def test_assets_exist(self):
-        self.assertTrue(dir_exists("service-apps/assets"))
-
     def test_lib_file_count(self):
+        # 57 files: main.dart, app.dart and the 55 under lib/features/. The
+        # old 80 was never met: service-apps/lib held at most 63 files in any
+        # commit, and the Flutter app itself (with assets/) now lives in
+        # mobile-apps/eserviceapps/.
         count = count_files(os.path.join(EAPPS_ROOT, "service-apps/lib"))
-        self.assertGreaterEqual(count, 80)
-
-
-class TestEBrowserMerge(unittest.TestCase):
-    """Validate eBrowser is fully merged."""
-
-    def test_src_dir_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/ebrowser/src"))
-
-    def test_engine_modules_present(self):
-        expected = [
-            "browser", "engine", "input", "network",
-            "plugin", "render", "security", "telemetry",
-        ]
-        for mod in expected:
-            self.assertTrue(
-                dir_exists(f"desktop-apps/ebrowser/src/{mod}"),
-                f"Missing src module: {mod}",
-            )
-
-    def test_include_dir_exists(self):
-        self.assertTrue(dir_exists("desktop-apps/ebrowser/include"))
-
-    def test_ports_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/ebrowser/port"))
-        for port in ["sdl2", "eos", "web"]:
-            self.assertTrue(
-                dir_exists(f"desktop-apps/ebrowser/port/{port}"),
-                f"Missing port: {port}",
-            )
-
-    def test_cmake_toolchains_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/ebrowser/cmake"))
-        for tc in ["emscripten.cmake", "eos.cmake", "linux.cmake", "windows.cmake"]:
-            self.assertTrue(
-                file_exists(f"desktop-apps/ebrowser/cmake/{tc}"),
-                f"Missing toolchain: {tc}",
-            )
-
-    def test_cmakelists_exists(self):
-        self.assertTrue(file_exists("desktop-apps/ebrowser/CMakeLists.txt"))
-
-    def test_tests_exist(self):
-        self.assertTrue(dir_exists("desktop-apps/ebrowser/tests"))
-        expected_tests = [
-            "test_html_parser.c", "test_css_parser.c",
-            "test_dom.c", "test_url.c", "test_tls.c",
-        ]
-        for t in expected_tests:
-            self.assertTrue(
-                file_exists(f"desktop-apps/ebrowser/tests/{t}"),
-                f"Missing test: {t}",
-            )
-
-    def test_src_file_count(self):
-        count = count_files(
-            os.path.join(EAPPS_ROOT, "desktop-apps/ebrowser/src")
-        )
-        self.assertGreaterEqual(count, 28)
+        self.assertGreaterEqual(count, 57)
 
 
 class TestSharedCode(unittest.TestCase):
