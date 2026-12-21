@@ -79,9 +79,15 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
     response[total] = '\0';
     CLOSE_SOCKET(fd);
 
+    /* 0 for a 2xx reply, else the HTTP status (or -1 when there is no status
+     * line), so an error body is never taken for an answer. The body is kept
+     * either way for the caller's error message. */
+    int status = 0;
+    if (sscanf(response, "HTTP/%*d.%*d %d", &status) != 1) status = -1;
+
     char *json = strstr(response, "\r\n\r\n");
     if (json) { json += 4; memmove(response, json, strlen(json) + 1); }
-    return 0;
+    return (status >= 200 && status <= 299) ? 0 : status;
 }
 
 /* ── Simple JSON value extractor (no dependency on cJSON) ── */
@@ -120,6 +126,20 @@ static void ebot_add_message(ebot_state_t *s, ebot_msg_type_t type,
     strncpy(msg->text, text, EBOT_MAX_MSG_LEN - 1);
     msg->text[EBOT_MAX_MSG_LEN - 1] = '\0';
     msg->timestamp = (uint32_t)time(NULL);
+}
+
+/* Record a failed request: a network failure as `fallback`, an HTTP error
+ * status with the server's "error" text when it sent one. */
+static void ebot_add_request_error(ebot_state_t *s, int rc, const char *response,
+                                   const char *fallback) {
+    if (rc <= 0) { ebot_add_message(s, EBOT_MSG_ERROR, fallback); return; }
+    char detail[EBOT_MAX_MSG_LEN - 64];
+    char text[EBOT_MAX_MSG_LEN];
+    if (json_get_string(response, "error", detail, sizeof(detail)))
+        snprintf(text, sizeof(text), "EAI server error (HTTP %d): %s", rc, detail);
+    else
+        snprintf(text, sizeof(text), "EAI server error (HTTP %d).", rc);
+    ebot_add_message(s, EBOT_MSG_ERROR, text);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -173,8 +193,9 @@ int ebot_send_message(ebot_state_t *state, const char *message) {
         }
         state->total_requests++;
     } else {
-        ebot_add_message(state, EBOT_MSG_ERROR,
+        ebot_add_request_error(state, rc, response,
             "Failed to connect to EAI server.");
+        rc = -1;
     }
 
     free(response);
@@ -203,8 +224,9 @@ int ebot_complete(ebot_state_t *state, const char *prompt) {
         }
         state->total_requests++;
     } else {
-        ebot_add_message(state, EBOT_MSG_ERROR,
+        ebot_add_request_error(state, rc, response,
             "Completion request failed.");
+        rc = -1;
     }
 
     free(response);
@@ -227,7 +249,7 @@ int ebot_fetch_status(ebot_state_t *state) {
     }
 
     free(response);
-    return rc;
+    return rc == 0 ? 0 : -1;
 }
 
 int ebot_fetch_models(ebot_state_t *state) {
@@ -265,7 +287,7 @@ int ebot_fetch_models(ebot_state_t *state) {
     }
 
     free(response);
-    return rc;
+    return rc == 0 ? 0 : -1;
 }
 
 int ebot_fetch_tools(ebot_state_t *state) {
@@ -303,7 +325,7 @@ int ebot_fetch_tools(ebot_state_t *state) {
     }
 
     free(response);
-    return rc;
+    return rc == 0 ? 0 : -1;
 }
 
 int ebot_reset_session(ebot_state_t *state) {
@@ -315,7 +337,7 @@ int ebot_reset_session(ebot_state_t *state) {
         state->msg_count = 0;
         ebot_add_message(state, EBOT_MSG_SYSTEM, "Session reset.");
     }
-    return rc;
+    return rc == 0 ? 0 : -1;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
