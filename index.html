@@ -137,7 +137,7 @@ function renderAll(){
   const q=searchQuery.toLowerCase();
   const filtered=allApps.filter(app=>{
     const matchCat=activeCategory==='all'||app.category===activeCategory;
-    const matchQ=!q||app.name.toLowerCase().includes(q)||app.description.toLowerCase().includes(q)||(app.platform||[]).some(p=>p.toLowerCase().includes(q));
+    const matchQ=!q||app.name.toLowerCase().includes(q)||(app.description||'').toLowerCase().includes(q)||(app.platform||[]).some(p=>p.toLowerCase().includes(q));
     return matchCat&&matchQ;
   });
   const sections=document.getElementById('app-sections');
@@ -168,7 +168,7 @@ function renderCard(app){
       <div class="app-icon-fallback" style="${app.icon?'display:none':''}">${fallback}</div>
       <div class="app-info"><div class="app-name">${app.name}</div><div class="app-version">v${app.version||'1.7.0'}</div></div>
     </div>
-    <div class="app-desc">${app.description}</div>
+    <div class="app-desc">${app.description||''}</div>
     <div class="app-footer">
       <div class="app-platforms">
         ${platforms.map(p=>`<span class="platform-chip">${PLATFORM_LABELS[p]||p}</span>`).join('')}
