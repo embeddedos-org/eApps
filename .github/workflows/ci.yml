@@ -35,6 +35,8 @@ jobs:
       # data/apps.json in the lane above.
       - name: Generator regression tests (meta.total_apps)
         run: python3 -m unittest discover -s tests -p "test_generate_apps_total.py"
+      - name: data/*.json parse check
+        run: python3 -m unittest discover -s tests -p "test_data_json.py"
       # The eConverter web-app regression tests drive the app's inline script in
       # Node, so they need a Node runtime and pytest. Scoped to this file on
       # purpose: the rest of tests/ is not green yet, so running all of it here

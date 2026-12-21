@@ -170,7 +170,7 @@ actually runs the native build.
 ```
 eApps/
 ├── index.html, css/, js/       Storefront (reads data/apps.json)
-├── data/                       apps.json catalog, platform-matrix.json
+├── data/                       apps.json catalog
 ├── schemas/                    app-metadata JSON schema, AI-capability registry
 ├── scripts/                    validate_apps.py, generate_apps_json.py, packaging helpers
 ├── updates/                    Chrome/Firefox auto-update manifests
