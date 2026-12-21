@@ -115,8 +115,52 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* Send a chat message to a server that answers with `body`; return the text
+ * eBot stored for the reply. */
+static const char *stored_reply(const char *body) {
+    static ebot_state_t s;
+    static char text[EBOT_MAX_MSG_LEN];
+    text[0] = '\0';
+    uint16_t port = 0;
+    pid_t pid = serve_once(body, &port);
+    if (pid <= 0)
+        return text;
+    ebot_state_init(&s, "127.0.0.1", port);
+    if (ebot_send_message(&s, "x") == 0)
+        snprintf(text, sizeof(text), "%s", s.messages[s.msg_count - 1].text);
+    reap(pid);
+    return text;
+}
+
+/* A backslash escape in a reply kept only the character after the
+ * backslash, so "\n" showed as "n" and "\t" as "t". */
+static void test_reply_escapes_decoded(void) {
+    TEST_SUITE("escape sequences in a reply are decoded");
+    ASSERT_STR_EQ(stored_reply("{\"response\":\"line1\\nline2\\tTab\\r\\b\\f\"}"),
+                  "line1\nline2\tTab\r\b\f", "\\n \\t \\r \\b \\f become control characters");
+    ASSERT_STR_EQ(stored_reply("{\"response\":\"\\\"q\\\" \\\\ a\\/b\"}"),
+                  "\"q\" \\ a/b", "\\\" \\\\ \\/ become the character itself");
+    ASSERT_STR_EQ(stored_reply("{\"response\":\"caf\\u00e9 \\u20AC \\ud83d\\ude00\"}"),
+                  "caf\xc3\xa9 \xe2\x82\xac \xf0\x9f\x98\x80",
+                  "\\uXXXX and a surrogate pair become UTF-8");
+    ASSERT_STR_EQ(stored_reply("{\"response\":\"a\\u0000b \\udc00 \\ud800c\"}"),
+                  "a\xef\xbf\xbd" "b \xef\xbf\xbd \xef\xbf\xbd" "c",
+                  "\\u0000 and unpaired surrogates become U+FFFD");
+    ASSERT_STR_EQ(stored_reply("{\"response\":\"\\uzz\"}"), "uzz",
+                  "\\u without 4 hex digits keeps the u, as before");
+
+    /* One byte of room left: the 3-byte euro sign is dropped, not cut. */
+    static char body[EBOT_MAX_MSG_LEN + 64];
+    static char want[EBOT_MAX_MSG_LEN];
+    memset(want, 'a', EBOT_MAX_MSG_LEN - 2);
+    want[EBOT_MAX_MSG_LEN - 2] = '\0';
+    snprintf(body, sizeof(body), "{\"response\":\"%s\\u20ac\"}", want);
+    ASSERT_STR_EQ(stored_reply(body), want, "a character that does not fit is left out whole");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_reply_escapes_decoded();
     TEST_EXIT();
 }
