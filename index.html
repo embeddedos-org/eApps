@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EoS Marketplace — eApps v1.8.0</title>
-  <meta name="description" content="120 apps, 3128 tests passing. Health suite, browser extensions, desktop, mobile, native LVGL, and cloud services for EoS." />
+  <meta name="description" content="Health suite, browser extensions, desktop, mobile, native LVGL, and cloud services for EoS." />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <style>
     :root{--brand:#1a73e8;--brand-dark:#1557b0;--surface:#fff;--surface-2:#f8f9fa;--border:#e0e0e0;--text:#202124;--text-2:#5f6368;--green:#34a853;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.12);--shadow-hover:0 4px 12px rgba(0,0,0,.15)}
@@ -70,8 +70,8 @@
   <h1>EoS Marketplace</h1>
   <p>One place for every EoS app — extensions, desktop, mobile, native, and cloud services</p>
   <div class="header-badges">
-    <span class="badge green">✓ 3,128 Tests Passing</span>
-    <span class="badge">120 Apps</span>
+    <span class="badge green">✓ <span id="badge-tests">—</span> Tests Passing</span>
+    <span class="badge"><span id="badge-apps">—</span> Apps</span>
     <span class="badge">v1.8.0 Released</span>
     <span class="badge" style="background:rgba(251,188,4,.2);border-color:rgba(251,188,4,.4)">3 Hardware Targets</span>
   </div>
@@ -82,10 +82,10 @@
   <a class="release-link" href="https://github.com/embeddedos-org/eApps" target="_blank">⭐ GitHub</a>
 </div>
 <div class="stats-bar">
-  <div class="stat"><div class="stat-value">120</div><div class="stat-label">Total Apps</div></div>
-  <div class="stat"><div class="stat-value">3,128</div><div class="stat-label">Tests Passing</div></div>
+  <div class="stat"><div class="stat-value" id="stat-apps">—</div><div class="stat-label">Total Apps</div></div>
+  <div class="stat"><div class="stat-value" id="stat-tests">—</div><div class="stat-label">Tests Passing</div></div>
   <div class="stat"><div class="stat-value">12+</div><div class="stat-label">Platforms</div></div>
-  <div class="stat"><div class="stat-value">9</div><div class="stat-label">Categories</div></div>
+  <div class="stat"><div class="stat-value" id="stat-categories">—</div><div class="stat-label">Categories</div></div>
 </div>
 <div class="toolbar">
   <div class="search-box"><input id="search" type="text" placeholder="Search apps, tags, platforms…" autocomplete="off" /></div>
@@ -93,7 +93,7 @@
 </div>
 <div class="grid-container"><div id="app-sections"></div></div>
 <footer class="footer">
-  <p>EoS Marketplace — <strong>v1.8.0</strong> · 120 apps · 3,128 tests passing</p>
+  <p>EoS Marketplace — <strong>v1.8.0</strong> · <span id="footer-apps">—</span> apps · <span id="footer-tests">—</span> tests passing</p>
   <div class="footer-links">
     <a href="https://github.com/embeddedos-org">embeddedos-org</a>
     <a href="https://github.com/embeddedos-org/eApps">eApps Repo</a>
@@ -111,10 +111,17 @@ async function loadApps(){
     const res=await fetch('data/apps.json');
     const data=await res.json();
     allApps=data.apps||[];
-    renderFilters();renderAll();
+    renderStats(data);renderFilters();renderAll();
   }catch(e){
     document.getElementById('app-sections').innerHTML='<div class="empty-state"><div class="icon">⚠️</div><p>Failed to load catalog.</p></div>';
   }
+}
+function renderStats(data){
+  const fmt=v=>typeof v==='number'?v.toLocaleString('en-US'):'—';
+  const set=(ids,v)=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=fmt(v);});
+  set(['stat-apps','badge-apps','footer-apps'],allApps.length);
+  set(['stat-tests','badge-tests','footer-tests'],(data.meta||{}).total_tests);
+  set(['stat-categories'],(data.categories||[]).length);
 }
 function renderFilters(){
   const cats=['all',...Object.keys(CATEGORY_META)];

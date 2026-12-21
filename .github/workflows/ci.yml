@@ -60,6 +60,8 @@ jobs:
         run: python3 -m pytest tests/test_tetris_web.py -v
       - name: ePaint web-app regression tests
         run: python3 -m pytest tests/test_epaint_web.py -v
+      - name: Marketplace page stats regression tests
+        run: python3 -m pytest tests/test_marketplace_stats.py -v
   build:
     name: Native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
