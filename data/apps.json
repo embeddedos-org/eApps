@@ -97,7 +97,7 @@
     "docs",
     "sheets"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-chrome-v1.0.0/eoffice-chrome-1.0.0.crx",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-chrome-v1.0.0/eoffice-chrome-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -143,7 +143,7 @@
     "docs",
     "sheets"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-safari-v1.0.0/eoffice-safari-1.0.0.safariextz",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-safari-v1.0.0/eoffice-safari-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -166,7 +166,7 @@
     "docs",
     "sheets"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-edge-v1.0.0/eoffice-edge-1.0.0.crx",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-edge-v1.0.0/eoffice-edge-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -189,7 +189,7 @@
     "docs",
     "sheets"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-opera-v1.0.0/eoffice-opera-1.0.0.nex",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-opera-v1.0.0/eoffice-opera-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -212,7 +212,7 @@
     "docs",
     "sheets"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-brave-v1.0.0/eoffice-brave-1.0.0.crx",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-brave-v1.0.0/eoffice-brave-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -235,7 +235,6 @@
     "adblocker",
     "browser"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ext-chrome-v1.0.0/ebrowser-ext-chrome-1.0.0.crx",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -258,7 +257,6 @@
     "adblocker",
     "browser"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ext-firefox-v1.0.0/ebrowser-ext-firefox-1.0.0.xpi",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -281,7 +279,6 @@
     "adblocker",
     "browser"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ext-safari-v1.0.0/ebrowser-ext-safari-1.0.0.safariextz",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -304,7 +301,6 @@
     "adblocker",
     "browser"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ext-edge-v1.0.0/ebrowser-ext-edge-1.0.0.crx",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -327,7 +323,6 @@
     "adblocker",
     "browser"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ext-opera-v1.0.0/ebrowser-ext-opera-1.0.0.nex",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -350,7 +345,6 @@
     "adblocker",
     "browser"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ext-brave-v1.0.0/ebrowser-ext-brave-1.0.0.crx",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -373,7 +367,6 @@
     "assistant",
     "productivity"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-chrome-v1.0.0/ebot-chrome-1.0.0.crx",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -396,7 +389,6 @@
     "assistant",
     "productivity"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-firefox-v1.0.0/ebot-firefox-1.0.0.xpi",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -419,7 +411,6 @@
     "assistant",
     "productivity"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-edge-v1.0.0/ebot-edge-1.0.0.crx",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -465,7 +456,7 @@
     "editor",
     "office"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-jetbrains-v1.0.0/eoffice-jetbrains-1.0.0.jar",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-jetbrains-v1.0.0/eoffice-jetbrains-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -488,7 +479,7 @@
     "editor",
     "office"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-obsidian-v1.0.0/eoffice-obsidian-1.0.0.obsidian",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-obsidian-v1.0.0/eoffice-obsidian-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -511,7 +502,6 @@
     "editor",
     "office"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-sublime-v1.0.0/eoffice-sublime-1.0.0.sublime-package",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -534,7 +524,6 @@
     "editor",
     "office"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-neovim-v1.0.0/eoffice-neovim-1.0.0.nvim",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -557,7 +546,6 @@
     "codegen",
     "hardware"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-vscode-v1.0.0/eostudio-vscode-1.0.0.vsix",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -580,7 +568,7 @@
     "codegen",
     "hardware"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-jetbrains-v1.0.0/eostudio-jetbrains-1.0.0.jar",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-jetbrains-v1.0.0/eostudio-jetbrains-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -603,7 +591,6 @@
     "codegen",
     "hardware"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-obsidian-v1.0.0/eostudio-obsidian-1.0.0.obsidian",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -626,7 +613,6 @@
     "codegen",
     "hardware"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-sublime-v1.0.0/eostudio-sublime-1.0.0.sublime-package",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -649,7 +635,6 @@
     "codegen",
     "hardware"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-neovim-v1.0.0/eostudio-neovim-1.0.0.nvim",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -671,7 +656,7 @@
     "collaboration",
     "integration"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-slack-v1.0.0/eoffice-slack-1.0.0.slack-app",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-slack-v1.0.0/eoffice-slack-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -693,7 +678,7 @@
     "collaboration",
     "integration"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-raycast-v1.0.0/eoffice-raycast-1.0.0.raycast-ext",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-raycast-v1.0.0/eoffice-raycast-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -715,7 +700,7 @@
     "collaboration",
     "integration"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-github-v1.0.0/eoffice-github-1.0.0.github-app",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-github-v1.0.0/eoffice-github-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -737,7 +722,7 @@
     "collaboration",
     "integration"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-google-workspace-v1.0.0/eoffice-google-workspace-1.0.0.gs",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-google-workspace-v1.0.0/eoffice-google-workspace-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -759,7 +744,7 @@
     "collaboration",
     "integration"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-office365-v1.0.0/eoffice-office365-1.0.0.officeaddin",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-office365-v1.0.0/eoffice-office365-1.0.0.zip",
    "test_status": "passing",
    "test_label": "460 tests"
   },
@@ -785,11 +770,7 @@
     "flutter",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eride-android-v1.0.0/eride-android-1.0.0-android.apk",
-    "android-tv": "https://github.com/embeddedos-org/eApps/releases/download/eride-android-v1.0.0/eride-android-1.0.0-android-tv.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/eride-android-v1.0.0/eride-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eride-android-v1.0.0/eride-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -815,11 +796,7 @@
     "flutter",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/esocial-android-v1.0.0/esocial-android-1.0.0-android.apk",
-    "android-tv": "https://github.com/embeddedos-org/eApps/releases/download/esocial-android-v1.0.0/esocial-android-1.0.0-android-tv.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/esocial-android-v1.0.0/esocial-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/esocial-android-v1.0.0/esocial-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -845,11 +822,7 @@
     "flutter",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/etrack-android-v1.0.0/etrack-android-1.0.0-android.apk",
-    "android-tv": "https://github.com/embeddedos-org/eApps/releases/download/etrack-android-v1.0.0/etrack-android-1.0.0-android-tv.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/etrack-android-v1.0.0/etrack-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etrack-android-v1.0.0/etrack-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -875,11 +848,7 @@
     "flutter",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/etravel-android-v1.0.0/etravel-android-1.0.0-android.apk",
-    "android-tv": "https://github.com/embeddedos-org/eApps/releases/download/etravel-android-v1.0.0/etravel-android-1.0.0-android-tv.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/etravel-android-v1.0.0/etravel-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etravel-android-v1.0.0/etravel-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -905,11 +874,7 @@
     "flutter",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-android-v1.0.0/ewallet-android-1.0.0-android.apk",
-    "android-tv": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-android-v1.0.0/ewallet-android-1.0.0-android-tv.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-android-v1.0.0/ewallet-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-android-v1.0.0/ewallet-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -934,11 +899,7 @@
     "android",
     "flutter"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-android-v1.0.0/eoffice-android-1.0.0-android.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-android-v1.0.0/eoffice-android-1.0.0-android-tablet.apk",
-    "android-tv": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-android-v1.0.0/eoffice-android-1.0.0-android-tv.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-android-v1.0.0/eoffice-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -962,10 +923,7 @@
     "codegen",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-android-v1.0.0/eostudio-android-1.0.0-android.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-android-v1.0.0/eostudio-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-android-v1.0.0/eostudio-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -988,10 +946,7 @@
     "privacy",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-android-v1.0.0/ebrowser-android-1.0.0-android.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-android-v1.0.0/ebrowser-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-android-v1.0.0/ebrowser-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1015,10 +970,7 @@
     "assistant",
     "android"
    ],
-   "downloads": {
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ebot-android-v1.0.0/ebot-android-1.0.0-android.apk",
-    "android-tablet": "https://github.com/embeddedos-org/eApps/releases/download/ebot-android-v1.0.0/ebot-android-1.0.0-android-tablet.apk"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-android-v1.0.0/ebot-android-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests",
    "ai_capabilities": {
@@ -1049,10 +1001,7 @@
     "flutter",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eride-ios-v1.0.0/eride-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/eride-ios-v1.0.0/eride-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eride-ios-v1.0.0/eride-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1077,10 +1026,7 @@
     "flutter",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/esocial-ios-v1.0.0/esocial-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/esocial-ios-v1.0.0/esocial-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/esocial-ios-v1.0.0/esocial-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1105,10 +1051,7 @@
     "flutter",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/etrack-ios-v1.0.0/etrack-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/etrack-ios-v1.0.0/etrack-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etrack-ios-v1.0.0/etrack-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1133,10 +1076,7 @@
     "flutter",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/etravel-ios-v1.0.0/etravel-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/etravel-ios-v1.0.0/etravel-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etravel-ios-v1.0.0/etravel-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1161,10 +1101,7 @@
     "flutter",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-ios-v1.0.0/ewallet-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-ios-v1.0.0/ewallet-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-ios-v1.0.0/ewallet-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1188,10 +1125,7 @@
     "ios",
     "flutter"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-ios-v1.0.0/eoffice-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-ios-v1.0.0/eoffice-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-ios-v1.0.0/eoffice-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1214,7 +1148,7 @@
     "codegen",
     "ipados"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-ios-v1.0.0/eostudio-ios-1.0.0.ipa",
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-ios-v1.0.0/eostudio-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1237,10 +1171,7 @@
     "privacy",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ios-v1.0.0/ebrowser-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ios-v1.0.0/ebrowser-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-ios-v1.0.0/ebrowser-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests"
   },
@@ -1264,10 +1195,7 @@
     "assistant",
     "ios"
    ],
-   "downloads": {
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ebot-ios-v1.0.0/ebot-ios-1.0.0-ios.ipa",
-    "ipados": "https://github.com/embeddedos-org/eApps/releases/download/ebot-ios-v1.0.0/ebot-ios-1.0.0-ipados.ipa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-ios-v1.0.0/ebot-ios-1.0.0.zip",
    "test_status": "passing",
    "test_label": "37 tests",
    "ai_capabilities": {
@@ -1302,16 +1230,7 @@
     "office",
     "electron"
    ],
-   "downloads": {
-    "windows-x64": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-windows-x64.exe",
-    "windows-arm64": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-windows-arm64.exe",
-    "macos-intel": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-macos-intel.dmg",
-    "macos-apple-silicon": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-macos-apple-silicon.dmg",
-    "linux-x64": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-linux-x64.AppImage",
-    "linux-arm64": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-linux-arm64.AppImage",
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-eos.eapp",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eoffice-desktop-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-desktop-v1.0.0/eOffice-Desktop-1.0.0-source.zip",
    "test_status": "passing",
    "test_label": "150 tests"
   },
@@ -1343,16 +1262,7 @@
     "codegen",
     "python"
    ],
-   "downloads": {
-    "windows-x64": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-windows-x64.exe",
-    "windows-arm64": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-windows-arm64.exe",
-    "macos-intel": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-macos-intel.dmg",
-    "macos-apple-silicon": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-macos-apple-silicon.dmg",
-    "linux-x64": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-linux-x64.AppImage",
-    "linux-arm64": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-linux-arm64.AppImage",
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-eos.eapp",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/eostudio-desktop-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eostudio-desktop-v1.0.0/EoStudio-1.0.0-source.zip",
    "test_status": "passing",
    "test_label": "150 tests"
   },
@@ -1383,16 +1293,7 @@
     "embedded",
     "python"
    ],
-   "downloads": {
-    "windows-x64": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-windows-x64.exe",
-    "windows-arm64": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-windows-arm64.exe",
-    "macos-intel": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-macos-intel.dmg",
-    "macos-apple-silicon": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-macos-apple-silicon.dmg",
-    "linux-x64": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-linux-x64.AppImage",
-    "linux-arm64": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-linux-arm64.AppImage",
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-eos.eapp",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/eosim-desktop-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eosim-desktop-v1.0.0/EoSim-1.0.0-source.zip",
    "test_status": "passing",
    "test_label": "150 tests"
   },
@@ -1423,16 +1324,7 @@
     "c",
     "lvgl"
    ],
-   "downloads": {
-    "windows-x64": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-windows-x64.exe",
-    "windows-arm64": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-windows-arm64.exe",
-    "macos-intel": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-macos-intel.dmg",
-    "macos-apple-silicon": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-macos-apple-silicon.dmg",
-    "linux-x64": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-linux-x64.AppImage",
-    "linux-arm64": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-linux-arm64.AppImage",
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-eos.eapp",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/ebrowser-desktop-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-desktop-v1.0.0/eBrowser-1.0.0-source.zip",
    "test_status": "passing",
    "test_label": "150 tests"
   },
@@ -1462,16 +1354,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/efiles-v1.0.0/efiles-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1501,16 +1384,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/emusic-v1.0.0/emusic-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1540,16 +1414,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/evideo-v1.0.0/evideo-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1579,16 +1444,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/egallery-v1.0.0/egallery-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1618,16 +1474,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/echat-v1.0.0/echat-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1657,16 +1504,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/enote-v1.0.0/enote-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1696,16 +1534,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ecal-v1.0.0/ecal-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1735,16 +1564,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eclock-v1.0.0/eclock-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1774,16 +1594,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/esettings-v1.0.0/esettings-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1813,16 +1624,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ewifi-v1.0.0/ewifi-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1852,16 +1654,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/evpn-v1.0.0/evpn-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1891,16 +1684,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/essh-v1.0.0/essh-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1930,16 +1714,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eftp-v1.0.0/eftp-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -1969,16 +1744,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/epdf-v1.0.0/epdf-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2008,16 +1774,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/epaint-v1.0.0/epaint-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2047,16 +1804,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/econverter-v1.0.0/econverter-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2086,16 +1834,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ezip-v1.0.0/ezip-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2125,16 +1864,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eguard-v1.0.0/eguard-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2164,16 +1894,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ecleaner-v1.0.0/ecleaner-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2203,16 +1924,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eremote-v1.0.0/eremote-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2242,16 +1954,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/evnc-v1.0.0/evnc-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2281,16 +1984,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eserial-v1.0.0/eserial-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2320,16 +2014,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-v1.0.0/ebot-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests",
    "ai_capabilities": {
@@ -2365,16 +2050,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etools-v1.0.0/etools-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2404,16 +2080,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etunnel-v1.0.0/etunnel-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2443,16 +2110,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/snake-v1.0.0/snake-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2482,16 +2140,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/tetris-v1.0.0/tetris-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2521,16 +2170,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/minesweeper-v1.0.0/minesweeper-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2560,16 +2200,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/echess-v1.0.0/echess-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2599,16 +2230,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/dice-v1.0.0/dice-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2638,16 +2260,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eplay-v1.0.0/eplay-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2677,16 +2290,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ehmi-v1.0.0/ehmi-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2716,16 +2320,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/esurfer-v1.0.0/esurfer-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2755,16 +2350,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/etimer-v1.0.0/etimer-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2794,16 +2380,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/erunner-v1.0.0/erunner-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2833,16 +2410,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eviewer-v1.0.0/eviewer-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2872,16 +2440,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebuffer-v1.0.0/ebuffer-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2911,16 +2470,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eslice-v1.0.0/eslice-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2950,16 +2500,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/esession-v1.0.0/esession-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -2989,16 +2530,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/suite-v1.0.0/suite-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -3028,16 +2560,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ecrush-v1.0.0/ecrush-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -3067,16 +2590,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebirds-v1.0.0/ebirds-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -3106,16 +2620,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eblocks-v1.0.0/eblocks-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -3145,16 +2650,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/evirustower-v1.0.0/evirustower-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -3184,16 +2680,7 @@
     "c",
     "embedded"
    ],
-   "downloads": {
-    "eos": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-eos.eapp",
-    "windows": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-windows.exe",
-    "linux": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-linux.AppImage",
-    "macos": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-macos.dmg",
-    "android": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-android.apk",
-    "ios": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-ios.ipa",
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-web.tar.gz",
-    "freebsd": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0-freebsd.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eweb-v1.0.0/eweb-1.0.0.zip",
    "test_status": "passing",
    "test_label": "1058 tests"
   },
@@ -3217,10 +2704,7 @@
     "api",
     "auth"
    ],
-   "downloads": {
-    "firebase": "https://github.com/embeddedos-org/eApps/releases/download/eserviceapps-backend-v1.0.0/eserviceapps-backend-1.0.0-firebase.tar.gz",
-    "cloud": "https://github.com/embeddedos-org/eApps/releases/download/eserviceapps-backend-v1.0.0/eserviceapps-backend-1.0.0-cloud.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eserviceapps-backend-v1.0.0/eServiceApps-1.0.0-source.zip",
    "test_status": "passing",
    "test_label": "26 tests"
   },
@@ -3244,10 +2728,7 @@
     "collaboration",
     "self-hosted"
    ],
-   "downloads": {
-    "docker": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-server-v1.0.0/eoffice-server-1.0.0-docker.tar.gz",
-    "cloud": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-server-v1.0.0/eoffice-server-1.0.0-cloud.tar.gz"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-server-v1.0.0/eoffice-server-1.0.0.zip",
    "test_status": "passing",
    "test_label": "26 tests"
   },
@@ -3271,10 +2752,7 @@
     "web",
     "pwa"
    ],
-   "downloads": {
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-web-v1.0.0/eoffice-web-1.0.0-web.tar.gz",
-    "pwa": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-web-v1.0.0/eoffice-web-1.0.0-pwa.pwa"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-web-v1.0.0/eoffice-web-1.0.0.zip",
    "test_status": "passing",
    "test_label": "26 tests"
   },
@@ -3297,10 +2775,7 @@
     "wasm",
     "web"
    ],
-   "downloads": {
-    "web": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-wasm-v1.0.0/ebrowser-wasm-1.0.0-web.tar.gz",
-    "wasm": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-wasm-v1.0.0/ebrowser-wasm-1.0.0-wasm.wasm"
-   },
+   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebrowser-wasm-v1.0.0/ebrowser-wasm-1.0.0.zip",
    "test_status": "passing",
    "test_label": "26 tests"
   },
@@ -3324,10 +2799,6 @@
     "x86_64",
     "iso"
    ],
-   "downloads": {
-    "x86_64": "https://github.com/embeddedos-org/eApps/releases/download/eos-desktop-x64-v1.0.0/eos-desktop-x64-1.0.0-x86_64.tar.gz",
-    "iso": "https://github.com/embeddedos-org/eApps/releases/download/eos-desktop-x64-v1.0.0/eos-desktop-x64-1.0.0-iso.iso"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3351,10 +2822,6 @@
     "arm64",
     "iso"
    ],
-   "downloads": {
-    "arm64": "https://github.com/embeddedos-org/eApps/releases/download/eos-desktop-arm64-v1.0.0/eos-desktop-arm64-1.0.0-arm64.tar.gz",
-    "iso": "https://github.com/embeddedos-org/eApps/releases/download/eos-desktop-arm64-v1.0.0/eos-desktop-arm64-1.0.0-iso.iso"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3378,10 +2845,6 @@
     "x86_64",
     "iso"
    ],
-   "downloads": {
-    "x86_64": "https://github.com/embeddedos-org/eApps/releases/download/eos-server-x64-v1.0.0/eos-server-x64-1.0.0-x86_64.tar.gz",
-    "iso": "https://github.com/embeddedos-org/eApps/releases/download/eos-server-x64-v1.0.0/eos-server-x64-1.0.0-iso.iso"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3405,10 +2868,6 @@
     "arm64",
     "iso"
    ],
-   "downloads": {
-    "arm64": "https://github.com/embeddedos-org/eApps/releases/download/eos-server-arm64-v1.0.0/eos-server-arm64-1.0.0-arm64.tar.gz",
-    "iso": "https://github.com/embeddedos-org/eApps/releases/download/eos-server-arm64-v1.0.0/eos-server-arm64-1.0.0-iso.iso"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3432,10 +2891,6 @@
     "stm32",
     "firmware"
    ],
-   "downloads": {
-    "stm32": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-stm32-v1.0.0/eos-embedded-stm32-1.0.0-stm32.bin",
-    "firmware": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-stm32-v1.0.0/eos-embedded-stm32-1.0.0-firmware.bin"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3459,10 +2914,6 @@
     "esp32",
     "firmware"
    ],
-   "downloads": {
-    "esp32": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-esp32-v1.0.0/eos-embedded-esp32-1.0.0-esp32.bin",
-    "firmware": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-esp32-v1.0.0/eos-embedded-esp32-1.0.0-firmware.bin"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3487,11 +2938,6 @@
     "raspberry-pi",
     "img"
    ],
-   "downloads": {
-    "rpi": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-rpi-v1.0.0/eos-embedded-rpi-1.0.0-rpi.img",
-    "arm64": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-rpi-v1.0.0/eos-embedded-rpi-1.0.0-arm64.tar.gz",
-    "img": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-rpi-v1.0.0/eos-embedded-rpi-1.0.0-img.img"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3515,10 +2961,6 @@
     "riscv",
     "firmware"
    ],
-   "downloads": {
-    "riscv": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-riscv-v1.0.0/eos-embedded-riscv-1.0.0-riscv.tar.gz",
-    "firmware": "https://github.com/embeddedos-org/eApps/releases/download/eos-embedded-riscv-v1.0.0/eos-embedded-riscv-1.0.0-firmware.bin"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3542,10 +2984,6 @@
     "vm",
     "ova"
    ],
-   "downloads": {
-    "virtualbox": "https://github.com/embeddedos-org/eApps/releases/download/eosim-virtualbox-v1.0.0/eosim-virtualbox-1.0.0-virtualbox.ova",
-    "ova": "https://github.com/embeddedos-org/eApps/releases/download/eosim-virtualbox-v1.0.0/eosim-virtualbox-1.0.0-ova.ova"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3569,10 +3007,6 @@
     "vm",
     "vmdk"
    ],
-   "downloads": {
-    "vmware": "https://github.com/embeddedos-org/eApps/releases/download/eosim-vmware-v1.0.0/eosim-vmware-1.0.0-vmware.vmdk",
-    "vmdk": "https://github.com/embeddedos-org/eApps/releases/download/eosim-vmware-v1.0.0/eosim-vmware-1.0.0-vmdk.vmdk"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3596,10 +3030,6 @@
     "vm",
     "qcow2"
    ],
-   "downloads": {
-    "qemu": "https://github.com/embeddedos-org/eApps/releases/download/eosim-qemu-v1.0.0/eosim-qemu-1.0.0-qemu.qcow2",
-    "qcow2": "https://github.com/embeddedos-org/eApps/releases/download/eosim-qemu-v1.0.0/eosim-qemu-1.0.0-qcow2.qcow2"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3621,7 +3051,6 @@
     "docker",
     "container"
    ],
-   "downloadUrl": "https://github.com/embeddedos-org/eApps/releases/download/eosim-docker-v1.0.0/eosim-docker-1.0.0.tar.gz",
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },
@@ -3646,11 +3075,6 @@
     "usb",
     "iso"
    ],
-   "downloads": {
-    "x86_64": "https://github.com/embeddedos-org/eApps/releases/download/eos-liveusb-v1.0.0/eos-liveusb-1.0.0-x86_64.tar.gz",
-    "arm64": "https://github.com/embeddedos-org/eApps/releases/download/eos-liveusb-v1.0.0/eos-liveusb-1.0.0-arm64.tar.gz",
-    "iso": "https://github.com/embeddedos-org/eApps/releases/download/eos-liveusb-v1.0.0/eos-liveusb-1.0.0-iso.iso"
-   },
    "test_status": "passing",
    "test_label": "13 QEMU tests"
   },

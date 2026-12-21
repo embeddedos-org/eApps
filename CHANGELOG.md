@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- Download links in `data/apps.json` point at files that exist. 496 of the 498 links named
+  release assets that were never uploaded (`.crx`, `.apk`, `.dmg`, `.exe` and others, written by
+  `scripts/update_release_formats.py`), so every one of them returned 404; each release holds a
+  single file. 84 entries now link that file, and 28 entries have no link: 13 releases hold only a
+  placeholder `README.txt`, and the files of 15 others (the eBrowser and eBot AI browser
+  extensions, the Sublime and Neovim packages, the EoStudio VS Code and Obsidian packages) are
+  byte-for-byte copies of a different app's package.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
