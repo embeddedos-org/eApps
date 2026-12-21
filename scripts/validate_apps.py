@@ -21,6 +21,12 @@ APP_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 AI_CAP_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
 AI_CAP_LEVELS = ("none", "read", "write", "readwrite")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+TOP_LEVEL_KEYS = ("meta", "categories", "apps")
+# Optional fields the schema types as plain strings.
+META_STRING_FIELDS = ("last_updated", "test_status")
+CATEGORY_STRING_FIELDS = ("description", "icon")
+APP_STRING_FIELDS = ("description", "downloadUrl", "icon", "releaseUrl",
+                     "repo", "source", "test_label")
 
 
 def default_registry_path():
@@ -48,6 +54,18 @@ def _is_text(value):
     return isinstance(value, str) and value != ""
 
 
+def _is_count(value):
+    """The schema's {"type": "integer", "minimum": 0}. JSON true/false load
+    as Python bool, a subclass of int, so bool is excluded explicitly."""
+    return (isinstance(value, int) and not isinstance(value, bool)
+            and value >= 0)
+
+
+def _wrong_string_fields(obj, fields):
+    """Names of optional string fields that are present but not strings."""
+    return [k for k in fields if k in obj and not isinstance(obj[k], str)]
+
+
 def validate(data, registry=None):
     errors = []
     if not isinstance(data, dict):
@@ -60,19 +78,36 @@ def validate(data, registry=None):
             errors.append(f"could not load ai-capabilities registry: {e}")
             registry = {}
 
-    for key in ("meta", "categories", "apps"):
+    for key in TOP_LEVEL_KEYS:
         if key not in data:
             errors.append(f"missing required top-level key: {key}")
+    for key in data:
+        if key not in TOP_LEVEL_KEYS:
+            errors.append(f"unexpected top-level key: {key!r}")
 
     meta = data.get("meta")
     if not isinstance(meta, dict):
         if meta is not None:
             errors.append("meta must be an object")
         meta = {}
-    if not isinstance(meta.get("total_apps"), int):
-        errors.append("meta.total_apps must be an integer")
+    if not _is_count(meta.get("total_apps")):
+        errors.append("meta.total_apps must be a non-negative integer")
+    if "total_tests" in meta and not _is_count(meta["total_tests"]):
+        errors.append("meta.total_tests must be a non-negative integer")
+    mver = meta.get("version")
+    if "version" not in meta:
+        errors.append("meta.version is required")
+    elif not isinstance(mver, str) or not VERSION_RE.fullmatch(mver):
+        errors.append(f"meta.version {mver!r} must be MAJOR.MINOR.PATCH")
+    for k in _wrong_string_fields(meta, META_STRING_FIELDS):
+        errors.append(f"meta.{k} must be a string")
 
-    categories = data.get("categories") or []
+    categories = data.get("categories")
+    if "categories" in data and (not isinstance(categories, list)
+                                 or not categories):
+        errors.append("categories must be a non-empty list")
+    if not isinstance(categories, list):
+        categories = []
     cat_ids = set()
     for i, c in enumerate(categories):
         if not isinstance(c, dict):
@@ -90,8 +125,14 @@ def validate(data, registry=None):
             errors.append(f"categories[{i}] missing name")
         elif not isinstance(c["name"], str):
             errors.append(f"categories[{i}] name must be a string")
+        for k in _wrong_string_fields(c, CATEGORY_STRING_FIELDS):
+            errors.append(f"categories[{i}] {k} must be a string")
 
-    apps = data.get("apps") or []
+    apps = data.get("apps")
+    if "apps" in data and not isinstance(apps, list):
+        errors.append("apps must be a list")
+    if not isinstance(apps, list):
+        apps = []
     seen_ids = set()
     for i, a in enumerate(apps):
         where = f"apps[{i}]"
@@ -119,7 +160,8 @@ def validate(data, registry=None):
         elif cat_ids and cat not in cat_ids:
             errors.append(f"{where} ({aid}) unknown category {cat!r}")
         ver = a.get("version")
-        if ver is not None and not VERSION_RE.fullmatch(str(ver)):
+        if ver is not None and (not isinstance(ver, str)
+                                or not VERSION_RE.fullmatch(ver)):
             errors.append(f"{where} ({aid}) bad version {ver!r}")
         plats = a.get("platform")
         if plats is not None and (not isinstance(plats, list) or not plats):
@@ -132,6 +174,8 @@ def validate(data, registry=None):
             errors.append(f"{where} ({aid}) tags must be a list")
         elif tags is not None and not all(_is_text(t) for t in tags):
             errors.append(f"{where} ({aid}) tags must be non-empty strings")
+        for k in _wrong_string_fields(a, APP_STRING_FIELDS):
+            errors.append(f"{where} ({aid}) {k} must be a string")
         ts = a.get("test_status")
         if ts is not None and ts not in ("passing", "failing", "unknown"):
             errors.append(f"{where} ({aid}) bad test_status {ts!r}")
@@ -151,7 +195,7 @@ def validate(data, registry=None):
                         errors.append(
                             f"{where} ({aid}) bad ai_capability level {v!r} for {k!r}")
 
-    if isinstance(meta.get("total_apps"), int) and meta["total_apps"] != len(apps):
+    if _is_count(meta.get("total_apps")) and meta["total_apps"] != len(apps):
         errors.append(
             f"meta.total_apps={meta['total_apps']} != actual {len(apps)} apps"
         )

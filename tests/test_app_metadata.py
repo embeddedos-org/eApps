@@ -164,6 +164,126 @@ class TestFieldTypes(unittest.TestCase):
                                 for e in errs), (tags, errs))
 
 
+class TestSchemaParity(unittest.TestCase):
+    """Documents app-metadata.schema.json rejects must fail validate() too
+    (issue #167). Each case is one mutation of a valid document."""
+
+    def errors_for(self, doc):
+        return validate(doc, registry={})
+
+    def assertRejected(self, doc, fragment):
+        errs = self.errors_for(doc)
+        self.assertTrue(any(fragment in e for e in errs), errs)
+
+    def test_meta_version_is_required(self):
+        d = good_doc()
+        del d["meta"]["version"]
+        self.assertRejected(d, "meta.version is required")
+
+    def test_meta_version_must_be_semver(self):
+        for ver in ("banana", "1.0", "1.0.0\n", 100):
+            d = good_doc()
+            d["meta"]["version"] = ver
+            self.assertRejected(d, "meta.version")
+
+    def test_unexpected_top_level_key(self):
+        self.assertRejected(good_doc(junk=1), "unexpected top-level key: 'junk'")
+
+    def test_app_description_must_be_a_string(self):
+        self.assertRejected(good_doc(apps=[good_app(description=5)]),
+                            "description must be a string")
+
+    def test_other_app_string_fields_must_be_strings(self):
+        for field in ("downloadUrl", "icon", "releaseUrl", "repo", "source",
+                      "test_label"):
+            self.assertRejected(good_doc(apps=[good_app(**{field: 1})]),
+                                f"{field} must be a string")
+
+    def test_category_string_fields_must_be_strings(self):
+        for field in ("description", "icon"):
+            cat = {"id": "c1", "name": "Cat", field: []}
+            self.assertRejected(good_doc(categories=[cat]),
+                                f"categories[0] {field} must be a string")
+
+    def test_meta_string_fields_must_be_strings(self):
+        for field in ("last_updated", "test_status"):
+            d = good_doc()
+            d["meta"][field] = 1
+            self.assertRejected(d, f"meta.{field} must be a string")
+
+    def test_categories_must_not_be_empty(self):
+        self.assertRejected(good_doc(categories=[]),
+                            "categories must be a non-empty list")
+
+    def test_categories_and_apps_must_be_lists(self):
+        self.assertRejected(good_doc(categories={"c1": "Cat"}),
+                            "categories must be a non-empty list")
+        self.assertRejected(good_doc(apps={"my-app": good_app()}),
+                            "apps must be a list")
+
+    def test_app_version_must_be_a_string(self):
+        self.assertTrue(any("bad version" in e for e in self.errors_for(
+            good_doc(apps=[good_app(version=1)]))))
+
+    def test_bool_is_not_an_integer(self):
+        d = good_doc(apps=[good_app()])
+        d["meta"]["total_apps"] = True  # True == 1 == len(apps) in Python
+        self.assertRejected(d, "meta.total_apps must be a non-negative integer")
+        d = good_doc()
+        d["meta"]["total_tests"] = False
+        self.assertRejected(d, "meta.total_tests must be a non-negative integer")
+
+    def test_counts_must_not_be_negative(self):
+        d = good_doc(apps=[])
+        d["meta"]["total_apps"] = -1
+        self.assertRejected(d, "meta.total_apps must be a non-negative integer")
+        d = good_doc()
+        d["meta"]["total_tests"] = -5
+        self.assertRejected(d, "meta.total_tests must be a non-negative integer")
+
+    def test_agrees_with_jsonschema_on_the_issue_mutations(self):
+        """Cross-check against the schema itself when jsonschema is installed
+        (it is not a dependency, so CI may skip this case)."""
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest("jsonschema is not installed")
+        import copy
+        import json
+        repo = Path(__file__).resolve().parent.parent
+        with open(repo / "schemas" / "app-metadata.schema.json",
+                  encoding="utf-8") as f:
+            schema = json.load(f)
+        with open(repo / "data" / "apps.json", encoding="utf-8") as f:
+            base = json.load(f)
+        checker = jsonschema.Draft202012Validator(schema)
+
+        def drop_meta_version(d):
+            del d["meta"]["version"]
+
+        mutations = {
+            "meta.version removed": drop_meta_version,
+            "meta.version banana":
+                lambda d: d["meta"].__setitem__("version", "banana"),
+            "extra top-level key": lambda d: d.__setitem__("junk", 1),
+            "description = 5":
+                lambda d: d["apps"][0].__setitem__("description", 5),
+            "categories = []": lambda d: d.__setitem__("categories", []),
+            "total_tests = true":
+                lambda d: d["meta"].__setitem__("total_tests", True),
+        }
+        self.assertEqual(list(checker.iter_errors(base)), [])
+        self.assertEqual(validate(base, registry=load_registry()), [])
+        for label, mutate in mutations.items():
+            doc = copy.deepcopy(base)
+            mutate(doc)
+            with self.subTest(label):
+                self.assertTrue(list(checker.iter_errors(doc)),
+                                "schema accepted the mutation")
+                self.assertTrue(validate(doc, registry=load_registry()),
+                                "validate() accepted the mutation")
+
+
 # Curated vocabulary for the AI-capability tests below: a fail-closed registry
 # must reject anything it does not list.
 TEST_REGISTRY = {
