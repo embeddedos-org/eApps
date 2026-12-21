@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eOffice browser extension built on a push to master can be loaded in a browser. Away from
+  an `eoffice-chrome-v*` or `eoffice-firefox-v*` tag the build steps set the manifest version to
+  `0.0.0-dev`, which Chrome and Firefox reject (`web-ext lint`: `VERSION_FORMAT_INVALID`). Those
+  builds now keep the version already in `extensions/browser/manifest.json`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
