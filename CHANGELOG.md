@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- `scripts/validate_apps.py` rejects the catalogues `schemas/app-metadata.schema.json` rejects.
+  It passed a catalogue with no `meta.version` or a non-semver one, an unknown top-level key, an
+  empty `categories` list, a non-string `description` (or other optional string field), and a
+  `true`/`false` count, since Python treats `bool` as an integer. It now checks each of these,
+  plus `meta.total_tests` and negative counts.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
