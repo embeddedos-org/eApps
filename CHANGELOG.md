@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The first cleared line no longer speeds up the Tetris web app while the level is still 1. The
+  game started with a 500 ms drop timer, but a line clear restarted it at `500-level*40`, which
+  is 460 ms at level 1. Both now use one `speed()` of the level, `500-(level-1)*40` with a 100 ms
+  floor: 500 ms at level 1, 40 ms faster per level after that.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
