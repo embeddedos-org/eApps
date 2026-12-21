@@ -7,7 +7,9 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 /* Listen on 127.0.0.1 (any free port) and fork a child that answers one
@@ -57,6 +59,51 @@ static pid_t serve_once(const char *body, uint16_t *port) {
     }
     close(fd);
     _exit(0);
+}
+
+/* Listen on 127.0.0.1 and fork a child that accepts one connection, reads
+ * the request and never answers. It leaves when the client hangs up, or after
+ * 3 s, so a client with no timeout gets an empty reply instead of hanging the
+ * test run. */
+static pid_t serve_silent(uint16_t *port) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0)
+        return -1;
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t len = sizeof(addr);
+    if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0 || listen(fd, 1) < 0 ||
+        getsockname(fd, (struct sockaddr *)&addr, &len) < 0) {
+        close(fd);
+        return -1;
+    }
+    *port = ntohs(addr.sin_port);
+
+    pid_t pid = fork();
+    if (pid != 0) {
+        close(fd);
+        return pid;
+    }
+
+    int c = accept(fd, NULL, NULL);
+    if (c >= 0) {
+        struct timeval tv = {3, 0};
+        setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+        char req[4096];
+        while (recv(c, req, sizeof(req), 0) > 0)
+            ;
+        close(c);
+    }
+    close(fd);
+    _exit(0);
+}
+
+static double now_s(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
 }
 
 static void reap(pid_t pid) {
@@ -115,8 +162,33 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* A server that accepts and stays silent used to hold the client until the
+ * server gave up, because timeout_ms was never applied to the socket. */
+static void test_silent_server_times_out(void) {
+    TEST_SUITE("ebot_send_message gives up on a silent server after timeout_ms");
+    uint16_t port = 0;
+    pid_t pid = serve_silent(&port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+
+    static ebot_state_t s;
+    ebot_state_init(&s, "127.0.0.1", port);
+    s.timeout_ms = 300;
+    double t0 = now_s();
+    int rc = ebot_send_message(&s, "hello");
+    double took = now_s() - t0;
+    reap(pid);
+
+    ASSERT_EQ(rc, -1, "send_message fails");
+    ASSERT_TRUE(took < 2.0, "returns well before the server's own 3 s give-up");
+    ASSERT_EQ(s.messages[s.msg_count - 1].type, EBOT_MSG_ERROR, "last message is an error");
+    ASSERT_EQ(s.total_requests, 0, "no request counted");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_silent_server_times_out();
     TEST_EXIT();
 }

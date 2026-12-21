@@ -20,6 +20,7 @@
   #include <sys/socket.h>
   #include <netinet/in.h>
   #include <arpa/inet.h>
+  #include <sys/time.h>
   #include <unistd.h>
   #define CLOSE_SOCKET close
 #endif
@@ -28,11 +29,28 @@
  *  HTTP transport — talks to EAI Ebot Server (/v1/chat, /v1/complete…)
  * ══════════════════════════════════════════════════════════════════════ */
 
+/* Bound every send() and recv() by s->timeout_ms (0 means wait forever), so a
+ * server that accepts and then says nothing cannot hold the client for good.
+ * connect() is not bounded here: a refused port fails at once, and bounding it
+ * needs a non-blocking connect with a different path per platform. */
+static void ebot_set_timeouts(int fd, uint32_t ms) {
+#ifdef _WIN32
+    DWORD tv = ms;
+#else
+    struct timeval tv;
+    tv.tv_sec  = (time_t)(ms / 1000);
+    tv.tv_usec = (suseconds_t)((ms % 1000) * 1000);
+#endif
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof(tv));
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&tv, sizeof(tv));
+}
+
 static int ebot_http_request(ebot_state_t *s, const char *method,
                              const char *path, const char *body,
                              char *response, int max_len) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) return -1;
+    ebot_set_timeouts(fd, s->timeout_ms);
 
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
@@ -70,7 +88,8 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
     char buf[4096];
     while (total < max_len - 1) {
         int n = recv(fd, buf, sizeof(buf) - 1, 0);
-        if (n <= 0) break;
+        if (n < 0) { CLOSE_SOCKET(fd); return -1; } /* timed out or failed */
+        if (n == 0) break;
         buf[n] = '\0';
         int copy = (total + n < max_len - 1) ? n : max_len - 1 - total;
         memcpy(response + total, buf, copy);
