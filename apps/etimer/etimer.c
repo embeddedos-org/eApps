@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#define ETIMER_PRESET_MS (5 * 60 * 1000)
+
 typedef struct {
     lv_obj_t *lbl_time;
     lv_obj_t *btn_start;
@@ -20,6 +22,7 @@ static void etimer_tick(lv_timer_t *t) {
         ctx.remaining_ms = 0; ctx.running = false;
         lv_timer_pause(ctx.timer);
         lv_label_set_text(ctx.lbl_time, "00:00");
+        lv_label_set_text(lv_obj_get_child(ctx.btn_start,0), "Start");
         return;
     }
     ctx.remaining_ms -= 1000;
@@ -30,13 +33,14 @@ static void etimer_tick(lv_timer_t *t) {
 static void etimer_btn_cb(lv_event_t *e) {
     (void)e;
     ctx.running = !ctx.running;
+    if (ctx.running && ctx.remaining_ms == 0) { ctx.remaining_ms = ETIMER_PRESET_MS; lv_label_set_text(ctx.lbl_time, "05:00"); }
     if (ctx.running) { lv_timer_resume(ctx.timer); lv_label_set_text(lv_obj_get_child(ctx.btn_start,0), "Pause"); }
     else { lv_timer_pause(ctx.timer); lv_label_set_text(lv_obj_get_child(ctx.btn_start,0), "Resume"); }
 }
 
 static bool etimer_init(lv_obj_t *parent) {
 
-    ctx.remaining_ms = 5 * 60 * 1000; ctx.running = false;
+    ctx.remaining_ms = ETIMER_PRESET_MS; ctx.running = false;
     ctx.lbl_time = lv_label_create(parent);
     lv_obj_set_style_text_font(ctx.lbl_time, &lv_font_montserrat_48, 0);
     lv_obj_align(ctx.lbl_time, LV_ALIGN_CENTER, 0, -40);
