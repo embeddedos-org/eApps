@@ -54,7 +54,10 @@ class AuditLogger:
         details_json = json.dumps(details) if details else None
         prev_hash = self._get_last_hash()
 
-        entry_data = f"{timestamp}|{event_type}|{user_id}|{action}|{details_json}|{prev_hash}"
+        entry_data = (
+            f"{timestamp}|{event_type}|{user_id}|{username}|{action}|"
+            f"{details_json}|{ip_address}|{prev_hash}"
+        )
         entry_hash = hashlib.sha256(entry_data.encode("utf-8")).hexdigest()
 
         cursor = self._engine.execute(
@@ -111,8 +114,8 @@ class AuditLogger:
         for row in rows:
             details_str = row["details"]
             entry_data = (
-                f"{row['timestamp']}|{row['event_type']}|{row['user_id']}|"
-                f"{row['action']}|{details_str}|{prev_hash}"
+                f"{row['timestamp']}|{row['event_type']}|{row['user_id']}|{row['username']}|"
+                f"{row['action']}|{details_str}|{row['ip_address']}|{prev_hash}"
             )
             expected_hash = hashlib.sha256(entry_data.encode("utf-8")).hexdigest()
 

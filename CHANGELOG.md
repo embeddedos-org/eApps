@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB's audit log hash chain now covers the `username` and `ip_address` of each entry. Both were
+  stored but left out of the hashed string, so `verify_chain` reported an edited username or IP
+  address as intact. Entries written before this change will not verify under the new hash.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
