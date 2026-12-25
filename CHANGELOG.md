@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `formatDate()` in `shared/js/utils.js` shows a date-only string such as `"2024-03-15"` as that
+  day. JavaScript reads a date-only string as midnight UTC, so everywhere west of UTC (all of the
+  Americas) the date came out a day early: `"Mar 14, 2024"`. A `YYYY-MM-DD` string is now taken
+  as that day in local time; other input is unchanged.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

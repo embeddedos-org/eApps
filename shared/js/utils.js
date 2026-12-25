@@ -31,7 +31,14 @@ export function formatBytes(bytes, decimals = 2) {
 }
 
 export function formatDate(date, locale = 'en-US') {
-  return new Date(date).toLocaleDateString(locale, {
+  // new Date('YYYY-MM-DD') is midnight UTC, which is the day before west of UTC.
+  const ymd = typeof date === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const d = new Date(date);
+  if (ymd && !isNaN(d)) {
+    d.setHours(0, 0, 0, 0);
+    d.setFullYear(+ymd[1], ymd[2] - 1, +ymd[3]);
+  }
+  return d.toLocaleDateString(locale, {
     year: 'numeric', month: 'short', day: 'numeric',
   });
 }
