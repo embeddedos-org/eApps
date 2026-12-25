@@ -30,7 +30,9 @@ static void etimer_tick(lv_timer_t *t) {
 static void etimer_btn_cb(lv_event_t *e) {
     (void)e;
     ctx.running = !ctx.running;
-    if (ctx.running) { lv_timer_resume(ctx.timer); lv_label_set_text(lv_obj_get_child(ctx.btn_start,0), "Pause"); }
+    /* lv_timer_resume() keeps the last-run time from before the pause, so
+     * without the reset the first tick fires at once and takes a second off. */
+    if (ctx.running) { lv_timer_reset(ctx.timer); lv_timer_resume(ctx.timer); lv_label_set_text(lv_obj_get_child(ctx.btn_start,0), "Pause"); }
     else { lv_timer_pause(ctx.timer); lv_label_set_text(lv_obj_get_child(ctx.btn_start,0), "Resume"); }
 }
 
