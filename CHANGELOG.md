@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `ebot status` shows the server's request and token counts instead of 0. `/v1/status` sends
+  them as JSON numbers and `ebot_fetch_status()` read them with the string extractor, which only
+  accepts quoted values, so both counters stayed 0. They are now read as numbers; a quoted count
+  is still accepted.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -115,8 +115,43 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* /v1/status reports its counters as JSON numbers. fetch_status read them
+ * with the string extractor, which only accepts a quoted value, so both
+ * counters stayed 0 whatever the server said. */
+static void test_status_reads_numbers(void) {
+    TEST_SUITE("ebot_fetch_status reads numeric counters");
+    const char *body = "{\"total_requests\": 42, \"total_tokens\":1234}";
+    uint16_t port = 0;
+    pid_t pid = serve_once(body, &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+
+    ebot_state_t s;
+    ebot_state_init(&s, "127.0.0.1", port);
+    int rc = ebot_fetch_status(&s);
+    reap(pid);
+
+    ASSERT_EQ(rc, 0, "fetch_status returns 0");
+    ASSERT_EQ(s.total_requests, 42, "total_requests read from a number");
+    ASSERT_EQ(s.total_tokens, 1234, "total_tokens read from a number");
+
+    /* A quoted count is still accepted. */
+    pid = serve_once("{\"total_requests\":\"7\",\"total_tokens\":\"9\"}", &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+    ebot_state_init(&s, "127.0.0.1", port);
+    rc = ebot_fetch_status(&s);
+    reap(pid);
+    ASSERT_EQ(rc, 0, "fetch_status returns 0");
+    ASSERT_EQ(s.total_requests, 7, "total_requests read from a string");
+    ASSERT_EQ(s.total_tokens, 9, "total_tokens read from a string");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_status_reads_numbers();
     TEST_EXIT();
 }
