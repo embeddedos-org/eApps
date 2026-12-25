@@ -169,6 +169,8 @@ static inline lv_timer_t* lv_timer_create(lv_timer_cb_t cb,uint32_t p,void*d){(v
 static inline void lv_timer_del(lv_timer_t*t){(void)t;}
 static inline void lv_timer_pause(lv_timer_t*t){(void)t;}
 static inline void lv_timer_resume(lv_timer_t*t){(void)t;}
+static inline uint32_t lv_tick_get(void){return 0;}
+static inline uint32_t lv_tick_elaps(uint32_t t){(void)t;return 0;}
 static inline int lv_snprintf(char*b,int n,const char*f,...){(void)b;(void)n;(void)f;return 0;}
 static inline char* lv_strncat(char*d,const char*s,int n){(void)n;return strncat(d,s,n);}
 #define LV_SYMBOL_OK "\xEF\x80\x80"
