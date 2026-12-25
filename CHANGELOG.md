@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- Pressing Space on the Dice Roller's focused Roll button rolls once, not twice. The page-wide
+  Space shortcut rolled, and then the browser clicked the focused button, which rolled again;
+  after a mouse click on Roll the button keeps focus, so every Space press added two rolls.
+  Space on the focused dice-type list also rolled while opening the list. The shortcut now
+  leaves Space on a button or a list to the browser.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
