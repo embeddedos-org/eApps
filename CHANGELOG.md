@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `ebot --host` accepts a host name and fails cleanly on one it cannot resolve. The host went
+  straight to `inet_pton()`, which only parses dotted IPv4; for anything else the address stayed
+  0.0.0.0, so `--host localhost` failed on Windows and any name on Linux reached whatever server
+  listened on the local machine. Names are now resolved, and an unresolvable host is an error.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

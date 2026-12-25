@@ -5,6 +5,7 @@
 #include "ebot.h"
 
 #include <arpa/inet.h>
+#include <signal.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -115,8 +116,40 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* The host used to go straight to inet_pton(), and a name it could not parse
+ * left the address at 0.0.0.0, which Linux connects to this machine. So
+ * "localhost" only worked by accident, and any other name silently reached
+ * whatever listened locally instead of failing. */
+static void test_host_names(void) {
+    TEST_SUITE("ebot resolves host names and fails on unknown ones");
+    uint16_t port = 0;
+    pid_t pid = serve_once("{\"total_requests\":\"3\"}", &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+
+    ebot_state_t s;
+    ebot_state_init(&s, "localhost", port);
+    int rc = ebot_fetch_status(&s);
+    reap(pid);
+    ASSERT_EQ(rc, 0, "\"localhost\" reaches the server");
+    ASSERT_EQ(s.total_requests, 3, "reply read from localhost");
+
+    pid = serve_once("{\"total_requests\":\"3\"}", &port);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid <= 0)
+        return;
+    ebot_state_init(&s, "no-such-host.invalid", port);
+    rc = ebot_fetch_status(&s);
+    kill(pid, SIGKILL); /* nothing should have connected to it */
+    reap(pid);
+    ASSERT_EQ(rc, -1, "an unresolvable host is an error");
+    ASSERT_EQ(s.total_requests, 0, "no reply from the local server");
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_host_names();
     TEST_EXIT();
 }

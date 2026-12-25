@@ -20,6 +20,7 @@
   #include <sys/socket.h>
   #include <netinet/in.h>
   #include <arpa/inet.h>
+  #include <netdb.h>
   #include <unistd.h>
   #define CLOSE_SOCKET close
 #endif
@@ -31,14 +32,29 @@
 static int ebot_http_request(ebot_state_t *s, const char *method,
                              const char *path, const char *body,
                              char *response, int max_len) {
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) return -1;
-
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port   = htons(s->port);
-    inet_pton(AF_INET, s->host, &addr.sin_addr);
+    /* s->host may be a name such as "localhost". inet_pton() only parses
+     * dotted IPv4 and left the address at 0.0.0.0 otherwise, which Linux
+     * treats as this machine, so the request went to the wrong server.
+     * Resolve names, and fail if the host cannot be resolved. */
+    if (inet_pton(AF_INET, s->host, &addr.sin_addr) != 1) {
+        struct addrinfo hints, *res = NULL;
+        memset(&hints, 0, sizeof(hints));
+        hints.ai_family   = AF_INET;
+        hints.ai_socktype = SOCK_STREAM;
+        if (getaddrinfo(s->host, NULL, &hints, &res) != 0 || !res) {
+            s->connected = false;
+            return -1;
+        }
+        addr.sin_addr = ((struct sockaddr_in *)res->ai_addr)->sin_addr;
+        freeaddrinfo(res);
+    }
+
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) return -1;
 
     if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
         CLOSE_SOCKET(fd);
@@ -335,7 +351,7 @@ static void ebot_cli_usage(void) {
         "  ebot interactive                  Interactive chat mode\n"
         "\n"
         "Options:\n"
-        "  --host <ip>                       EAI server host (default: %s)\n"
+        "  --host <host>                     EAI server IP or name (default: %s)\n"
         "  --port <port>                     EAI server port (default: %d)\n"
         "  --help                            Show this help\n",
         EBOT_DEFAULT_HOST, EBOT_DEFAULT_PORT);
