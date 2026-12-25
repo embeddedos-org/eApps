@@ -58,8 +58,14 @@ static bool snake_init(lv_obj_t *parent) {
 static void snake_deinit(void) {
     if (ctx.timer) { lv_timer_del(ctx.timer); ctx.timer = NULL; }
 }
-static void snake_on_show(void) { }
-static void snake_on_hide(void) { }
+/* Stop the snake while the app is hidden, and start the next move interval
+ * from scratch when it is shown again. */
+static void snake_on_show(void) {
+    if (ctx.timer) { lv_timer_reset(ctx.timer); lv_timer_resume(ctx.timer); }
+}
+static void snake_on_hide(void) {
+    if (ctx.timer) lv_timer_pause(ctx.timer);
+}
 const eapps_app_info_t snake_info = {
     .id = "snake", .name = "Snake", .icon = "snk",
     .description = "Classic snake game", .category = EAPPS_CAT_GAMES, .version = "2.0.0",

@@ -112,3 +112,29 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# Native Tetris hide/show. The test #includes apps/tetris/tetris.c to reach the
+# app's static state, so it links eapps_ui (for LVGL), not the tetris library,
+# whose symbols would then be defined twice.
+if(TARGET tetris)
+    add_executable(test_tetris_pause test_tetris_pause.c)
+    target_include_directories(test_tetris_pause PRIVATE ${PROJECT_SOURCE_DIR}/apps/tetris)
+    target_link_libraries(test_tetris_pause PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_tetris_pause PRIVATE m)
+    endif()
+    add_test(NAME test_tetris_pause COMMAND test_tetris_pause)
+endif()
+
+# Native Snake hide/show. The test #includes apps/snake/snake.c to reach the
+# app's static state, so it links eapps_ui (for LVGL), not the snake library,
+# whose symbols would then be defined twice.
+if(TARGET snake)
+    add_executable(test_snake_pause test_snake_pause.c)
+    target_include_directories(test_snake_pause PRIVATE ${PROJECT_SOURCE_DIR}/apps/snake)
+    target_link_libraries(test_snake_pause PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_snake_pause PRIVATE m)
+    endif()
+    add_test(NAME test_snake_pause COMMAND test_snake_pause)
+endif()

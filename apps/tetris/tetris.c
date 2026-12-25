@@ -59,8 +59,14 @@ static bool tetris_init(lv_obj_t *parent) {
 static void tetris_deinit(void) {
     if (ctx.timer) { lv_timer_del(ctx.timer); ctx.timer = NULL; }
 }
-static void tetris_on_show(void) { }
-static void tetris_on_hide(void) { }
+/* Stop the piece falling while the app is hidden, and start the next fall
+ * interval from scratch when it is shown again. */
+static void tetris_on_show(void) {
+    if (ctx.timer) { lv_timer_reset(ctx.timer); lv_timer_resume(ctx.timer); }
+}
+static void tetris_on_hide(void) {
+    if (ctx.timer) lv_timer_pause(ctx.timer);
+}
 const eapps_app_info_t tetris_info = {
     .id = "tetris", .name = "Tetris", .icon = "ttr",
     .description = "Classic Tetris block game", .category = EAPPS_CAT_GAMES, .version = "2.0.0",
