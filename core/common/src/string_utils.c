@@ -67,6 +67,12 @@ int eapps_base64_decode(const char *src, uint8_t *dst, size_t dst_len) {
     if (!src || !dst) return -1;
     size_t slen = strlen(src);
     if (slen % 4 != 0) return -1;
+    /* Refuse a buffer too small for the whole result, as encode does,
+     * rather than return a silently shortened one. */
+    size_t needed = slen / 4 * 3;
+    if (slen > 0 && src[slen - 1] == '=') needed--;
+    if (slen > 1 && src[slen - 2] == '=') needed--;
+    if (dst_len < needed) return -1;
     size_t out = 0;
     for (size_t i = 0; i < slen; i += 4) {
         bool pad_c = src[i + 2] == '=', pad_d = src[i + 3] == '=';

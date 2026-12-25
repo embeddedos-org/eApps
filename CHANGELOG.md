@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_base64_decode()` now returns -1 when the output buffer is too small for the decoded
+  data, as `eapps_base64_encode()` already does. It used to fill the buffer, drop the rest and
+  return the shortened length as if the decode had worked (`"SGVsbG8h"` into 3 bytes gave 3,
+  "Hel").
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
