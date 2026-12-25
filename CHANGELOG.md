@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The status line of the eMusic, eVideo, eGallery, ePlay, ePaint, eFTP, eSerial, eSSH, eVNC,
+  eTunnel, eChat and eWeb native apps no longer shows an empty box. It read "v2.0.0 — Ready" with
+  an em dash (U+2014), which LVGL's built-in Montserrat fonts do not contain, so the label drew a
+  placeholder box in its place. The dash is now an ASCII hyphen, and `test_app_label_glyphs`
+  checks that every character these apps put in a label exists in the label's font.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
