@@ -120,19 +120,24 @@ footer{padding:12px 20px;text-align:center;font-size:11px;color:#94a3b8;border-t
 <footer>EmbeddedOS — eNote v1.7.0 • Works offline</footer>
 <script>
 
-let notes=JSON.parse(localStorage.getItem('eos_notes')||'[]'),activeIdx=-1;
+// Site storage can be blocked (cookies and site data off, a sandboxed frame), when
+// reading localStorage throws, or full, when setItem throws. Keep the notes in
+// memory for this visit then rather than stop working.
+function loadNotes(){try{return JSON.parse(localStorage.getItem('eos_notes')||'[]');}catch(e){return [];}}
+function storeNotes(){try{localStorage.setItem('eos_notes',JSON.stringify(notes));}catch(e){}}
+let notes=loadNotes(),activeIdx=-1;
 function renderList(){
   const list=document.getElementById('notesList');
   list.innerHTML=notes.length?notes.map((n,i)=>`<div class="note-card ${i===activeIdx?'active':''}" onclick="loadNote(${i})"><div class="note-card-title">${n.title||'Untitled'}</div><div class="note-card-preview">${(n.body||'').slice(0,60)}</div><button class="note-del" onclick="event.stopPropagation();deleteNote(${i})">✕</button></div>`).join(''):'<div class="empty-state">No notes yet. Start writing!</div>';
 }
 function loadNote(i){activeIdx=i;document.getElementById('noteTitle').value=notes[i].title||'';document.getElementById('noteBody').value=notes[i].body||'';renderList();}
-function deleteNote(i){notes.splice(i,1);localStorage.setItem('eos_notes',JSON.stringify(notes));if(activeIdx===i){activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';}renderList();}
+function deleteNote(i){notes.splice(i,1);storeNotes();if(activeIdx===i){activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';}renderList();}
 document.getElementById('saveNote').addEventListener('click',()=>{
   const t=document.getElementById('noteTitle').value.trim()||'Untitled';
   const b=document.getElementById('noteBody').value;
   if(activeIdx>=0){notes[activeIdx]={title:t,body:b,updated:Date.now()};}
   else{notes.unshift({title:t,body:b,created:Date.now()});activeIdx=0;}
-  localStorage.setItem('eos_notes',JSON.stringify(notes));renderList();
+  storeNotes();renderList();
 });
 document.getElementById('newNote').addEventListener('click',()=>{activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';renderList();});
 renderList();
