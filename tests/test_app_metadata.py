@@ -115,6 +115,17 @@ class TestValidateApps(unittest.TestCase):
         a = {"id": "slim", "name": "Slim", "category": "c1"}
         self.assertEqual(validate(good_doc(apps=[a])), [])
 
+    def test_optional_fields_may_not_be_null(self):
+        # Absent is fine, but the schema types these fields (string, array,
+        # enum, object), and JSON null is none of those.
+        for field in ("version", "platform", "tags", "test_status",
+                      "ai_capabilities"):
+            with self.subTest(field=field):
+                errs = validate(good_doc(apps=[good_app(**{field: None})]),
+                                registry={})
+                self.assertTrue(any(field.split("_")[0] in e for e in errs),
+                                f"{field}=null accepted: {errs}")
+
 
 class TestFieldTypes(unittest.TestCase):
     """Fields the schema types as strings: a wrong type is a violation, and

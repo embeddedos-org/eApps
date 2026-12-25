@@ -119,24 +119,24 @@ def validate(data, registry=None):
         elif cat_ids and cat not in cat_ids:
             errors.append(f"{where} ({aid}) unknown category {cat!r}")
         ver = a.get("version")
-        if ver is not None and not VERSION_RE.fullmatch(str(ver)):
+        if "version" in a and not VERSION_RE.fullmatch(str(ver)):
             errors.append(f"{where} ({aid}) bad version {ver!r}")
         plats = a.get("platform")
-        if plats is not None and (not isinstance(plats, list) or not plats):
+        if "platform" in a and (not isinstance(plats, list) or not plats):
             errors.append(f"{where} ({aid}) platform must be a non-empty list")
         elif plats is not None and not all(_is_text(p) for p in plats):
             errors.append(
                 f"{where} ({aid}) platform entries must be non-empty strings")
         tags = a.get("tags")
-        if tags is not None and not isinstance(tags, list):
+        if "tags" in a and not isinstance(tags, list):
             errors.append(f"{where} ({aid}) tags must be a list")
         elif tags is not None and not all(_is_text(t) for t in tags):
             errors.append(f"{where} ({aid}) tags must be non-empty strings")
         ts = a.get("test_status")
-        if ts is not None and ts not in ("passing", "failing", "unknown"):
+        if "test_status" in a and ts not in ("passing", "failing", "unknown"):
             errors.append(f"{where} ({aid}) bad test_status {ts!r}")
         caps = a.get("ai_capabilities")
-        if caps is not None:
+        if "ai_capabilities" in a:
             if not isinstance(caps, dict):
                 errors.append(f"{where} ({aid}) ai_capabilities must be an object")
             else:
