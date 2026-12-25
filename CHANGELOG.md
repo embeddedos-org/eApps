@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Snake game now draws the board. The board canvas was created without a pixel
+  buffer and nothing ever drew on it, so the snake and the food were invisible and only the score
+  label showed. The canvas now has a static RGB565 buffer (320x240) and is repainted after every
+  move: dark background, red food, green snake.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
