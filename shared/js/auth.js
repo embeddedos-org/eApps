@@ -7,6 +7,7 @@ export class EosAuth {
   constructor(config = {}) {
     this.baseUrl = config.baseUrl || 'https://embeddedos-org.github.io/api';
     this.tokenKey = config.tokenKey || 'eos_auth_token';
+    this.memoryToken = null;
   }
 
   async login(email, password) {
@@ -29,12 +30,15 @@ export class EosAuth {
     if (typeof localStorage !== 'undefined') {
       return localStorage.getItem(this.tokenKey);
     }
-    return null;
+    return this.memoryToken ?? null;
   }
 
   setToken(token) {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(this.tokenKey, token);
+    } else {
+      // No localStorage in a service worker or Node: keep it for this session.
+      this.memoryToken = token;
     }
   }
 
@@ -42,6 +46,7 @@ export class EosAuth {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(this.tokenKey);
     }
+    this.memoryToken = null;
   }
 
   isAuthenticated() {
