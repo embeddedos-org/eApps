@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Pressing Start or Resume in the native eTimer app no longer takes a second off at once.
+  `lv_timer_resume()` keeps the timer's last-run time from before it was paused, so the first
+  tick after Start (with the app open for more than a second) or after Resume fired straight
+  away: 05:00 jumped to 04:59 on the press. The timer is now reset before it is resumed.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

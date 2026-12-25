@@ -51,6 +51,13 @@ else()
     message(STATUS "test_eremote, test_ewifi, test_ewifi_shellsafe skipped: EAPPS_BUILD_CONNECTIVITY is OFF")
 endif()
 
+# eTimer runs on a headless LVGL display with a tick the test controls.
+if(TARGET etimer)
+    add_executable(test_etimer_resume test_etimer_resume.c)
+    target_link_libraries(test_etimer_resume PRIVATE etimer)
+    add_test(NAME test_etimer_resume COMMAND test_etimer_resume)
+endif()
+
 # eBot client tests run a loopback HTTP server with fork(), so POSIX only.
 # The ebot target only exists when LVGL does (apps/ebot/CMakeLists.txt).
 if(UNIX AND TARGET ebot)
