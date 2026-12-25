@@ -20,7 +20,28 @@ typedef struct {
     bool running;
 } snake_ctx_t;
 static snake_ctx_t ctx;
+LV_DRAW_BUF_DEFINE_STATIC(snake_buf, GRID_W * CELL_SZ, GRID_H * CELL_SZ, LV_COLOR_FORMAT_RGB565);
+#define SNAKE_BG_COLOR   0x101820
+#define SNAKE_BODY_COLOR 0x30C050
+#define SNAKE_FOOD_COLOR 0xE04030
 
+/* Paint one board cell, leaving a 1 px gap around it. */
+static void snake_fill_cell(pt_t p, lv_color_t color) {
+    uint16_t px = lv_color_to_u16(color);
+    for (int y = 1; y < CELL_SZ - 1; y++) {
+        uint16_t *row = lv_draw_buf_goto_xy(&snake_buf, (uint32_t)(p.x * CELL_SZ + 1),
+                                            (uint32_t)(p.y * CELL_SZ + y));
+        for (int x = 1; x < CELL_SZ - 1; x++) *row++ = px;
+    }
+}
+
+/* Paint the board: background, food, then the snake. */
+static void snake_draw(void) {
+    lv_canvas_fill_bg(ctx.canvas, lv_color_hex(SNAKE_BG_COLOR), LV_OPA_COVER);
+    snake_fill_cell(ctx.food, lv_color_hex(SNAKE_FOOD_COLOR));
+    for (int i = 0; i < ctx.len; i++) snake_fill_cell(ctx.body[i], lv_color_hex(SNAKE_BODY_COLOR));
+    lv_obj_invalidate(ctx.canvas);
+}
 
 static void snake_tick(lv_timer_t *t) {
     (void)t;
@@ -38,6 +59,7 @@ static void snake_tick(lv_timer_t *t) {
     ctx.body[0] = head;
     if (ate) { ctx.score += 10; ctx.food.x = (ctx.food.x * 7 + 3) % GRID_W; ctx.food.y = (ctx.food.y * 5 + 2) % GRID_H; }
     lv_label_set_text_fmt(ctx.label_score, "Score: %d", ctx.score);
+    snake_draw();
 }
 
 static bool snake_init(lv_obj_t *parent) {
@@ -47,10 +69,13 @@ static bool snake_init(lv_obj_t *parent) {
     ctx.dir = (pt_t){1,0}; ctx.food = (pt_t){15,7};
     ctx.canvas = lv_canvas_create(parent);
     lv_obj_set_size(ctx.canvas, GRID_W * CELL_SZ, GRID_H * CELL_SZ);
+    LV_DRAW_BUF_INIT_STATIC(snake_buf);
+    lv_canvas_set_draw_buf(ctx.canvas, &snake_buf);
     lv_obj_align(ctx.canvas, LV_ALIGN_CENTER, 0, 20);
     ctx.label_score = lv_label_create(parent);
     lv_obj_align(ctx.label_score, LV_ALIGN_TOP_MID, 0, 8);
     lv_label_set_text(ctx.label_score, "Score: 0");
+    snake_draw();
     ctx.timer = lv_timer_create(snake_tick, 150, NULL);
     return true;
 
