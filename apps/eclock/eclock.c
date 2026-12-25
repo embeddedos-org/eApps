@@ -11,6 +11,7 @@ typedef struct {
     lv_obj_t *label_sw;
     lv_timer_t *timer;
     uint32_t sw_ms;
+    uint32_t sw_last_tick;
     bool sw_running;
 } eclock_ctx_t;
 static eclock_ctx_t ctx;
@@ -18,8 +19,12 @@ static eclock_ctx_t ctx;
 
 static void eclock_timer_cb(lv_timer_t *t) {
     (void)t;
+    /* LVGL runs a timer late when the loop is busy, so add the time that
+       really passed since the last call rather than the 100 ms period. */
+    uint32_t elapsed = lv_tick_elaps(ctx.sw_last_tick);
+    ctx.sw_last_tick = lv_tick_get();
     if (ctx.sw_running) {
-        ctx.sw_ms += 100;
+        ctx.sw_ms += elapsed;
         uint32_t m = ctx.sw_ms / 60000;
         uint32_t s = (ctx.sw_ms % 60000) / 1000;
         uint32_t ms = ctx.sw_ms % 1000;
@@ -44,6 +49,7 @@ static bool eclock_init(lv_obj_t *parent) {
     ctx.label_sw = lv_label_create(parent);
     lv_obj_align(ctx.label_sw, LV_ALIGN_CENTER, 0, 110);
     lv_label_set_text(ctx.label_sw, "00:00.000");
+    ctx.sw_last_tick = lv_tick_get();
     ctx.timer = lv_timer_create(eclock_timer_cb, 100, NULL);
     return true;
 

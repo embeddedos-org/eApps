@@ -112,3 +112,16 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# eClock (native) stopwatch timing. The test #includes apps/eclock/eclock.c to
+# reach its state, so it links what eclock links, not eclock itself (that
+# would define every eclock symbol twice).
+if(TARGET eclock)
+    add_executable(test_eclock_stopwatch_time test_eclock_stopwatch_time.c)
+    target_include_directories(test_eclock_stopwatch_time PRIVATE ${PROJECT_SOURCE_DIR}/apps/eclock)
+    target_link_libraries(test_eclock_stopwatch_time PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_eclock_stopwatch_time PRIVATE m)
+    endif()
+    add_test(NAME test_eclock_stopwatch_time COMMAND test_eclock_stopwatch_time)
+endif()

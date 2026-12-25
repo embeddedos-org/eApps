@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The native eClock stopwatch keeps real time. Its 100 ms timer added a fixed 100 ms per call,
+  but LVGL runs a timer late whenever the loop is busy and starts the next period from the late
+  call, so the stopwatch fell behind: with the loop back every 130 ms, 1.3 s showed as 1.000 s.
+  It now adds the ticks that really passed since the previous call. A new ctest,
+  `test_eclock_stopwatch_time`, drives the timer with a hand-set tick.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
