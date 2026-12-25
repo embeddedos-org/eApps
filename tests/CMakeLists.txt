@@ -112,3 +112,16 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# Native Snake steering. The test #includes apps/snake/snake.c to reach the
+# app's static state, so it links eapps_ui (for LVGL), not the snake library,
+# whose symbols would then be defined twice.
+if(TARGET snake)
+    add_executable(test_snake_keys test_snake_keys.c)
+    target_include_directories(test_snake_keys PRIVATE ${PROJECT_SOURCE_DIR}/apps/snake)
+    target_link_libraries(test_snake_keys PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_snake_keys PRIVATE m)
+    endif()
+    add_test(NAME test_snake_keys COMMAND test_snake_keys)
+endif()
