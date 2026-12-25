@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- A TV remote button that the TV port does not map (a volume or menu button, say) no longer
+  repeats the previous key. The input driver left the key unset for such a button but still
+  reported a press, and LVGL fills an unset key with the last one, so pressing an unmapped button
+  after OK pressed OK again. Unmapped buttons are now ignored.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
