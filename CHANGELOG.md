@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The eNote web app works when site storage is blocked or full. The script read `localStorage`
+  on its first line, which throws when cookies and site data are blocked or in a sandboxed frame,
+  so the page stopped there: no list, and Save and New did nothing. When storage was full, Save
+  threw between adding the note and redrawing the list, so the note never appeared. Storage
+  errors are now caught and the notes are kept in memory for the visit.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
