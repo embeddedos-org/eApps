@@ -32,6 +32,17 @@ static void test_conn_label(void) {
     ASSERT_STR_EQ(eremote_conn_label(EREMOTE_CONN_BLE), "BLE", "conn_label BLE");
     ASSERT_STR_EQ(eremote_conn_label(EREMOTE_CONN_IR | EREMOTE_CONN_BLE),
                   "IR+BLE", "conn_label IR|BLE");
+    ASSERT_STR_EQ(eremote_conn_label(EREMOTE_CONN_WIFI), "WiFi", "conn_label WiFi");
+    ASSERT_STR_EQ(eremote_conn_label(EREMOTE_CONN_IR | EREMOTE_CONN_WIFI),
+                  "IR+WiFi", "conn_label IR|WiFi");
+    ASSERT_STR_EQ(eremote_conn_label(0), "None", "conn_label none");
+    /* Every enabled transport is named: Wi-Fi used to be dropped whenever
+     * BLE was also on. */
+    ASSERT_STR_EQ(eremote_conn_label(EREMOTE_CONN_BLE | EREMOTE_CONN_WIFI),
+                  "BLE+WiFi", "conn_label BLE|WiFi");
+    ASSERT_STR_EQ(eremote_conn_label(EREMOTE_CONN_IR | EREMOTE_CONN_BLE |
+                                     EREMOTE_CONN_WIFI),
+                  "IR+BLE+WiFi", "conn_label IR|BLE|WiFi");
 }
 
 /* ---- Learning Mode Tests ---- */
