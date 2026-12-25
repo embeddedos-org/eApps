@@ -82,11 +82,43 @@ static void test_physics(void) {
     eapps_game_destroy(g);
 }
 
+static void test_friction_never_reverses(void) {
+    eapps_game_t *g = eapps_game_create(100, 100);
+    EAPPS_ASSERT(g != NULL, "game create");
+    if (g == NULL) return;
+    g->physics.friction = 3.0f;
+    eapps_game_obj_t *obj = eapps_game_add_obj(g);
+    obj->vel = (eapps_vec2_t){10, 0};
+
+    /* friction * dt = 1.5: friction can stop the object, never push it back */
+    eapps_physics_step(g, 0.5f);
+    EAPPS_ASSERT(obj->vel.x >= 0.0f, "friction does not reverse velocity");
+    EAPPS_ASSERT(obj->pos.x >= 0.0f, "object does not move backwards");
+    eapps_physics_step(g, 0.5f);
+    EAPPS_ASSERT(obj->vel.x >= 0.0f, "velocity stays non-negative on the next step");
+
+    /* friction * dt = 3: without a floor the speed would double each step */
+    obj->pos = (eapps_vec2_t){0, 0};
+    obj->vel = (eapps_vec2_t){10, 0};
+    eapps_physics_step(g, 1.0f);
+    EAPPS_ASSERT(fabsf(obj->vel.x) <= 10.0f, "friction never speeds an object up");
+
+    /* ordinary friction still slows the object in proportion */
+    g->physics.friction = 0.5f;
+    obj->pos = (eapps_vec2_t){0, 0};
+    obj->vel = (eapps_vec2_t){10, 0};
+    eapps_physics_step(g, 1.0f);
+    EAPPS_ASSERT(fabsf(obj->vel.x - 5.0f) < 0.001f, "friction 0.5 for 1 s halves the speed");
+
+    eapps_game_destroy(g);
+}
+
 int main(void) {
     test_vec2();
     test_aabb();
     test_game_lifecycle();
     test_physics();
+    test_friction_never_reverses();
     printf("test_game_engine: %d passed, %d failed\n", passes, failures);
     return failures > 0 ? 1 : 0;
 }
