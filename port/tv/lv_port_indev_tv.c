@@ -30,10 +30,14 @@ static void indev_read_cb(lv_indev_t *indev, lv_indev_data_t *data)
     (void)indev;
 
     uint32_t lv_key = map_key_to_lv(last_key);
-    if (lv_key != 0) {
-        data->key = lv_key;
+    if (lv_key == 0) {
+        /* LVGL pre-fills data->key with the previous key, so reporting a
+         * press here would repeat that key (e.g. Enter). Ignore the button. */
+        data->state = LV_INDEV_STATE_RELEASED;
+        return;
     }
 
+    data->key = lv_key;
     data->state = key_pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 

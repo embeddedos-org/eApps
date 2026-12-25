@@ -19,6 +19,17 @@ foreach(test ${TEST_SOURCES})
     add_test(NAME ${test} COMMAND ${test})
 endforeach()
 
+# TV port remote-control input. Built from the port source directly, because
+# eapps_port only exists for EAPPS_PLATFORM_TV builds; it needs nothing but LVGL.
+if(TARGET lvgl)
+    add_executable(test_tv_indev test_tv_indev.c ${PROJECT_SOURCE_DIR}/port/tv/lv_port_indev_tv.c)
+    target_link_libraries(test_tv_indev PRIVATE lvgl)
+    if(NOT MSVC)
+        target_link_libraries(test_tv_indev PRIVATE m)
+    endif()
+    add_test(NAME test_tv_indev COMMAND test_tv_indev)
+endif()
+
 # eRemote and eWiFi are connectivity apps: the top-level CMakeLists.txt only
 # adds apps/eremote and apps/ewifi when EAPPS_BUILD_CONNECTIVITY is ON, so their
 # tests can only be built then. Otherwise the linker is handed the bare names
