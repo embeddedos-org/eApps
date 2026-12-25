@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Friction in `eapps_physics_step()` can no longer reverse or speed up an object. The step
+  multiplied the x velocity by `1 - friction * dt`, which goes negative once `friction * dt` is
+  above 1 (a long frame or a high friction): friction 3 over a 0.5 s step turned 10 into -5, and
+  above 2 the speed grew every step. The factor now stops at 0, so friction can at most stop the object.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

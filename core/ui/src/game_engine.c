@@ -51,7 +51,9 @@ void eapps_physics_step(eapps_game_t *g, float dt) {
         eapps_game_obj_t *o = &g->objects[i];
         if (!o->active) continue;
         o->vel.y += g->physics.gravity * dt;
-        o->vel.x *= (1.0f - g->physics.friction * dt);
+        /* Friction can stop an object within a step but never reverse it. */
+        float damp = 1.0f - g->physics.friction * dt;
+        o->vel.x *= damp > 0.0f ? damp : 0.0f;
         o->pos.x += o->vel.x * dt;
         o->pos.y += o->vel.y * dt;
     }
