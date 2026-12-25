@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `scripts/validate_apps.py` run without arguments now finds `data/apps.json` relative to the
+  script, as it already did for the ai-capabilities registry. The default was the working-directory
+  path `data/apps.json`, so starting it from anywhere but the repository root (for example from
+  `scripts/`) stopped with `FileNotFoundError`. An explicit path argument works as before.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

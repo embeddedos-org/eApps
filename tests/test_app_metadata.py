@@ -172,6 +172,28 @@ TEST_REGISTRY = {
 }
 
 
+class TestDefaultCataloguePath(unittest.TestCase):
+    """With no argument the validator checks the repository's catalogue,
+    wherever it is started from, the same way it finds the registry."""
+
+    def test_runs_without_arguments_from_another_directory(self):
+        import os
+        import subprocess
+        import tempfile
+        script = Path(__file__).resolve().parent.parent / "scripts" / "validate_apps.py"
+        with tempfile.TemporaryDirectory() as elsewhere:
+            result = subprocess.run(
+                [sys.executable, str(script)],
+                capture_output=True, text=True, cwd=elsewhere,
+                encoding="utf-8", errors="replace",
+                env=dict(os.environ, PYTHONIOENCODING="utf-8"),
+            )
+        self.assertEqual(result.returncode, 0,
+                         f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}")
+        self.assertIn("apps.json", result.stdout)
+        self.assertIn("valid", result.stdout)
+
+
 class TestAiCapabilities(unittest.TestCase):
     def test_unknown_ai_capability_rejected(self):
         a = good_app(ai_capabilities={"teleport": "read"})
