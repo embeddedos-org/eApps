@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- eRemote names every transport a device has turned on. `eremote_conn_label()` checked the flags
+  in pairs and stopped at the first match, so a device on BLE and Wi-Fi was labelled `BLE` and one
+  on IR, BLE and Wi-Fi `IR+BLE`, and the dispatch feedback left Wi-Fi out. The label is now built
+  from all three flags (`BLE+WiFi`, `IR+BLE+WiFi`).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -31,12 +31,14 @@ const char *eremote_proto_name(eremote_ir_proto_t p)
 
 const char *eremote_conn_label(uint8_t c)
 {
-    if ((c & EREMOTE_CONN_IR) && (c & EREMOTE_CONN_BLE))  return "IR+BLE";
-    if ((c & EREMOTE_CONN_IR) && (c & EREMOTE_CONN_WIFI)) return "IR+WiFi";
-    if (c & EREMOTE_CONN_IR)   return "IR";
-    if (c & EREMOTE_CONN_BLE)  return "BLE";
-    if (c & EREMOTE_CONN_WIFI) return "WiFi";
-    return "None";
+    /* Indexed by the IR (0x01), BLE (0x02) and WIFI (0x04) bits, so every
+     * enabled transport is named; the old if-chain dropped Wi-Fi whenever
+     * BLE was also set. */
+    static const char *labels[] = {
+        "None", "IR", "BLE", "IR+BLE",
+        "WiFi", "IR+WiFi", "BLE+WiFi", "IR+BLE+WiFi"
+    };
+    return labels[c & (EREMOTE_CONN_IR | EREMOTE_CONN_BLE | EREMOTE_CONN_WIFI)];
 }
 
 void eremote_ir_dispatch(const eremote_ir_code_t *code, char *out, int len)
