@@ -41,7 +41,7 @@ static bool minesweeper_init(lv_obj_t *parent) {
     }
     ctx.lbl_status = lv_label_create(parent);
     lv_obj_align(ctx.lbl_status, LV_ALIGN_TOP_MID, 0, 8);
-    lv_label_set_text(ctx.lbl_status, "Minesweeper — Click to reveal");
+    lv_label_set_text(ctx.lbl_status, "Minesweeper - Click to reveal");
     return true;
 
 }

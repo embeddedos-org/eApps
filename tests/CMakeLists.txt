@@ -112,3 +112,14 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# Native game apps: label text must only use characters the LVGL fonts can draw.
+if(EAPPS_BUILD_GAMES)
+    add_executable(test_games_glyphs test_games_glyphs.c)
+    target_link_libraries(test_games_glyphs PRIVATE eapps_common eapps_ui
+        snake tetris minesweeper dice erunner esurfer echess ebirds eslice eblocks ecrush)
+    if(NOT MSVC)
+        target_link_libraries(test_games_glyphs PRIVATE m)
+    endif()
+    add_test(NAME test_games_glyphs COMMAND test_games_glyphs)
+endif()

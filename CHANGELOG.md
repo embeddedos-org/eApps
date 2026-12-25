@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Nine native game apps no longer show an empty box in a label. Minesweeper, Dice, eRunner,
+  eSurfer, eChess, eBirds, eSlice, eBlocks and eCrush wrote an em dash (U+2014) in a label, and
+  LVGL's built-in Montserrat fonts have no glyph for it (they cover ASCII, U+00B0 and U+2022), so
+  LVGL drew its placeholder box there. The labels now use a plain hyphen.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
