@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `debounce()` and `throttle()` in `shared/js/utils.js` call the wrapped function with the `this`
+  they were called with. Both returned an arrow function and called `fn(...args)`, so a debounced
+  or throttled object method, or a `function` event handler that reads `this`, got `undefined`
+  and threw (`Cannot read properties of undefined`).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
