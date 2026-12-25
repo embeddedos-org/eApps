@@ -87,6 +87,7 @@ function draw(){
   });
 }
 document.addEventListener('keydown',e=>{
+  if(running&&e.key.startsWith('Arrow'))e.preventDefault();  // keep the page from scrolling
   if(e.key==='ArrowLeft')setDir(-1,0);if(e.key==='ArrowRight')setDir(1,0);
   if(e.key==='ArrowUp')setDir(0,-1);if(e.key==='ArrowDown')setDir(0,1);
 });
