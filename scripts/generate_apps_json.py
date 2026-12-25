@@ -1,5 +1,10 @@
 """Generate the expanded apps.json with 8 categories and all platform variants."""
-import json, datetime
+import json, datetime, sys
+
+# The summary below prints the category icons (emoji). Replace what the
+# stdout encoding cannot show (e.g. cp1252 on a Windows pipe) instead of
+# crashing with UnicodeEncodeError after apps.json has been written.
+sys.stdout.reconfigure(errors="replace")
 
 base = "https://github.com/embeddedos-org/eApps/releases/download"
 repo = "https://github.com/embeddedos-org/eApps"

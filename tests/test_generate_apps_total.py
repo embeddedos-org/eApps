@@ -14,6 +14,7 @@ test that let it write into the repo would silently destroy the catalogue
 and any local edits to it.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -75,6 +76,25 @@ class TestGeneratorMetaTotalApps(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0,
                          f"validator failed: {result.stdout}\n{result.stderr}")
+
+    def test_generator_survives_a_non_utf8_stdout(self):
+        """The summary prints category icons (emoji). A stdout whose
+        encoding cannot represent them, such as a pipe on Windows (cp1252),
+        must not make the generator crash after it has written the file.
+        """
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out_dir = Path(tmp.name)
+        (out_dir / "data").mkdir()
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        result = subprocess.run(
+            [sys.executable, str(GENERATOR)],
+            capture_output=True, cwd=str(out_dir), env=env,
+        )
+        self.assertEqual(result.returncode, 0,
+                         "generator failed with a cp1252 stdout:\n"
+                         + result.stderr.decode("cp1252", "replace"))
+        self.assertIn(b"Generated ", result.stdout)
 
     def test_repo_catalogue_is_not_modified(self):
         """Guard the isolation itself.

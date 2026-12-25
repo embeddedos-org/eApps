@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- `scripts/generate_apps_json.py` no longer exits 1 when its output goes to a stdout that cannot
+  show emoji, such as a pipe or a redirect on Windows (cp1252). The closing summary prints each
+  category's icon, which raised `UnicodeEncodeError` after `data/apps.json` had been written; the
+  three tests in `tests/test_generate_apps_total.py` failed on Windows for this reason. Characters
+  the console cannot show are now printed as `?`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
