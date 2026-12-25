@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Snake game can be steered. `snake.c` had no input handling at all, so the snake
+  always ran right and hit the wall after ten moves. The arrow keys now turn it, and a press on
+  the board turns it toward the press (for touch screens and the pointer-only EoS input). A turn
+  back onto the snake's neck is refused, also when two turns come between two moves.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
