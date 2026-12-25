@@ -50,6 +50,20 @@ static void test_base64_decode_rejects_invalid(void) {
     EAPPS_ASSERT(eapps_base64_decode("", out, sizeof(out)) == 0, "b64 empty");
 }
 
+static void test_base64_decode_short_buffer(void) {
+    uint8_t out[8];
+    /* "SGVsbG8h" is 6 bytes ("Hello!"): a smaller buffer is an error, as it is
+     * for eapps_base64_encode, not a silently shortened result */
+    EAPPS_ASSERT(eapps_base64_decode("SGVsbG8h", out, 3) == -1, "b64 decode rejects a 3-byte buffer for 6 bytes");
+    EAPPS_ASSERT(eapps_base64_decode("SGVsbG8h", out, 5) == -1, "b64 decode rejects a 5-byte buffer for 6 bytes");
+    EAPPS_ASSERT(eapps_base64_decode("SGk=", out, 1) == -1, "b64 decode rejects a 1-byte buffer for 2 bytes");
+    EAPPS_ASSERT(eapps_base64_decode("SGVsbG8h", out, 0) == -1, "b64 decode rejects an empty buffer");
+    /* a buffer of exactly the decoded size is enough */
+    EAPPS_ASSERT(eapps_base64_decode("SGVsbG8h", out, 6) == 6 && memcmp(out, "Hello!", 6) == 0, "b64 decode exact buffer");
+    EAPPS_ASSERT(eapps_base64_decode("SGk=", out, 2) == 2 && memcmp(out, "Hi", 2) == 0, "b64 decode exact buffer, one pad");
+    EAPPS_ASSERT(eapps_base64_decode("SA==", out, 1) == 1 && out[0] == 'H', "b64 decode exact buffer, two pads");
+}
+
 static void test_hexdump_exact_buffer(void) {
     const uint8_t data[] = {0xDE, 0xAD, 0xBE};
     char out[16];
@@ -85,6 +99,7 @@ int main(void) {
     test_truncate();
     test_base64();
     test_base64_decode_rejects_invalid();
+    test_base64_decode_short_buffer();
     test_hexdump_exact_buffer();
     test_case_insensitive();
     test_to_lower_upper();
