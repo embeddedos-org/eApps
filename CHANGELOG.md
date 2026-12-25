@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `test_app_lifecycle` links on Windows again with MinGW. eBot uses Winsock there, but asked for
+  ws2_32 only with `#pragma comment(lib, ...)`, which only MSVC honours, so every link against
+  `ebot` failed with undefined references to `socket`, `connect`, `send`, `recv` and
+  `WSAStartup`. `apps/ebot/CMakeLists.txt` now links ws2_32 on Windows.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
