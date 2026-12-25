@@ -128,6 +128,7 @@ class InputValidator:
                 warnings.append(f"Potential NoSQL injection at {path}: {data[:50]}")
         elif isinstance(data, dict):
             for key, value in data.items():
+                self._check_dict_recursive(key, warnings, f"{path}.{key}")
                 self._check_dict_recursive(value, warnings, f"{path}.{key}")
         elif isinstance(data, list):
             for i, item in enumerate(data):

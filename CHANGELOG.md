@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB's `InputValidator.validate_query_input` now checks dict keys, not only values. NoSQL
+  operators such as `$where`, `$ne` and `$gt` are keys (`{"age": {"$gt": 0}}`), so a query using
+  them came back with no warnings even though `check_nosql_injection` flags the same query. This is
+  the check the SQL route and the ebot sanitizer rely on.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
