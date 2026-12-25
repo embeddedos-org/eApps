@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_expr_eval()` no longer reports success for a result that is not a finite number.
+  `sqrt(-1)` and `log(-1)` gave OK with NaN, and `ln(0)`, `0^-1` and `10^400` gave OK with an
+  infinity, while `1/0` was already an error. These now return the new `EAPPS_EXPR_ERR_MATH`
+  ("Math error"), added at the end of `eapps_expr_error_t` so the existing codes keep their values.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -167,6 +167,8 @@ eapps_expr_error_t eapps_expr_eval(eapps_expr_ctx_t *ctx, const char *expr, doub
     if (p.err != EAPPS_EXPR_OK) return p.err;
     skip_ws(&p);
     if (p.str[p.pos] != '\0') return EAPPS_EXPR_ERR_SYNTAX;
+    /* sqrt(-1), ln(0), 0^-1, 10^400: no finite answer, so not OK */
+    if (!isfinite(*result)) return EAPPS_EXPR_ERR_MATH;
     return EAPPS_EXPR_OK;
 }
 
@@ -201,6 +203,7 @@ const char *eapps_expr_error_str(eapps_expr_error_t err) {
         case EAPPS_EXPR_ERR_UNKNOWN_FUNC: return "Unknown function";
         case EAPPS_EXPR_ERR_PAREN_MISMATCH: return "Parenthesis mismatch";
         case EAPPS_EXPR_ERR_EMPTY:        return "Empty expression";
+        case EAPPS_EXPR_ERR_MATH:         return "Math error";
         default:                           return "Unknown error";
     }
 }
