@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- `scripts/validate_apps.py` no longer accepts `null` for an app's `version`, `platform`, `tags`,
+  `test_status` or `ai_capabilities`. Each check was skipped when the value was `None`, so an
+  explicit JSON `null` passed as if the field were absent, while `schemas/app-metadata.schema.json`
+  rejects it (string, array, enum and object types). The checks now run whenever the field is
+  present.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
