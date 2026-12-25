@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- `EosAuth` in `shared/js/auth.js` keeps the login token where there is no `localStorage`, such
+  as an extension's background service worker or Node. `setToken()` did nothing there, so
+  `login()` resolved but `isAuthenticated()` stayed false and requests went out with no
+  `Authorization` header. The token is now held in memory for the session; pages with
+  `localStorage` work as before.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
