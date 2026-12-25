@@ -64,7 +64,7 @@ function run(seed, steps) {
       vm.runInContext('tick()', ctx);
       heads.push(JSON.parse(vm.runInContext('JSON.stringify(snake[0])', ctx)));
     } else {
-      keydown.forEach(fn => fn({ key: step }));
+      keydown.forEach(fn => fn({ key: step, preventDefault: noop }));
     }
   }
   return { seed, running: vm.runInContext('running', ctx), heads };

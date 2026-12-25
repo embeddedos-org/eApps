@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The arrow keys no longer scroll the page while a Snake web game is running. The keydown
+  handler steered the snake but did not cancel the key, so on a window shorter than the page
+  every turn also scrolled the board up or down. Arrow keys are now cancelled during a game; the
+  start and Game Over screens leave them alone.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
