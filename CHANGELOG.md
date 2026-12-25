@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Switching the connectivity apps off no longer breaks the suite link. `apps/suite` linked
+  `etrack` with the productivity apps, but the top-level build only adds `apps/etrack` with the
+  connectivity apps, so `-DEAPPS_BUILD_CONNECTIVITY=OFF` left the linker looking for a library
+  that was never built (`cannot find -letrack`). The suite now links and installs `etrack` with
+  the connectivity apps, and `tests/test_suite_cmake.py` checks that every app the suite links is
+  built under the same option.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
