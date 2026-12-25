@@ -5,6 +5,9 @@
 
 void eapps_tv_apply_overscan(lv_obj_t *parent)
 {
+    /* An object sized since the last refresh still has its old (often zero)
+     * coordinates until the layout runs, so run it before reading the size. */
+    lv_obj_update_layout(parent);
     lv_coord_t hor = lv_obj_get_width(parent) * TV_OVERSCAN_PCT / 100;
     lv_coord_t ver = lv_obj_get_height(parent) * TV_OVERSCAN_PCT / 100;
 
