@@ -112,3 +112,16 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# eCalendar (native) month view. The test #includes apps/ecal/ecal.c to reach
+# its state, so it links what ecal links, not ecal itself (that would define
+# every ecal symbol twice).
+if(TARGET ecal)
+    add_executable(test_ecal_month test_ecal_month.c)
+    target_include_directories(test_ecal_month PRIVATE ${PROJECT_SOURCE_DIR}/apps/ecal)
+    target_link_libraries(test_ecal_month PRIVATE eapps_ui)
+    if(NOT MSVC)
+        target_link_libraries(test_ecal_month PRIVATE m)
+    endif()
+    add_test(NAME test_ecal_month COMMAND test_ecal_month)
+endif()
