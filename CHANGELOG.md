@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Snake and Tetris games stop while the app is hidden. Their `on_hide()` and
+  `on_show()` hooks were empty, so the game timer kept running in the background: a hidden Snake
+  ran into the wall (game over 3 s after hiding, measured) and a Tetris piece kept falling. The
+  timer is now paused on hide and restarted with a fresh interval on show.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
