@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB ebot's permission check now matches the role permissions. `validate_translation` kept its
+  own list of write actions and refused them only for the role "read_only": the list missed
+  `create_table`, so a read-only user could create tables, "read_write" could run `drop_table`
+  without `db:drop_table`, and any other role name could do everything. Each write action is now
+  checked against `RBACManager` with the permission its API route requires.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
