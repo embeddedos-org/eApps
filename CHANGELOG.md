@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB ebot now honours "find <collection> where <key>=<value>" and "get key <key>". The generic
+  "show/list/get/find <table>" rule was tried first and also matched those phrases, so a filtered
+  find came back as a SELECT of every row and "get key session" read a table called "key". The
+  find-where rule now runs before the generic rule, and the generic rule no longer takes
+  "get key ...".
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
