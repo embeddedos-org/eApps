@@ -14,6 +14,7 @@ test that let it write into the repo would silently destroy the catalogue
 and any local edits to it.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -87,6 +88,46 @@ class TestGeneratorMetaTotalApps(unittest.TestCase):
         self._generate()
         self.assertEqual(catalogue.read_bytes(), before,
                          "running the generator modified the checked-in catalogue")
+
+
+class TestGeneratorBrowserPackageFormat(unittest.TestCase):
+    """Each browser-extension entry must link the package format its table
+    names: ".xpi" for Firefox, ".zip" for the others. The generator ignored
+    that column and gave every extension a ".zip" URL, while the published
+    Firefox release asset is an .xpi (eoffice-firefox-v0.1.0 ships
+    eoffice-firefox-0.1.0.xpi).
+    """
+
+    def test_firefox_extensions_link_an_xpi(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out_dir = Path(tmp.name)
+        (out_dir / "data").mkdir()
+        # UTF-8 stdout: the summary prints emoji, which is not what this
+        # test is about.
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(GENERATOR)],
+            capture_output=True, cwd=str(out_dir), env=env,
+        )
+        self.assertEqual(result.returncode, 0,
+                         result.stderr.decode("utf-8", "replace"))
+        data = json.loads((out_dir / "data" / "apps.json")
+                          .read_text(encoding="utf-8"))
+        browser_apps = {a["id"]: a for a in data["apps"]
+                        if a["category"] == "browser-ext"}
+        expected = {"chrome": ".zip", "firefox": ".xpi", "safari": ".zip",
+                    "edge": ".zip", "opera": ".zip", "brave": ".zip"}
+        checked = 0
+        for aid, app in browser_apps.items():
+            browser = app["platform"][0]
+            with self.subTest(app=aid):
+                self.assertTrue(
+                    app["downloadUrl"].endswith(expected[browser]),
+                    f"{aid}: {app['downloadUrl']}")
+                checked += 1
+        # 6 eOffice + 6 eBrowser + 3 eBot extensions, 3 of them for Firefox.
+        self.assertEqual(checked, 15)
 
 
 if __name__ == "__main__":
