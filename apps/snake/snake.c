@@ -29,7 +29,10 @@ static void snake_tick(lv_timer_t *t) {
     if (head.x < 0 || head.x >= GRID_W || head.y < 0 || head.y >= GRID_H) {
         ctx.running = false; return;
     }
-    for (int i = 0; i < ctx.len; i++) {
+    /* Unless the snake eats, its tail leaves its cell on this move, so the
+     * head may move into it. */
+    int solid = ctx.len - !(head.x == ctx.food.x && head.y == ctx.food.y);
+    for (int i = 0; i < solid; i++) {
         if (ctx.body[i].x == head.x && ctx.body[i].y == head.y) { ctx.running = false; return; }
     }
     bool ate = (head.x == ctx.food.x && head.y == ctx.food.y);

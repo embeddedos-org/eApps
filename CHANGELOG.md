@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The native Snake no longer dies when its head moves into the cell its tail is leaving.
+  `snake_tick()` checked the new head against every segment, including the tail, which moves out
+  of that cell on the same move unless the snake eats, so a snake coiled head-to-tail ended the
+  game. The tail is now left out of the check on a move that does not eat.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
