@@ -6,6 +6,8 @@ schemas/app-metadata.schema.json; the schema is the contract, this script
 is the executable check (uniqueness and cross-references need code).
 
 Usage: python3 scripts/validate_apps.py [path/to/apps.json] [path/to/registry.json]
+Without a path it checks the repository's data/apps.json, found relative
+to this script, so it works from any working directory.
 Exit 0 when valid, 1 with a list of violations otherwise.
 
 The ai-capabilities registry (schemas/ai-capabilities.registry.json) is the
@@ -26,6 +28,10 @@ VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 def default_registry_path():
     return (Path(__file__).resolve().parent.parent
             / "schemas" / "ai-capabilities.registry.json")
+
+
+def default_apps_path():
+    return Path(__file__).resolve().parent.parent / "data" / "apps.json"
 
 
 def load_registry(path=None):
@@ -158,7 +164,9 @@ def validate(data, registry=None):
     return errors
 
 
-def main(path="data/apps.json", registry_path=None):
+def main(path=None, registry_path=None):
+    if path is None:
+        path = default_apps_path()
     try:
         registry = load_registry(registry_path)
     except (OSError, ValueError) as e:
@@ -178,5 +186,5 @@ def main(path="data/apps.json", registry_path=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "data/apps.json",
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else None,
                   sys.argv[2] if len(sys.argv) > 2 else None))
