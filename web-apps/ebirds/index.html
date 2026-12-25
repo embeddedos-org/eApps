@@ -25,12 +25,15 @@ canvas{border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);display:block}
 <script>
 const C=document.getElementById('c'),ctx=C.getContext('2d');
 const W=320,H=480,PIPE_W=52,GAP=130,GRAVITY=0.35,FLAP=-7,PIPE_SPEED=2.2;
-let bird,pipes,score,best=0,state,frameId;
+// The physics constants above are per step of 1/60 s; loop() runs that many steps per second
+// whatever the display's refresh rate.
+const STEP=1000/60;
+let bird,pipes,score,best=0,state,frameId,lastTime=null,acc=0;
 function init(){
   bird={x:80,y:H/2,vy:0,r:14};
   pipes=[];score=0;state='start';
   document.getElementById('score').textContent=0;
-  cancelAnimationFrame(frameId);loop();
+  cancelAnimationFrame(frameId);lastTime=null;acc=0;loop();
 }
 function flap(){
   if(state==='start'){state='play';addPipe();}
@@ -41,8 +44,13 @@ function addPipe(){
   const top=60+Math.random()*(H-GAP-120);
   pipes.push({x:W,top,scored:false});
 }
-function loop(){
-  update();draw();frameId=requestAnimationFrame(loop);
+function loop(now){
+  if(now!==undefined){
+    // Run the steps due by now (to the nearest step); a long gap, such as a hidden tab, counts as 100 ms.
+    if(lastTime!==null){acc+=Math.min(now-lastTime,100);while(acc>=STEP/2){update();acc-=STEP;}}
+    lastTime=now;
+  }
+  draw();frameId=requestAnimationFrame(loop);
 }
 function update(){
   if(state!=='play')return;

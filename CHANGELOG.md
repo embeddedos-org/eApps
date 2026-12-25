@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eBirds web app plays at the same speed on every display. It ran one physics step per
+  animation frame, and its gravity, flap and pipe speed are tuned for 60 frames a second, so on a
+  120 Hz screen the bird fell and the pipes moved twice as fast, and on a 30 Hz one half as fast.
+  The game loop now runs 60 steps a second from the frame timestamps, whatever the refresh rate.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
