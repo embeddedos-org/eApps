@@ -13,6 +13,7 @@ typedef enum {
     EAPPS_EXPR_ERR_UNKNOWN_FUNC,
     EAPPS_EXPR_ERR_PAREN_MISMATCH,
     EAPPS_EXPR_ERR_EMPTY,
+    EAPPS_EXPR_ERR_MATH,
 } eapps_expr_error_t;
 
 typedef struct {
