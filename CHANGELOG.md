@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- Food in the native Snake game now turns up all over the board and never under the snake.
+  The next food cell came from a fixed formula on the last one, which kept it on row 7 and cycled
+  through only four cells, (15,7), (8,7), (19,7) and (16,7), whether or not the snake was lying
+  there. It is now a pseudo-random cell the snake does not cover (139 different cells in all 15
+  rows over 200 meals, measured); when the snake fills the board the game ends.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -18,8 +18,25 @@ typedef struct {
     int score;
     lv_obj_t *label_score;
     bool running;
+    uint32_t seed;
 } snake_ctx_t;
 static snake_ctx_t ctx;
+
+/* Put the food on a pseudo-random cell that the snake does not cover. */
+static void snake_place_food(void) {
+    bool covered[GRID_H][GRID_W] = { { false } };
+    int free_cells = GRID_W * GRID_H;
+    for (int i = 0; i < ctx.len; i++) {
+        if (!covered[ctx.body[i].y][ctx.body[i].x]) free_cells--;
+        covered[ctx.body[i].y][ctx.body[i].x] = true;
+    }
+    if (free_cells == 0) { ctx.running = false; return; } /* the snake fills the board */
+    ctx.seed = ctx.seed * 1103515245u + 12345u;
+    int k = (int)((ctx.seed >> 16) % (uint32_t)free_cells);
+    for (int y = 0; y < GRID_H; y++)
+        for (int x = 0; x < GRID_W; x++)
+            if (!covered[y][x] && k-- == 0) { ctx.food = (pt_t){x, y}; return; }
+}
 
 
 static void snake_tick(lv_timer_t *t) {
@@ -36,13 +53,13 @@ static void snake_tick(lv_timer_t *t) {
     if (!ate) ctx.len--;
     for (int i = ctx.len; i > 0; i--) ctx.body[i] = ctx.body[i-1];
     ctx.body[0] = head;
-    if (ate) { ctx.score += 10; ctx.food.x = (ctx.food.x * 7 + 3) % GRID_W; ctx.food.y = (ctx.food.y * 5 + 2) % GRID_H; }
+    if (ate) { ctx.score += 10; snake_place_food(); }
     lv_label_set_text_fmt(ctx.label_score, "Score: %d", ctx.score);
 }
 
 static bool snake_init(lv_obj_t *parent) {
 
-    ctx.len = 3; ctx.score = 0; ctx.running = true;
+    ctx.len = 3; ctx.score = 0; ctx.running = true; ctx.seed = 12345;
     ctx.body[0] = (pt_t){10,7}; ctx.body[1] = (pt_t){9,7}; ctx.body[2] = (pt_t){8,7};
     ctx.dir = (pt_t){1,0}; ctx.food = (pt_t){15,7};
     ctx.canvas = lv_canvas_create(parent);
