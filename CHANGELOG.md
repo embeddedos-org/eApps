@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `scripts/generate_apps_json.py` now gives the Firefox extensions (`eoffice-firefox`,
+  `ebrowser-ext-firefox`, `ebot-firefox`) an `.xpi` download URL. Its browser table names `.xpi`
+  for Firefox, but `add()` ignored that column and built a `.zip` URL for every extension, while
+  the published Firefox release asset is an `.xpi`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

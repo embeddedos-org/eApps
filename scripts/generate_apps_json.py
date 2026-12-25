@@ -27,7 +27,7 @@ data = {
 apps = data["apps"]
 
 # ── Helper ──
-def add(id, name, desc, cat, platforms, tags, ver="1.0.0", dl_url=None, downloads=None, source=""):
+def add(id, name, desc, cat, platforms, tags, ver="1.0.0", dl_url=None, downloads=None, source="", ext=".zip"):
     entry = {
         "id": id, "name": name, "description": desc,
         "category": cat, "platform": platforms,
@@ -41,7 +41,7 @@ def add(id, name, desc, cat, platforms, tags, ver="1.0.0", dl_url=None, download
     elif downloads:
         entry["downloads"] = downloads
     else:
-        entry["downloadUrl"] = f"{base}/{id}-v{ver}/{id}-{ver}.zip"
+        entry["downloadUrl"] = f"{base}/{id}-v{ver}/{id}-{ver}{ext}"
     apps.append(entry)
 
 # ═══════════════════════════════════════════════════════════
@@ -59,21 +59,21 @@ for bid, bname, ext in browsers:
     add(f"eoffice-{bid}", f"eOffice for {bname}",
         f"Full eOffice productivity suite as a {bname} extension — eDocs, eSheets, eSlides, ePlanner, eNotes.",
         "browser-ext", [bid], ["productivity", "office", "docs", "sheets"],
-        source=f"extensions/browser/{bid}/")
+        source=f"extensions/browser/{bid}/", ext=ext)
 
 # eBrowser extensions
 for bid, bname, ext in browsers:
     add(f"ebrowser-ext-{bid}", f"eBrowser for {bname}",
         f"eBrowser privacy tools and ad-blocker for {bname}.",
         "browser-ext", [bid], ["privacy", "security", "adblocker", "browser"],
-        source=f"extensions/browser/{bid}/")
+        source=f"extensions/browser/{bid}/", ext=ext)
 
 # eBot AI browser extensions
 for bid, bname, ext in [("chrome","Chrome",".zip"), ("firefox","Firefox",".xpi"), ("edge","Edge",".zip")]:
     add(f"ebot-{bid}", f"eBot AI for {bname}",
         f"AI assistant chatbot extension for {bname} — ask questions, summarize pages, translate.",
         "browser-ext", [bid], ["ai", "chatbot", "assistant", "productivity"],
-        source=f"extensions/browser/{bid}/")
+        source=f"extensions/browser/{bid}/", ext=ext)
 
 # ═══════════════════════════════════════════════════════════
 # IDE & DEV TOOLS EXTENSIONS
