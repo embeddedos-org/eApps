@@ -107,6 +107,22 @@ static const char *json_get_string(const char *json, const char *key,
     return NULL;
 }
 
+/* ── Unsigned count extractor: accepts 42 as well as "42" ── */
+static bool json_get_uint(const char *json, const char *key, uint32_t *out) {
+    char pattern[128];
+    snprintf(pattern, sizeof(pattern), "\"%s\"", key);
+    const char *p = strstr(json, pattern);
+    if (!p) return false;
+    p = strchr(p + strlen(pattern), ':');
+    if (!p) return false;
+    p++;
+    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+    if (*p == '"') p++;
+    if (*p < '0' || *p > '9') return false;
+    *out = (uint32_t)strtoul(p, NULL, 10);
+    return true;
+}
+
 /* ── Add a message to chat history ── */
 static void ebot_add_message(ebot_state_t *s, ebot_msg_type_t type,
                               const char *text) {
@@ -219,11 +235,10 @@ int ebot_fetch_status(ebot_state_t *state) {
     int rc = ebot_http_request(state, "GET", "/v1/status", NULL,
                                response, EBOT_RESPONSE_BUF);
     if (rc == 0) {
-        char val[64];
-        if (json_get_string(response, "total_requests", val, sizeof(val)))
-            state->total_requests = (uint32_t)atoi(val);
-        if (json_get_string(response, "total_tokens", val, sizeof(val)))
-            state->total_tokens = (uint32_t)atoi(val);
+        /* The counters are JSON numbers; json_get_string only reads quoted
+         * values, so it left both at 0. */
+        json_get_uint(response, "total_requests", &state->total_requests);
+        json_get_uint(response, "total_tokens", &state->total_tokens);
     }
 
     free(response);
