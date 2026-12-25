@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- The native eCalendar app opens on the current month. It set the date to 28 May 2025 and never
+  read the clock, so the header always read `May 2025` and every month had 31 days starting in
+  the same cell (one cell early even for May 2025: its own comment puts Thursday 1 May in cell 4,
+  but `i - 2` put it in cell 3). The month and year now come from the system clock, day 1 sits
+  under its weekday (weeks start on Sunday), and February has 29 days in a leap year. A new
+  ctest, `test_ecal_month`, opens the app on seven chosen dates.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
