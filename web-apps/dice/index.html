@@ -74,7 +74,11 @@ function roll(){
   document.getElementById('histList').innerHTML=history.map(h=>`<div class="hist-item"><span>[${h.rolls.join(',')}] d${h.sides}${h.mod?` ${h.mod>0?'+':''}${h.mod}`:''}</span><span><b>${h.sum}</b> · ${h.time}</span></div>`).join('');
 }
 document.getElementById('rollBtn').addEventListener('click',roll);
-document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='r')roll();});
+document.addEventListener('keydown',e=>{
+  // Space on a focused button already clicks it, and on a select opens its list.
+  if(e.key===' '&&e.target&&e.target.closest&&e.target.closest('button,select'))return;
+  if(e.key===' '||e.key==='r')roll();
+});
 // Initial draw
 const ctx=document.getElementById('c').getContext('2d');
 ctx.fillStyle='#f1f5f9';ctx.fillRect(0,0,280,140);
