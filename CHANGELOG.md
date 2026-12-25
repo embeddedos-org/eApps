@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- The arrow keys no longer scroll the page in the Tetris web app. The keydown handler cancelled
+  Space (hard drop) but not the arrow keys, so on a window shorter than the page Down and Up
+  scrolled the board while moving or rotating the piece. The arrow keys are now cancelled too.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
