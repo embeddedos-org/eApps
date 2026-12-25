@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The Snake web app no longer freezes when the snake fills the board. Eating the last free cell
+  called `placeFood()`, which picks random cells until it finds one the snake does not cover, and
+  with no such cell it never returned, which hung the page. A snake that covers the board now
+  ends the game with a "You Win" screen.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

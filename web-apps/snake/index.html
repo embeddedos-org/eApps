@@ -67,16 +67,20 @@ function setDir(x,y){if(!running)return;const last=turns.length?turns[turns.leng
 function tick(){
   if(turns.length)dir=turns.shift();
   const head={x:(snake[0].x+dir.x+COLS)%COLS,y:(snake[0].y+dir.y+ROWS)%ROWS};
-  if(snake.some(s=>s.x===head.x&&s.y===head.y)){
-    running=false;clearInterval(loop);
-    const ov=document.getElementById('overlay');
-    ov.innerHTML=`<h2 style="color:white">Game Over</h2><p style="color:#94a3b8">Score: ${score}</p><button class="start-btn" onclick="startGame()">Play Again</button>`;
-    ov.style.display='flex';return;
-  }
+  if(snake.some(s=>s.x===head.x&&s.y===head.y)){endGame('Game Over');return;}
   snake.unshift(head);
-  if(head.x===food.x&&head.y===food.y){score++;document.getElementById('score').textContent=score;placeFood();}
+  if(head.x===food.x&&head.y===food.y){score++;document.getElementById('score').textContent=score;
+    // A snake that covers the board leaves nowhere for food: placeFood() would never return.
+    if(snake.length===COLS*ROWS){draw();endGame('You Win');return;}
+    placeFood();}
   else snake.pop();
   draw();
+}
+function endGame(title){
+  running=false;clearInterval(loop);
+  const ov=document.getElementById('overlay');
+  ov.innerHTML=`<h2 style="color:white">${title}</h2><p style="color:#94a3b8">Score: ${score}</p><button class="start-btn" onclick="startGame()">Play Again</button>`;
+  ov.style.display='flex';
 }
 function draw(){
   ctx.fillStyle='#1e293b';ctx.fillRect(0,0,C.width,C.height);
