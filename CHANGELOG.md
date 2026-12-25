@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB ebot no longer lower-cases the values in a query. The rule-based translator took every
+  captured value from a lower-cased copy of the text, so "add name=Alice to users" stored "alice",
+  "delete from users where name=Bob" looked for "bob", and "get 'Session:ABC'" read the key
+  "session:abc". The rules now match the original text case-insensitively, so keywords still match
+  in any case and values keep the case they were typed in.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
