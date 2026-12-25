@@ -112,3 +112,15 @@ if(LIFECYCLE_EXPECTED GREATER 0)
 else()
     message(STATUS "test_app_lifecycle skipped: every EAPPS_BUILD_<CATEGORY> option is OFF")
 endif()
+
+# TV layout helpers. tv_layout.c is only compiled into eapps_port for
+# EAPPS_PLATFORM_TV builds, so the test builds it directly; it needs only LVGL.
+if(TARGET lvgl)
+    add_executable(test_tv_layout test_tv_layout.c ${PROJECT_SOURCE_DIR}/core/ui/src/tv_layout.c)
+    target_include_directories(test_tv_layout PRIVATE ${PROJECT_SOURCE_DIR}/core/ui/include)
+    target_link_libraries(test_tv_layout PRIVATE lvgl)
+    if(NOT MSVC)
+        target_link_libraries(test_tv_layout PRIVATE m)
+    endif()
+    add_test(NAME test_tv_layout COMMAND test_tv_layout)
+endif()

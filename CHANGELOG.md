@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_tv_apply_overscan()` now pads an object that was sized just before the call. It read
+  the object's width and height before LVGL had laid it out, got 0 for a new 1000x600 panel and
+  set no overscan padding at all. It now updates the layout first, so the panel gets 50 px left
+  and right and 30 px top and bottom.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
