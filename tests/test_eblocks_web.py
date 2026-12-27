@@ -189,6 +189,7 @@ function run(steps) {
   const grid = JSON.parse(vm.runInContext('JSON.stringify(grid)', ctx));
   return {
     dragging: vm.runInContext('dragging', ctx),
+    at: JSON.parse(vm.runInContext('JSON.stringify([dragX, dragY])', ctx)),
     filled: grid.flat().filter(Boolean).length,
     firstKept: vm.runInContext('JSON.stringify(pieces[0])', ctx) === first,
   };
@@ -227,6 +228,8 @@ DRAG_CASES = {
         PICK_UP + [["canvas", "mousemove", 90, 90], ["canvas", "mouseup", 90, 90]],
         False, 2, False,
     ),
+    # the button is still down off the canvas: the drag goes on
+    "pointer off the canvas, not released": (PICK_UP + LEAVE, True, 0, True),
 }
 
 
@@ -255,3 +258,7 @@ def test_drag_ends_wherever_the_button_is_released(drag_results, name):
     assert got["dragging"] is dragging
     assert got["filled"] == filled
     assert got["firstKept"] is first_kept
+
+
+def test_dragged_piece_follows_the_pointer_off_the_canvas(drag_results):
+    assert drag_results["pointer off the canvas, not released"]["at"] == [150, 450]
