@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The marketplace page no longer shows test figures that no test run backs. The "✓ N tests passing"
+  badge of each category was typed into `index.html`, every card repeated a figure from
+  `data/apps.json`, and a card without one said "tested". On master 11 of the "1,058 tests passing"
+  and 40 of the "460 tests passing" fail. The category and card badges are removed.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

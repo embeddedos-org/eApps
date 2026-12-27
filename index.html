@@ -47,15 +47,11 @@
     .app-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .app-platforms{display:flex;gap:4px;flex-wrap:wrap}
     .platform-chip{font-size:.7rem;padding:2px 8px;border-radius:10px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border)}
-    .test-badge{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:10px}
-    .test-badge.passing{background:#e6f4ea;color:#137333}
-    .test-badge.passing::before{content:"✓ "}
     .category-section{margin-bottom:40px}
     .category-header{display:flex;align-items:center;gap:12px;padding:12px 0;margin-bottom:16px;border-bottom:2px solid var(--brand)}
     .category-icon{font-size:1.4rem}
     .category-name{font-size:1.2rem;font-weight:700}
     .category-badge{background:var(--brand);color:#fff;font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:12px}
-    .category-test-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:12px;background:#e6f4ea;color:#137333}
     .empty-state{text-align:center;padding:60px 24px;color:var(--text-2);grid-column:1/-1}
     .empty-state .icon{font-size:48px;margin-bottom:12px}
     .footer{background:#202124;color:rgba(255,255,255,.7);text-align:center;padding:32px 24px;font-size:.85rem}
@@ -103,7 +99,7 @@
   </div>
 </footer>
 <script>
-const CATEGORY_META={health:{label:'Health Suite',icon:'❤️',tests:'141 tests passing'},native:{label:'Native LVGL Apps',icon:'⚙️',tests:'1,058 tests passing'},'browser-ext':{label:'Browser Extensions',icon:'🌐',tests:'460 tests passing'},'ide-ext':{label:'IDE Extensions',icon:'🛠️',tests:'460 tests passing'},'mobile-android':{label:'Android Apps',icon:'📱',tests:'37 tests passing'},'mobile-ios':{label:'iOS Apps',icon:'🍎',tests:'37 tests passing'},desktop:{label:'Desktop Apps',icon:'🖥️',tests:'150 tests passing'},service:{label:'Cloud Services',icon:'☁️',tests:'26 tests passing'},'os-images':{label:'OS Images',icon:'💿',tests:'13 QEMU tests passing'}};
+const CATEGORY_META={health:{label:'Health Suite',icon:'❤️'},native:{label:'Native LVGL Apps',icon:'⚙️'},'browser-ext':{label:'Browser Extensions',icon:'🌐'},'ide-ext':{label:'IDE Extensions',icon:'🛠️'},'mobile-android':{label:'Android Apps',icon:'📱'},'mobile-ios':{label:'iOS Apps',icon:'🍎'},desktop:{label:'Desktop Apps',icon:'🖥️'},service:{label:'Cloud Services',icon:'☁️'},'os-images':{label:'OS Images',icon:'💿'}};
 const PLATFORM_LABELS={chrome:'Chrome',firefox:'Firefox',safari:'Safari',edge:'Edge',vscode:'VS Code',jetbrains:'JetBrains',windows:'Windows',macos:'macOS',linux:'Linux',android:'Android',ios:'iOS',eos:'EoS',web:'Web',pwa:'PWA',arm64:'ARM64',x86_64:'x86_64',riscv:'RISC-V',iso:'ISO'};
 let allApps=[],activeCategory='all',searchQuery='';
 async function loadApps(){
@@ -146,13 +142,12 @@ function renderAll(){
   filtered.forEach(app=>{if(!groups[app.category])groups[app.category]=[];groups[app.category].push(app);});
   const catOrder=['health','native','browser-ext','ide-ext','mobile-android','mobile-ios','desktop','service','os-images'];
   sections.innerHTML=catOrder.filter(c=>groups[c]).map(cat=>{
-    const meta=CATEGORY_META[cat]||{label:cat,icon:'📦',tests:''};
+    const meta=CATEGORY_META[cat]||{label:cat,icon:'📦'};
     return `<div class="category-section">
       <div class="category-header">
         <span class="category-icon">${meta.icon}</span>
         <span class="category-name">${meta.label}</span>
         <span class="category-badge">${groups[cat].length}</span>
-        <span class="category-test-badge">✓ ${meta.tests}</span>
       </div>
       <div class="grid">${groups[cat].map(renderCard).join('')}</div>
     </div>`;
@@ -174,7 +169,6 @@ function renderCard(app){
         ${platforms.map(p=>`<span class="platform-chip">${PLATFORM_LABELS[p]||p}</span>`).join('')}
         ${extra>0?`<span class="platform-chip">+${extra}</span>`:''}
       </div>
-      <span class="test-badge passing">${app.test_label||'tested'}</span>
     </div>
   </div>`;
 }
