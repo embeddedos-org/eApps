@@ -172,15 +172,17 @@ def test_restart_clears_a_nonzero_score():
 
 
 # Next preview: every piece must be drawn whole inside the 80x80 "next"
-# canvas and centred in it. Math.random is fixed so that randPiece() returns
-# PIECES[i] for both the current and the next piece, one run per piece.
+# canvas and centred in it, and must stay so if that canvas gets another size.
+# Math.random is fixed so that randPiece() returns PIECES[i] for both the
+# current and the next piece, one run per piece.
 PREVIEW_HARNESS = r"""
 const vm = require('vm');
 const fs = require('fs');
-const [htmlPath, pieceCount] = process.argv.slice(1);  // node -e: argv[0] is node
+const [htmlPath, pieceCount, sizeArg] = process.argv.slice(1);  // node -e: argv[0] is node
 const html = fs.readFileSync(htmlPath, 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
+const size = Number(sizeArg);
 const results = [];
 for (let i = 0; i < Number(pieceCount); i++) {
   const rects = [];
@@ -191,8 +193,8 @@ for (let i = 0; i < Number(pieceCount); i++) {
   const ctx2d = new Proxy({}, { get: () => () => {}, set: () => true });
   const els = {};
   const el = id => (els[id] = els[id] || {
-    id, textContent: '', width: id === 'next' ? 80 : 200,
-    height: id === 'next' ? 80 : 400,
+    id, textContent: '', width: id === 'next' ? size : 200,
+    height: id === 'next' ? size : 400,
     getContext: () => (id === 'next' ? nextCtx : ctx2d), addEventListener() {},
   });
   const fixedMath = Object.create(Math);
@@ -206,7 +208,7 @@ for (let i = 0; i < Number(pieceCount); i++) {
   sandbox.draw();
   // The last background fill starts the final preview; cells follow it.
   let bg = -1;
-  rects.forEach((r, k) => { if (r.x === 0 && r.y === 0 && r.w === 80 && r.h === 80) bg = k; });
+  rects.forEach((r, k) => { if (r.x === 0 && r.y === 0 && r.w === size && r.h === size) bg = k; });
   results.push(rects.slice(bg + 1).map(r => [r.x, r.y, r.w, r.h]));
 }
 process.stdout.write(JSON.stringify(results));
@@ -216,9 +218,10 @@ PIECE_COUNT = 7
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
-def test_next_preview_draws_every_piece_whole_and_centred():
+@pytest.mark.parametrize("size", [80, 120])
+def test_next_preview_draws_every_piece_whole_and_centred(size):
     proc = subprocess.run(
-        [NODE, "-e", PREVIEW_HARNESS, str(HTML), str(PIECE_COUNT)],
+        [NODE, "-e", PREVIEW_HARNESS, str(HTML), str(PIECE_COUNT), str(size)],
         capture_output=True, text=True, timeout=60, check=False,
     )
     assert proc.returncode == 0, proc.stderr
@@ -230,11 +233,11 @@ def test_next_preview_draws_every_piece_whole_and_centred():
         top = min(y for _, y, _, _ in cells)
         right = max(x + w for x, _, w, _ in cells)
         bottom = max(y + h for _, y, _, h in cells)
-        assert left >= 0 and top >= 0 and right <= 80 and bottom <= 80, \
-            f"piece {piece}: cells {cells} leave the 80x80 preview"
+        assert left >= 0 and top >= 0 and right <= size and bottom <= size, \
+            f"piece {piece}: cells {cells} leave the {size}x{size} preview"
         # Centred to the pixel: the margins differ by at most the 1 px that
         # an odd leftover width cannot split evenly.
-        assert abs(left - (80 - right)) <= 1, \
-            f"piece {piece}: not centred horizontally ({left} vs {80 - right})"
-        assert abs(top - (80 - bottom)) <= 1, \
-            f"piece {piece}: not centred vertically ({top} vs {80 - bottom})"
+        assert abs(left - (size - right)) <= 1, \
+            f"piece {piece}: not centred horizontally ({left} vs {size - right})"
+        assert abs(top - (size - bottom)) <= 1, \
+            f"piece {piece}: not centred vertically ({top} vs {size - bottom})"
