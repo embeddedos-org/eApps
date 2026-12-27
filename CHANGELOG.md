@@ -8,6 +8,7 @@
   and macOS), so nothing guarantees the digits shown. The
   values are now converted to `unsigned long` first, and the native-app syntax check compiles
   every app with `-Werror=format` against an LVGL stub that carries LVGL's own format attribute.
+  The CI sanitizer build, which uses the real LVGL, now also fails on such a mismatch.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
