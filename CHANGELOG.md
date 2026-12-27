@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The Tetris web app draws the whole I piece in the Next preview. The preview placed pieces on a
+  4-cell grid offset by 10 px, so the 4-wide I piece started at x = 10 and its last cell ran from
+  70 to 88 px on the 80 px canvas, cut off at the edge. Each next piece is now centred on its drawn
+  size: the I piece spans 1-79 px.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
