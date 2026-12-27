@@ -6,8 +6,9 @@
 - The marketplace page shows all 124 apps in the catalogue, not 90. It drew a section only for
   the categories it had a heading for, and `data/apps.json` also files 30 apps under
   `extensions` and 4 under `mobile`, so those were left off the page, even under "All Apps (124)",
-  and had no filter. Both categories now have a heading and a filter, and a category the page has
-  no heading for still gets a section after the others.
+  and had no filter. The category names, icons and order now come from the catalogue's own list
+  instead of three copies in the page, and a category missing from that list still gets a section
+  and a filter after the others.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

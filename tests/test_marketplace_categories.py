@@ -3,12 +3,13 @@ Marketplace page (index.html): every app in the catalogue gets a card.
 
 The inline script in index.html is run in Node with a minimal DOM stub and a
 fetch() that serves a catalogue, as tests/test_snake_web.py runs a web app.
-The checks count the app cards the page renders under each filter, using the
-checked-in data/apps.json and a small catalogue with a category the page has
-no entry for. Skipped when Node.js is not installed.
+The checks count the app cards the page renders under each filter, and compare
+the filter pills with the catalogue's own category list, using the checked-in
+data/apps.json and small catalogues. Skipped when Node.js is not installed.
 """
 
 import json
+import re
 import shutil
 import subprocess
 from collections import Counter
@@ -50,6 +51,8 @@ setImmediate(() => {
     };
   }
   out.pills = el('filters').innerHTML;
+  vm.runInContext("activeCategory='all';renderAll()", ctx);
+  out.page = el('app-sections').innerHTML;
   process.stdout.write(JSON.stringify(out));
 });
 """
@@ -88,7 +91,36 @@ def test_category_filter_shows_its_apps_and_has_a_pill(category):
     assert f"({count})" in result["pills"]
 
 
-def test_a_category_the_page_does_not_know_is_still_shown():
+def test_categories_are_named_and_ordered_by_the_catalogue():
+    catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    result = render(catalogue, ["all"])
+    ids = [c["id"] for c in catalogue["categories"]]
+    assert re.findall(r'data-cat="([^"]*)"', result["pills"]) == ["all", *ids]
+    for c in catalogue["categories"]:
+        assert f'{c["name"]} <span' in result["pills"]
+    used = {app["category"] for app in catalogue["apps"]}
+    assert re.findall(r'category-name">([^<]*)<', result["page"]) == [
+        c["name"] for c in catalogue["categories"] if c["id"] in used
+    ]
+
+
+def test_every_category_has_an_icon_and_no_icon_name_is_printed():
+    app = {"name": "Probe", "description": "d", "platform": ["web"]}
+    icons = {"a": "puzzle", "b": "no-such-icon", "c": "\u2601\ufe0f", "d": None}
+    catalogue = {
+        "categories": [{"id": i, "name": i.upper(), "icon": icon} for i, icon in icons.items()],
+        "apps": [dict(app, id=i, category=i) for i in icons],
+    }
+    result = render(catalogue, ["all"])
+    shown = ["\U0001f9e9", "\U0001f4e6", "\u2601\ufe0f", "\U0001f4e6"]
+    assert re.findall(r'category-icon">([^<]*)<', result["page"]) == shown
+    assert re.findall(r'app-icon-fallback"[^>]*>([^<]*)<', result["page"]) == shown
+    # the checked-in catalogue uses no icon name the page cannot draw
+    real = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    assert "\U0001f4e6" not in render(real, ["all"])["pills"]
+
+
+def test_a_category_missing_from_the_list_is_still_shown():
     app = {"name": "Probe", "description": "d", "platform": ["web"]}
     catalogue = {
         "apps": [
@@ -96,4 +128,6 @@ def test_a_category_the_page_does_not_know_is_still_shown():
             dict(app, id="b", category="not-a-known-category"),
         ]
     }
-    assert render(catalogue, ["all"])["all"]["cards"] == 2
+    result = render(catalogue, ["all"])
+    assert result["all"]["cards"] == 2
+    assert 'data-cat="not-a-known-category"' in result["pills"]
