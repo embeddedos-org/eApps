@@ -65,6 +65,7 @@ const liveIds = () => intervals
 const liveMs = () => intervals.filter(t => !t.cleared).map(t => t.ms);
 
 out.timers = liveMs();
+out.timerIdsAtStart = liveIds();
 out.score = String(el('score').textContent);
 out.lines = String(el('lines').textContent);
 out.level = String(el('level').textContent);
@@ -101,6 +102,7 @@ if (!out.error) {
   out.linesBeforeGameOver = String(el('lines').textContent);
   out.levelAfterClear = String(el('level').textContent);
   out.timersAfterClear = liveMs();
+  out.timerIdsAfterClear = liveIds();
 
   // The drop timer at other levels. Each runs the script in a page of its own:
   // set the line count, fill the bottom row and drop a piece, so that the
@@ -207,6 +209,10 @@ def test_clearing_lines_without_a_level_up_keeps_the_drop_speed():
     # 500 ms the game started with.
     assert out["timersAfterClear"] == [500], \
         f"level 1 drop timer changed to {out['timersAfterClear']} after a line clear"
+    # The same timer, not a new one: a restart would delay the next drop.
+    assert len(out["timerIdsAtStart"]) == 1
+    assert out["timerIdsAfterClear"] == out["timerIdsAtStart"], \
+        "the drop timer was restarted although the speed did not change"
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
