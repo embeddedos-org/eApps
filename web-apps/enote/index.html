@@ -130,7 +130,7 @@ function deleteNote(i){notes.splice(i,1);localStorage.setItem('eos_notes',JSON.s
 document.getElementById('saveNote').addEventListener('click',()=>{
   const t=document.getElementById('noteTitle').value.trim()||'Untitled';
   const b=document.getElementById('noteBody').value;
-  if(activeIdx>=0){notes[activeIdx]={title:t,body:b,updated:Date.now()};}
+  if(activeIdx>=0&&activeIdx<notes.length){notes[activeIdx]={...notes[activeIdx],title:t,body:b,updated:Date.now()};}
   else{notes.unshift({title:t,body:b,created:Date.now()});activeIdx=0;}
   localStorage.setItem('eos_notes',JSON.stringify(notes));renderList();
 });

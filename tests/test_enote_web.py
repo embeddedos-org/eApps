@@ -45,19 +45,22 @@ function run(c) {
     if (op === 'open') vm.runInContext(`loadNote(${arg})`, ctx);
     else if (op === 'delete') vm.runInContext(`deleteNote(${arg})`, ctx);
     else if (op === 'body') el('noteBody').value = arg;
+    else if (op === 'index') vm.runInContext(`activeIdx = ${arg}`, ctx);
     else if (op === 'save') el('saveNote').listeners.click.forEach(fn => fn({}));
   }
   // A Save aimed past the end of the list leaves a hole, stored as null.
-  const saved = JSON.parse(store.eos_notes).map(n => (n ? [n.title, n.body] : null));
+  const stored = JSON.parse(store.eos_notes);
+  const saved = stored.map(n => (n ? [n.title, n.body] : null));
+  const created = stored.map(n => n && n.created);
   const cards = el('notesList').innerHTML.split('class="note-card ').slice(1);
   const active = cards.findIndex(card => card.startsWith('active'));
-  return { saved, active };
+  return { saved, created, active };
 }
 
 process.stdout.write(JSON.stringify(JSON.parse(casesJson).map(run)));
 """
 
-NOTES = [{"title": t, "body": t.lower()} for t in ("A", "B", "C")]
+NOTES = [{"title": t, "body": t.lower(), "created": n} for n, t in enumerate("ABC", 1)]
 
 # (name, steps, notes stored after the steps, index of the card marked open)
 CASES = [
@@ -92,6 +95,14 @@ CASES = [
         [["Untitled", "fresh"], ["A", "a"], ["C", "c"]],
         0,
     ),
+    # No known route leaves the index past the end of the list. If one does,
+    # Save adds a note instead of storing a hole.
+    (
+        "save with an index past the end of the list",
+        [["index", 5], ["body", "kept"], ["save", None]],
+        [["Untitled", "kept"], ["A", "a"], ["B", "b"], ["C", "c"]],
+        0,
+    ),
 ]
 
 
@@ -117,3 +128,10 @@ def test_save_after_delete_updates_the_open_note(index):
     result = run_cases()[index]
     assert result["saved"] == expected_saved
     assert result["active"] == expected_active
+
+
+def test_saving_an_existing_note_keeps_its_creation_time():
+    names = [c[0] for c in CASES]
+    result = run_cases()[names.index("delete a note below the open one")]
+    assert result["saved"][0] == ["A", "a edited"]
+    assert result["created"] == [1, 2]
