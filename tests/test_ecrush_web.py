@@ -10,7 +10,8 @@ from the page's code, and uses it to:
 - play games of valid swaps through the page's click() and count the moves
   after which no valid swap is left.
 
-Both counts must be zero, the score must never go down, and the board must
+Both counts must be zero, the line under the board must say so when a new
+board is dealt during a game and only then, the score must never go down, and the board must
 never hold an uncleared match between moves. Skipped when Node.js is not
 installed.
 """
@@ -87,8 +88,12 @@ for (let seed = 1; seed <= boards; seed++) {
 }
 
 let stuck = 0, played = 0, scoreDropped = 0, leftMatches = 0;
+let redeals = 0, silentRedeals = 0, staleMessages = 0;
 for (let g = 1; g <= games; g++) {
   const ctx = page(100000 + g);
+  let dealt = false;
+  const newBoard = ctx.newBoard;
+  ctx.newBoard = () => { dealt = true; newBoard(); };
   let pick = g;  // a fixed walk over the valid swaps, no randomness of its own
   for (let m = 0; m < moves; m++) {
     const swaps = validSwaps(boardOf(ctx));
@@ -96,15 +101,23 @@ for (let g = 1; g <= games; g++) {
     const [r, c, r2, c2] = swaps[pick % swaps.length];
     pick = pick * 31 + 7;
     const before = vm.runInContext('score', ctx);
+    dealt = false;
     ctx.click(r, c);
     ctx.click(r2, c2);
     played++;
+    const told = /new board/.test(ctx.document.getElementById('hint').textContent);
+    if (dealt) redeals++;
+    if (dealt && !told) silentRedeals++;
+    if (!dealt && told) staleMessages++;
     if (vm.runInContext('score', ctx) < before) scoreDropped++;
     if (hasLine(boardOf(ctx))) leftMatches++;
+    if (!validSwaps(boardOf(ctx)).length) { stuck++; break; }
   }
 }
 
-process.stdout.write(JSON.stringify({ deadBoards, stuck, played, scoreDropped, leftMatches }));
+process.stdout.write(JSON.stringify({
+  deadBoards, stuck, played, scoreDropped, leftMatches, redeals, silentRedeals, staleMessages,
+}));
 """
 
 BOARDS = 2000
@@ -141,3 +154,9 @@ def test_games_never_run_out_of_moves(results):
 def test_score_is_kept_and_no_match_is_left(results):
     assert results["scoreDropped"] == 0
     assert results["leftMatches"] == 0
+
+
+def test_a_new_board_in_a_game_is_announced(results):
+    assert results["redeals"] > 0, "no game needed a new board, so nothing was checked"
+    assert results["silentRedeals"] == 0
+    assert results["staleMessages"] == 0

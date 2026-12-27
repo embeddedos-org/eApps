@@ -20,13 +20,14 @@ canvas{border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);cursor:pointer}
 <header><h1>💎 eCrush</h1><span class="score-badge">Score: <span id="score">0</span></span></header>
 <div class="game-wrap">
   <canvas id="c" width="280" height="280"></canvas>
-  <p class="hint">Click two adjacent gems to swap • Match 3+ to score</p>
+  <p class="hint" id="hint">Click two adjacent gems to swap • Match 3+ to score</p>
 </div>
 <script>
 const C=document.getElementById('c'),ctx=C.getContext('2d');
 const COLS=7,ROWS=7,SZ=38,PAD=3;
 const GEMS=['🔴','🟠','🟡','🟢','🔵','🟣','⚪'];
 let board,score,sel,animating;
+const hint=document.getElementById('hint'),HINT=hint.textContent;
 function rand(){return Math.floor(Math.random()*GEMS.length);}
 function newBoard(){
   do{board=Array.from({length:ROWS},()=>Array.from({length:COLS},rand));}
@@ -57,7 +58,11 @@ function click(r,c){
   if((dr===1&&dc===0)||(dr===0&&dc===1)){
     swap(r,c,sel.r,sel.c);
     if(!clearMatches()){swap(r,c,sel.r,sel.c);}
-    else{while(clearMatches());if(!hasMove())newBoard();} // cascade, then a new board when no swap is left
+    else{ // cascade, then a new board when no swap is left
+      while(clearMatches());
+      const stuck=!hasMove();if(stuck)newBoard();
+      hint.textContent=stuck?'No moves left: here is a new board':HINT;
+    }
   }
   sel=null;draw();
 }
