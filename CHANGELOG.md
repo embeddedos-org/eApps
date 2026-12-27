@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The marketplace page shows catalogue text as text. App names, versions, descriptions, platforms,
+  icons and test labels went into the page's markup as they are, and the repository link into an
+  `onclick` string, so a quote or a `<` in `data/apps.json` broke the card. The values are now
+  escaped, and a card opens its link through one click listener, for `http` and `https` links only.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

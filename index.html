@@ -158,26 +158,30 @@ function renderAll(){
     </div>`;
   }).join('');
 }
+// Catalogue text is shown as text, never as markup.
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderCard(app){
   const platforms=(app.platform||[]).slice(0,4);
   const extra=(app.platform||[]).length-4;
   const fallback={'health':'❤️','native':'⚙️','browser-ext':'🌐','ide-ext':'🛠️','mobile-android':'📱','mobile-ios':'🍎',desktop:'🖥️',service:'☁️','os-images':'💿'}[app.category]||'📦';
-  return `<div class="app-card" onclick="window.open('${app.repo||'https://github.com/embeddedos-org/eApps'}','_blank')">
+  const url=/^https?:\/\//i.test(app.repo||'')?app.repo:'https://github.com/embeddedos-org/eApps';
+  return `<div class="app-card" data-url="${esc(url)}">
     <div class="app-card-header">
-      <img class="app-icon" src="${app.icon||''}" alt="${app.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <img class="app-icon" src="${esc(app.icon||'')}" alt="${esc(app.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
       <div class="app-icon-fallback" style="${app.icon?'display:none':''}">${fallback}</div>
-      <div class="app-info"><div class="app-name">${app.name}</div><div class="app-version">v${app.version||'1.7.0'}</div></div>
+      <div class="app-info"><div class="app-name">${esc(app.name)}</div><div class="app-version">v${esc(app.version||'1.7.0')}</div></div>
     </div>
-    <div class="app-desc">${app.description}</div>
+    <div class="app-desc">${esc(app.description)}</div>
     <div class="app-footer">
       <div class="app-platforms">
-        ${platforms.map(p=>`<span class="platform-chip">${PLATFORM_LABELS[p]||p}</span>`).join('')}
+        ${platforms.map(p=>`<span class="platform-chip">${esc(PLATFORM_LABELS[p]||p)}</span>`).join('')}
         ${extra>0?`<span class="platform-chip">+${extra}</span>`:''}
       </div>
-      <span class="test-badge passing">${app.test_label||'tested'}</span>
+      <span class="test-badge passing">${esc(app.test_label||'tested')}</span>
     </div>
   </div>`;
 }
+document.getElementById('app-sections').addEventListener('click',e=>{const card=e.target.closest('.app-card');if(card)window.open(card.dataset.url,'_blank');});
 document.getElementById('search').addEventListener('input',e=>{searchQuery=e.target.value;renderAll();});
 loadApps();
 </script>
