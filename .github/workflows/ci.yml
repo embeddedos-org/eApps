@@ -35,33 +35,20 @@ jobs:
       # data/apps.json in the lane above.
       - name: Generator regression tests (meta.total_apps)
         run: python3 -m unittest discover -s tests -p "test_generate_apps_total.py"
-      # The eConverter web-app regression tests drive the app's inline script in
-      # Node, so they need a Node runtime and pytest. Scoped to this file on
-      # purpose: the rest of tests/ is not green yet, so running all of it here
-      # would make the lane red for unrelated reasons.
+      # The web-app regression tests drive each app's inline script in Node, so
+      # they need a Node runtime and pytest. Every tests/test_*_web.py file runs
+      # here, so a new one needs no step of its own. The rest of tests/ is not
+      # green yet and is left out on purpose: running all of it here would make
+      # the lane red for unrelated reasons.
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - name: Install pytest
         run: python3 -m pip install --upgrade pytest
-      - name: Web app conversion regression tests
-        run: python3 -m pytest tests/test_econverter_web.py -v
+      - name: Web app regression tests
+        run: python3 -m pytest tests/test_*_web.py -v
       - name: check_formats.py working-directory regression test
         run: python3 -m pytest tests/test_check_formats_path.py -v
-      - name: Snake web-app regression tests
-        run: python3 -m pytest tests/test_snake_web.py -v
-      - name: Minesweeper web-app regression tests
-        run: python3 -m pytest tests/test_minesweeper_web.py -v
-      - name: eBlocks web-app regression tests
-        run: python3 -m pytest tests/test_eblocks_web.py -v
-      - name: eTimer web-app regression tests
-        run: python3 -m pytest tests/test_etimer_web.py -v
-      - name: Tetris web-app regression tests
-        run: python3 -m pytest tests/test_tetris_web.py -v
-      - name: ePaint web-app regression tests
-        run: python3 -m pytest tests/test_epaint_web.py -v
-      - name: eVirusTower web-app regression tests
-        run: python3 -m pytest tests/test_evirustower_web.py -v
   build:
     name: Native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
