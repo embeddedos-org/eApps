@@ -150,7 +150,9 @@ def test_econverter_imperial_units_are_exact():
 
 # Swap: the page script is loaded as in HARNESS, a value is converted, then
 # the Swap button is clicked twice. After each click the input, the result and
-# the result line are recorded.
+# the result line are recorded. The stub fields take any string, whereas a browser
+# empties an <input type="number"> that holds no valid number, so these cases do
+# not cover what a browser does with such input.
 SWAP_HARNESS = HARNESS[:HARNESS.index("for (const [cat")] + r"""
 for (const [cat, value, from, to] of JSON.parse(casesJson)) {
   const tab = tabs.find(t => t.dataset.cat === cat);
@@ -181,6 +183,13 @@ SWAP_CASES = [
     ("temp", 37, "°C", "°F",
      ("98.6", "°F", "37", "°C", "98.6 °F = 37 °C"),
      ("37", "°C", "98.6", "°F", "37 °C = 98.6 °F")),
+    # typed in another form: shown as the plain number, as convert() does
+    ("weight", "3.0", "lb", "g",
+     ("1360.78", "g", "3", "lb", "1360.78 g = 3 lb"),
+     ("3", "lb", "1360.78", "g", "3 lb = 1360.78 g")),
+    ("length", "1e3", "m", "km",
+     ("1", "km", "1000", "m", "1 km = 1000 m"),
+     ("1000", "m", "1", "km", "1000 m = 1 km")),
 ]
 
 

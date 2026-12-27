@@ -172,8 +172,10 @@ document.getElementById('swapBtn').addEventListener('click',()=>{
   document.getElementById('fromVal').value=shown;
   if(shown===''){convert();return;}
   // The old input is the exact value of the shown result; converting the rounded result back drifts (1 mi -> 0.999998 mi).
-  document.getElementById('toVal').value=typed;
-  document.getElementById('convResult').textContent=`${parseFloat(shown)} ${t} = ${typed} ${f}`;
+  // Shown as convert() shows it: 3, not the 3.0 that was typed.
+  const val=String(parseFloat(typed));
+  document.getElementById('toVal').value=val;
+  document.getElementById('convResult').textContent=`${parseFloat(shown)} ${t} = ${val} ${f}`;
 });
 document.querySelectorAll('.conv-tab').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;document.querySelectorAll('.conv-tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');populateUnits();convert();}));
 ['fromVal','fromUnit','toUnit'].forEach(id=>document.getElementById(id).addEventListener('input',convert));
