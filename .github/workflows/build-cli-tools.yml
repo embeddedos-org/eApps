@@ -76,11 +76,15 @@ jobs:
 
       - name: Install dependencies
         working-directory: cli-tools/${{ matrix.app }}
-        run: npm ci 2>/dev/null || npm install 2>/dev/null || true
+        run: npm install
 
       - name: Run tests
         working-directory: cli-tools/${{ matrix.app }}
-        run: npm test 2>/dev/null || true
+        # Jest is installed here because no tool declares it. A tool without tests
+        # passes; a failing test stops the build.
+        run: |
+          npm install --no-save jest@29
+          npx jest --passWithNoTests
 
       - name: Determine version
         id: version
@@ -132,8 +136,12 @@ jobs:
       - name: Run tests
         working-directory: cli-tools/${{ matrix.app }}
         run: |
-          pip install -e ".[dev]" 2>/dev/null || pip install -e . 2>/dev/null || true
-          python -m pytest 2>/dev/null || true
+          pip install -e ".[dev]" pytest
+          # Exit status 5 means pytest found no tests: none of the tools has any
+          # yet. Every other failure stops the build.
+          rc=0
+          python -m pytest || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 5 ]; then exit "$rc"; fi
 
       - name: Build wheel and sdist
         working-directory: cli-tools/${{ matrix.app }}

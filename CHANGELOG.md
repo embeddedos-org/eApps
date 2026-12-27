@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- The CLI tools release workflow stops when a tool's dependencies do not install or one of its tests
+  fails. Both were followed by `|| true` with the output hidden, so a tool with failing tests would
+  have been built and published. A tool without tests still passes.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
