@@ -110,6 +110,9 @@ newGame();
 C.addEventListener('touchstart',e=>{e.preventDefault();dragStart(e.touches[0]);},{passive:false});
 C.addEventListener('touchmove',e=>{e.preventDefault();dragMove(e.touches[0]);},{passive:false});
 C.addEventListener('touchend',e=>{e.preventDefault();dragEnd(e.changedTouches[0]);},{passive:false});
+// The browser took the touch away (a call, a system gesture): the player did
+// not drop the piece, so it goes back to the tray and is not placed.
+C.addEventListener('touchcancel',()=>{dragging=false;dragPiece=null;draw();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 </script>
 </body></html>

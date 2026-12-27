@@ -6,7 +6,8 @@ minimal DOM and canvas stub, as tests/test_eblocks_web.py does, but the
 canvas keeps the listeners the page adds so events can be sent through them.
 Each case drags the first tray piece to a board cell, once with mouse events
 and once with touch events, from the same seed, and checks that the piece was
-placed and that both runs end in the same game state. Skipped when Node.js is
+placed and that both runs end in the same game state. A third run has its touch
+cancelled over the same cell and then repeats the drag. Skipped when Node.js is
 not installed.
 """
 
@@ -85,7 +86,17 @@ const out = JSON.parse(casesJson).map(({ seed, to }) => {
   touch.fire('touchmove', { touches: [pt(to)], changedTouches: [pt(to)] });
   touch.fire('touchend', { touches: [], changedTouches: [pt(to)] });
 
+  const cancel = game(seed);
+  cancel.fire('touchstart', { touches: [pt(from)], changedTouches: [pt(from)] });
+  cancel.fire('touchmove', { touches: [pt(to)], changedTouches: [pt(to)] });
+  cancel.fire('touchcancel', { touches: [], changedTouches: [pt(to)] });
+  const cancelled = cancel.state();
+  cancel.fire('touchstart', { touches: [pt(from)], changedTouches: [pt(from)] });
+  cancel.fire('touchmove', { touches: [pt(to)], changedTouches: [pt(to)] });
+  cancel.fire('touchend', { touches: [], changedTouches: [pt(to)] });
+
   return {
+    cancelled, afterCancel: cancel.state(),
     before, mouse: mouse.state(), touch: touch.state(), prevented: touch.prevented(),
   };
 });
@@ -122,9 +133,12 @@ def filled(grid):
     return sum(1 for row in grid for cell in row if cell)
 
 
-@pytest.mark.parametrize(
+each_case = pytest.mark.parametrize(
     "index", range(len(CASES)), ids=[f"seed{c['seed']}-{c['to']['x']},{c['to']['y']}" for c in CASES]
 )
+
+
+@each_case
 def test_touch_drag_places_a_piece_like_the_mouse(index):
     r = run_cases()[index]
     placed = len(r["before"]["pieces"][0])
@@ -134,3 +148,12 @@ def test_touch_drag_places_a_piece_like_the_mouse(index):
     # the same drag by touch ends in the same state
     assert r["touch"] == r["mouse"]
     assert r["prevented"] == 3, "each touch event keeps the page from scrolling"
+
+
+@each_case
+def test_cancelled_touch_returns_the_piece_to_the_tray(index):
+    r = run_cases()[index]
+    # nothing is placed, although the touch was over a cell where the piece fits
+    assert r["cancelled"] == r["before"]
+    # and the piece can be dragged again
+    assert r["afterCancel"] == r["mouse"]
