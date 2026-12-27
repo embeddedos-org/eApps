@@ -7,7 +7,8 @@ canvas keeps the listeners the page adds so events can be sent through them.
 Each case drags the first tray piece to a board cell, once with mouse events
 and once with touch events, from the same seed, and checks that the piece was
 placed and that both runs end in the same game state. A third run has its touch
-cancelled over the same cell and then repeats the drag. Skipped when Node.js is
+cancelled over the same cell and then repeats the drag, and two more have a
+second finger come and go during the drag. Skipped when Node.js is
 not installed.
 """
 
@@ -81,7 +82,7 @@ const out = JSON.parse(casesJson).map(({ seed, to }) => {
   mouse.fire('mouseup', { clientX: to.x, clientY: to.y });
 
   const touch = game(seed);
-  const pt = p => ({ clientX: p.x, clientY: p.y });
+  const pt = (p, identifier = 0) => ({ identifier, clientX: p.x, clientY: p.y });
   touch.fire('touchstart', { touches: [pt(from)], changedTouches: [pt(from)] });
   touch.fire('touchmove', { touches: [pt(to)], changedTouches: [pt(to)] });
   touch.fire('touchend', { touches: [], changedTouches: [pt(to)] });
@@ -95,7 +96,24 @@ const out = JSON.parse(casesJson).map(({ seed, to }) => {
   cancel.fire('touchmove', { touches: [pt(to)], changedTouches: [pt(to)] });
   cancel.fire('touchend', { touches: [], changedTouches: [pt(to)] });
 
+  // Finger 0 drags the piece; finger 1 touches the board, moves and lifts (or
+  // is cancelled) first. Then finger 0 drops the piece.
+  const other = { x: 163, y: 197 };  // row 5, column 4
+  const twoFingers = lift => {
+    const g = game(seed);
+    g.fire('touchstart', { touches: [pt(from)], changedTouches: [pt(from)] });
+    g.fire('touchmove', { touches: [pt(to)], changedTouches: [pt(to)] });
+    g.fire('touchstart', { touches: [pt(to), pt(from, 1)], changedTouches: [pt(from, 1)] });
+    g.fire('touchmove', { touches: [pt(to), pt(other, 1)], changedTouches: [pt(other, 1)] });
+    g.fire(lift, { touches: [pt(to)], changedTouches: [pt(other, 1)] });
+    const during = g.state();
+    const at = JSON.parse(vm.runInContext('JSON.stringify([dragX, dragY])', g.ctx));
+    g.fire('touchend', { touches: [], changedTouches: [pt(to)] });
+    return { during, at, after: g.state() };
+  };
+
   return {
+    twoFingers: ['touchend', 'touchcancel'].map(twoFingers),
     cancelled, afterCancel: cancel.state(),
     before, mouse: mouse.state(), touch: touch.state(), prevented: touch.prevented(),
   };
@@ -157,3 +175,16 @@ def test_cancelled_touch_returns_the_piece_to_the_tray(index):
     assert r["cancelled"] == r["before"]
     # and the piece can be dragged again
     assert r["afterCancel"] == r["mouse"]
+
+
+@each_case
+def test_second_finger_does_not_take_over_the_drag(index):
+    r = run_cases()[index]
+    to = CASES[index]["to"]
+    for run in r["twoFingers"]:
+        # the second finger has gone: nothing is placed, the drag is still on,
+        # and the piece is still under the first finger
+        assert run["during"] == {**r["before"], "dragging": True}
+        assert run["at"] == [to["x"], to["y"]]
+        # the first finger still drops the piece
+        assert run["after"] == r["mouse"]
