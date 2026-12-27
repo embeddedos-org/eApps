@@ -102,6 +102,27 @@ if (!out.error) {
   out.levelAfterClear = String(el('level').textContent);
   out.timersAfterClear = liveMs();
 
+  // The drop timer at other levels. Each runs the script in a page of its own:
+  // set the line count, fill the bottom row and drop a piece, so that the
+  // page's own place() clears the row.
+  out.timersByLevel = [9, 19, 89, 99, 109].map(linesBefore => {
+    const timers = [];
+    const node = { width: 200, height: 400, getContext: () => ctx2d, addEventListener() {} };
+    const page = vm.createContext({
+      document: { getElementById: () => node, addEventListener() {} },
+      navigator: {}, console, Math: fixedMath, alert() {},
+      setInterval(fn, ms) { timers.push({ ms }); return timers.length; },
+      clearInterval(id) { if (timers[id - 1]) timers[id - 1].cleared = true; },
+    });
+    vm.runInContext(script, page);
+    vm.runInContext(
+      `lines=${linesBefore};level=Math.floor(lines/10)+1;board[ROWS-1].fill('#fff');hardDrop();`, page);
+    return {
+      lines: vm.runInContext('lines', page), level: vm.runInContext('level', page),
+      ms: timers.filter(t => !t.cleared).map(t => t.ms),
+    };
+  });
+
   // Phase 2: stop steering and let the stack top out.
   out.timerIdBeforeGameOver = liveIds().slice(-1)[0] || 0;
   while (alerts.length === 0 && ticks < 5000) {
@@ -186,3 +207,17 @@ def test_clearing_lines_without_a_level_up_keeps_the_drop_speed():
     # 500 ms the game started with.
     assert out["timersAfterClear"] == [500], \
         f"level 1 drop timer changed to {out['timersAfterClear']} after a line clear"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_drop_speed_at_higher_levels():
+    out = _run_page()
+    assert out["error"] is None, f"script stopped on load: {out['error']}"
+    # 40 ms faster per level, down to 100 ms from level 11 on
+    assert out["timersByLevel"] == [
+        {"lines": 10, "level": 2, "ms": [460]},
+        {"lines": 20, "level": 3, "ms": [420]},
+        {"lines": 90, "level": 10, "ms": [140]},
+        {"lines": 100, "level": 11, "ms": [100]},
+        {"lines": 110, "level": 12, "ms": [100]},
+    ]
