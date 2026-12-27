@@ -88,7 +88,7 @@
    ],
    "icon": "assets/icons/eoffice.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/chrome/",
+   "source": "extensions/browser/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-chrome-v1.0.0",
    "tags": [
@@ -111,7 +111,7 @@
    ],
    "icon": "assets/icons/eoffice.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/firefox/",
+   "source": "extensions/browser/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-firefox-v1.0.0",
    "tags": [
@@ -134,7 +134,7 @@
    ],
    "icon": "assets/icons/eoffice.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/safari/",
+   "source": "extensions/safari/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-safari-v1.0.0",
    "tags": [
@@ -157,7 +157,7 @@
    ],
    "icon": "assets/icons/eoffice.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/edge/",
+   "source": "extensions/browser/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-edge-v1.0.0",
    "tags": [
@@ -180,7 +180,7 @@
    ],
    "icon": "assets/icons/eoffice.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/opera/",
+   "source": "extensions/browser/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-opera-v1.0.0",
    "tags": [
@@ -203,7 +203,7 @@
    ],
    "icon": "assets/icons/eoffice.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/brave/",
+   "source": "extensions/browser/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/eoffice-brave-v1.0.0",
    "tags": [
@@ -364,7 +364,7 @@
    ],
    "icon": "assets/icons/ebot.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/chrome/",
+   "source": "browser-extensions/ebot/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-chrome-v1.0.0",
    "tags": [
@@ -387,7 +387,7 @@
    ],
    "icon": "assets/icons/ebot.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/firefox/",
+   "source": "browser-extensions/ebot/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-firefox-v1.0.0",
    "tags": [
@@ -410,7 +410,7 @@
    ],
    "icon": "assets/icons/ebot.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "extensions/browser/edge/",
+   "source": "browser-extensions/ebot/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/ebot-edge-v1.0.0",
    "tags": [
@@ -895,7 +895,7 @@
    ],
    "icon": "assets/icons/ewallet.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "service-apps/lib/features/ewallet/",
+   "source": "service-apps/lib/features/wallet/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-android-v1.0.0",
    "tags": [
@@ -1151,7 +1151,7 @@
    ],
    "icon": "assets/icons/ewallet.svg",
    "repo": "https://github.com/embeddedos-org/eApps",
-   "source": "service-apps/lib/features/ewallet/",
+   "source": "service-apps/lib/features/wallet/",
    "version": "1.7.0",
    "releaseUrl": "https://github.com/embeddedos-org/eApps/releases/download/ewallet-ios-v1.0.0",
    "tags": [

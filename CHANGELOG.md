@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Eleven marketplace entries point at their source again. `data/apps.json` gave the eOffice
+  browser extensions per-browser folders (`extensions/browser/chrome/` and so on), the eBot AI
+  extensions the same folders, and eWallet `service-apps/lib/features/ewallet/`, none of which
+  exist. They now name `extensions/browser/`, `extensions/safari/`, `browser-extensions/ebot/` and
+  `service-apps/lib/features/wallet/`. Fifteen entries whose source is not in this repository are
+  listed in `tests/test_app_metadata.py`, which fails if another missing source appears.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
