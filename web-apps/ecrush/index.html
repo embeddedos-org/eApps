@@ -26,7 +26,7 @@ canvas{border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);cursor:pointer}
 const C=document.getElementById('c'),ctx=C.getContext('2d');
 const COLS=7,ROWS=7,SZ=38,PAD=3;
 const GEMS=['🔴','🟠','🟡','🟢','🔵','🟣','⚪'];
-let board,score,sel,animating;
+let board,score,sel;
 function rand(){return Math.floor(Math.random()*GEMS.length);}
 function newBoard(){
   do{board=Array.from({length:ROWS},()=>Array.from({length:COLS},rand));}
@@ -47,7 +47,7 @@ function clearMatches(){
 }
 function swap(r1,c1,r2,c2){const t=board[r1][c1];board[r1][c1]=board[r2][c2];board[r2][c2]=t;}
 function click(r,c){
-  if(animating||r<0||r>=ROWS||c<0||c>=COLS)return; // the canvas is wider than the grid
+  if(r<0||r>=ROWS||c<0||c>=COLS)return; // the canvas is wider than the grid
   if(!sel){sel={r,c};draw();return;}
   const dr=Math.abs(r-sel.r),dc=Math.abs(c-sel.c);
   if((dr===1&&dc===0)||(dr===0&&dc===1)){

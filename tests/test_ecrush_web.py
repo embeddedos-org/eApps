@@ -3,8 +3,8 @@ eCrush web app: a click outside the 7x7 grid is ignored.
 
 The inline script in web-apps/ecrush/index.html is run in Node with a
 minimal DOM and canvas stub. The canvas keeps the listeners the page adds,
-so each case sends clicks at canvas coordinates through the page's own click
-handler and reads back the selection, the board and any error thrown.
+so each case sends clicks, or touches, at canvas coordinates through the page's
+own handlers and reads back the selection, the board and any error thrown.
 Math.random is a seeded PRNG, so every run deals the same board. Skipped
 when Node.js is not installed.
 
@@ -30,7 +30,7 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const cases = JSON.parse(casesJson);
 
-function run({ seed, clicks }) {
+function run({ seed, input, clicks }) {
   let s = seed >>> 0;
   const math = Object.create(Math);
   math.random = () => {  // mulberry32
@@ -47,19 +47,22 @@ function run({ seed, clicks }) {
     id, textContent: '', width: 280, height: 280,
     getContext: () => ctx2d,
     addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
-    dispatchEvent() {},
+    dispatchEvent(ev) { (listeners[ev.type] || []).forEach(fn => fn(ev)); },
     getBoundingClientRect: () => ({ left: 0, top: 0 }),
   });
   const ctx = vm.createContext({
     document: { getElementById: el, addEventListener() {} },
-    navigator: {}, console, Math: math, JSON, MouseEvent: function () {},
+    navigator: {}, console, Math: math, JSON,
+    MouseEvent: function (type, init) { Object.assign(this, init, { type }); },
   });
   vm.runInContext(script, ctx);
   const before = vm.runInContext('JSON.stringify(board)', ctx);
   const steps = clicks.map(([x, y]) => {
     let error = null;
     try {
-      (listeners.click || []).forEach(fn => fn({ clientX: x, clientY: y }));
+      const at = { clientX: x, clientY: y };
+      const ev = input === 'touchstart' ? { touches: [at], preventDefault() {} } : at;
+      (listeners[input] || []).forEach(fn => fn(ev));
     } catch (e) {
       error = String(e);
     }
@@ -90,8 +93,13 @@ CASES = {
 }
 
 
+# A tap reaches click() by another way: the page turns touchstart into a click.
+INPUTS = ["click", "touchstart"]
+
+
 def run_cases():
-    payload = [{"seed": 1, "clicks": clicks} for clicks, _ in CASES.values()]
+    keys = [(name, event) for name in CASES for event in INPUTS]
+    payload = [{"seed": 1, "input": event, "clicks": CASES[name][0]} for name, event in keys]
     proc = subprocess.run(
         [NODE, "-e", HARNESS, str(HTML), json.dumps(payload)],
         check=False,
@@ -100,7 +108,7 @@ def run_cases():
         timeout=120,
     )
     assert proc.returncode == 0, proc.stderr
-    return dict(zip(CASES, json.loads(proc.stdout)))
+    return dict(zip(keys, json.loads(proc.stdout)))
 
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js not installed")
@@ -111,10 +119,11 @@ def results():
     return run_cases()
 
 
+@pytest.mark.parametrize("event", INPUTS)
 @pytest.mark.parametrize("name", list(CASES))
-def test_clicks_outside_the_grid_are_ignored(results, name):
+def test_clicks_outside_the_grid_are_ignored(results, name, event):
     _, expected = CASES[name]
-    got = results[name]
+    got = results[name, event]
     assert [step["error"] for step in got["steps"]] == [None] * len(expected)
     assert [step["sel"] for step in got["steps"]] == expected
     assert got["boardUnchanged"]
