@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The eBlocks web app can be played on a touch screen. Its `touchstart` handler blocked the
+  touch's default action and sent a `click`, which the game does not listen for; with the default
+  blocked the browser made no mouse events either, and there were no `touchmove` or `touchend`
+  handlers, so a piece could not be picked up or dropped by touch. Touches now go to the same
+  drag handlers as the mouse, and a touch the browser cancels returns the piece to the tray.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

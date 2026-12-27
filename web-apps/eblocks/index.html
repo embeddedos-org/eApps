@@ -89,18 +89,33 @@ function getTrayPiece(x,y){
   }
   return -1;
 }
-C.addEventListener('mousedown',e=>{const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const idx=getTrayPiece(x,y);if(idx>=0){dragging=true;dragPiece=pieces[idx];dragX=x;dragY=y;draw();}});
-C.addEventListener('mousemove',e=>{if(!dragging)return;const r=C.getBoundingClientRect();dragX=e.clientX-r.left;dragY=e.clientY-r.top;draw();});
-C.addEventListener('mouseup',e=>{
+function dragStart(e){const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const idx=getTrayPiece(x,y);if(idx>=0){dragging=true;dragPiece=pieces[idx];dragX=x;dragY=y;draw();}}
+function dragMove(e){if(!dragging)return;const r=C.getBoundingClientRect();dragX=e.clientX-r.left;dragY=e.clientY-r.top;draw();}
+function dragEnd(e){
   if(!dragging)return;
   const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
   const {r:gr,c:gc}=getCell(x,y);
   const idx=pieces.indexOf(dragPiece);
   if(canPlace(dragPiece,gr,gc)){place(dragPiece,gr,gc);pieces[idx]=null;if(pieces.every(p=>!p))pieces=[randPiece(),randPiece(),randPiece()];}
   dragging=false;dragPiece=null;draw();
-});
+}
+C.addEventListener('mousedown',dragStart);
+C.addEventListener('mousemove',dragMove);
+C.addEventListener('mouseup',dragEnd);
 newGame();
-C.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];C.dispatchEvent(new MouseEvent('click',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});
+// Preventing the touch default keeps the page from scrolling, and also stops
+// the browser from making mouse events out of the touch, so the touch points
+// go to the drag handlers directly. A Touch has clientX/clientY like a mouse
+// event; the finger that lifted is only in changedTouches. A drag belongs to
+// the finger that started it: other fingers do not move, end or restart it.
+let touchId;
+const dragTouch=list=>Array.from(list).find(t=>t.identifier===touchId);
+C.addEventListener('touchstart',e=>{e.preventDefault();if(dragging&&dragTouch(e.touches))return;const t=e.changedTouches[0];touchId=t.identifier;dragStart(t);},{passive:false});
+C.addEventListener('touchmove',e=>{e.preventDefault();const t=dragTouch(e.changedTouches);if(t)dragMove(t);},{passive:false});
+C.addEventListener('touchend',e=>{e.preventDefault();const t=dragTouch(e.changedTouches);if(t)dragEnd(t);},{passive:false});
+// The browser took the touch away (a call, a system gesture): the player did
+// not drop the piece, so it goes back to the tray and is not placed.
+C.addEventListener('touchcancel',e=>{if(!dragTouch(e.changedTouches))return;dragging=false;dragPiece=null;draw();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 </script>
 </body></html>
