@@ -97,9 +97,10 @@ C.addEventListener('mouseup',e=>{
   const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
   const {r:gr,c:gc}=getCell(x,y);
   const idx=pieces.indexOf(dragPiece);
-  if(canPlace(dragPiece,gr,gc)){place(dragPiece,gr,gc);pieces[idx]=null;if(pieces.every(p=>!p))pieces=[randPiece(),randPiece(),randPiece()];}
+  const placed=canPlace(dragPiece,gr,gc);
+  if(placed){place(dragPiece,gr,gc);pieces[idx]=null;if(pieces.every(p=>!p))pieces=[randPiece(),randPiece(),randPiece()];}
   dragging=false;dragPiece=null;draw();
-  if(!pieces.some(p=>p&&fitsAnywhere(p))){alert('Game Over! Score: '+score);newGame();}
+  if(placed&&!pieces.some(p=>p&&fitsAnywhere(p))){alert('Game Over! Score: '+score);newGame();}
 });
 newGame();
 C.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];C.dispatchEvent(new MouseEvent('click',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});

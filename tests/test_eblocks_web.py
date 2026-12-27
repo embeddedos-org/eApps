@@ -220,6 +220,12 @@ GAME_OVER_CASES = {
         [ONE, ONE, WIDE], 120,
         [], 33, 120, [None, ONE, WIDE],
     ),
+    # the dragged piece does not fit where it is dropped: nothing was placed,
+    # so the drop does not end the game
+    "the drop places nothing": (
+        [WIDE, TALL, SQUARE], 50,
+        [], 32, 50, [WIDE, TALL, SQUARE],
+    ),
 }
 
 
