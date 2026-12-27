@@ -17,6 +17,7 @@
   #pragma comment(lib, "ws2_32.lib")
   #define CLOSE_SOCKET closesocket
 #else
+  #include <errno.h>
   #include <sys/socket.h>
   #include <netinet/in.h>
   #include <arpa/inet.h>
@@ -27,6 +28,30 @@
 /* ══════════════════════════════════════════════════════════════════════
  *  HTTP transport — talks to EAI Ebot Server (/v1/chat, /v1/complete…)
  * ══════════════════════════════════════════════════════════════════════ */
+
+/* A server may close the connection before it has read the whole request.
+ * send() must then fail instead of ending the program with SIGPIPE: Linux has
+ * a flag for that, macOS a socket option (set in ebot_http_request). */
+#if defined(MSG_NOSIGNAL) && !defined(SO_NOSIGPIPE)
+  #define EBOT_SEND_FLAGS MSG_NOSIGNAL
+#else
+  #define EBOT_SEND_FLAGS 0
+#endif
+
+/* Send all of `data`; one send() may take only part of it. 0, or -1. */
+static int ebot_send_all(int fd, const char *data, size_t len) {
+    while (len > 0) {
+        int chunk = len > 65536 ? 65536 : (int)len;  /* Windows takes an int */
+        int n = (int)send(fd, data, chunk, EBOT_SEND_FLAGS);
+#ifndef _WIN32
+        if (n < 0 && errno == EINTR) continue;
+#endif
+        if (n <= 0) return -1;
+        data += n;
+        len  -= (size_t)n;
+    }
+    return 0;
+}
 
 static int ebot_http_request(ebot_state_t *s, const char *method,
                              const char *path, const char *body,
@@ -46,6 +71,10 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
         return -1;
     }
     s->connected = true;
+#ifdef SO_NOSIGPIPE
+    int on = 1;
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+#endif
 
     /* Only the headers go through this buffer; the body is sent from the
      * caller's memory. Formatting both into one buffer let a body near
@@ -69,13 +98,13 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
             "Connection: close\r\n\r\n",
             method, path, s->host, s->port);
     }
-    if (rlen < 0 || (size_t)rlen >= sizeof(request)) {
+    if (rlen < 0 || (size_t)rlen >= sizeof(request) ||
+        ebot_send_all(fd, request, (size_t)rlen) < 0 ||
+        ebot_send_all(fd, body, blen) < 0) {
         CLOSE_SOCKET(fd);
+        s->connected = false;
         return -1;
     }
-    send(fd, request, rlen, 0);
-    if (blen > 0)
-        send(fd, body, (int)blen, 0);
 
     int total = 0;
     char buf[4096];
@@ -153,19 +182,32 @@ int ebot_state_init(ebot_state_t *state, const char *host, uint16_t port) {
     return 0;
 }
 
+/* {"key":"text"} in a buffer sized for the text, so a long text is never cut
+ * off. The caller frees it; NULL when out of memory. */
+static char *ebot_json_body(const char *key, const char *text) {
+    size_t size = sizeof("{\"\":\"\"}") + strlen(key) + strlen(text);
+    char *body = (char *)malloc(size);
+    if (body) snprintf(body, size, "{\"%s\":\"%s\"}", key, text);
+    return body;
+}
+
 int ebot_send_message(ebot_state_t *state, const char *message) {
     if (!state || !message || !*message) return -1;
 
     ebot_add_message(state, EBOT_MSG_USER, message);
 
-    char body[8192];
-    snprintf(body, sizeof(body), "{\"message\":\"%s\"}", message);
+    char *body = ebot_json_body("message", message);
+    if (!body) return -1;
 
     char *response = (char *)malloc(EBOT_RESPONSE_BUF);
-    if (!response) return -1;
+    if (!response) {
+        free(body);
+        return -1;
+    }
 
     int rc = ebot_http_request(state, "POST", "/v1/chat", body,
                                response, EBOT_RESPONSE_BUF);
+    free(body);
     if (rc == 0) {
         char reply[EBOT_MAX_MSG_LEN];
         if (json_get_string(response, "response", reply, sizeof(reply))) {
@@ -197,14 +239,18 @@ int ebot_complete(ebot_state_t *state, const char *prompt) {
 
     ebot_add_message(state, EBOT_MSG_USER, prompt);
 
-    char body[8192];
-    snprintf(body, sizeof(body), "{\"prompt\":\"%s\"}", prompt);
+    char *body = ebot_json_body("prompt", prompt);
+    if (!body) return -1;
 
     char *response = (char *)malloc(EBOT_RESPONSE_BUF);
-    if (!response) return -1;
+    if (!response) {
+        free(body);
+        return -1;
+    }
 
     int rc = ebot_http_request(state, "POST", "/v1/complete", body,
                                response, EBOT_RESPONSE_BUF);
+    free(body);
     if (rc == 0) {
         char reply[EBOT_MAX_MSG_LEN];
         if (json_get_string(response, "text", reply, sizeof(reply))) {

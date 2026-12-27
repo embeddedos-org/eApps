@@ -7,7 +7,8 @@
   JSON body were formatted into one 8192-byte buffer, and `send()` was given snprintf's would-be
   length rather than what fit, so a message of about 8000 characters sent stack memory after the
   truncated request. The headers are now formatted alone and the body is sent from the caller's
-  memory, so a long message also reaches the server whole instead of cut off.
+  memory. The body is no longer limited to 8191 bytes either, so a long message reaches the
+  server whole instead of cut off, and a request that cannot be sent completely now fails.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
