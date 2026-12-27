@@ -76,6 +76,26 @@ class TestGeneratorMetaTotalApps(unittest.TestCase):
         self.assertEqual(result.returncode, 0,
                          f"validator failed: {result.stdout}\n{result.stderr}")
 
+    def test_corrected_sources_survive_regeneration(self):
+        """Issue #158: these folders were corrected in data/apps.json by hand.
+
+        The generator must write the same ones, or the next run brings back
+        paths that do not exist.
+        """
+        ids = [f"eoffice-{b}" for b in ("chrome", "firefox", "safari", "edge", "opera", "brave")]
+        ids += [f"ebot-{b}" for b in ("chrome", "firefox", "edge")]
+        ids += ["ewallet-android", "ewallet-ios"]
+
+        def sources(path):
+            apps = json.loads(path.read_text(encoding="utf-8"))["apps"]
+            found = {a["id"]: a.get("source") for a in apps}
+            return {i: found.get(i) for i in ids}
+
+        generated = sources(self._generate())
+        self.assertEqual(generated, sources(REPO / "data" / "apps.json"))
+        for app, source in generated.items():
+            self.assertTrue((REPO / source).is_dir(), f"{app}: no folder {source}")
+
     def test_repo_catalogue_is_not_modified(self):
         """Guard the isolation itself.
 

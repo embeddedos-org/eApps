@@ -59,7 +59,7 @@ for bid, bname, ext in browsers:
     add(f"eoffice-{bid}", f"eOffice for {bname}",
         f"Full eOffice productivity suite as a {bname} extension — eDocs, eSheets, eSlides, ePlanner, eNotes.",
         "browser-ext", [bid], ["productivity", "office", "docs", "sheets"],
-        source=f"extensions/browser/{bid}/")
+        source="extensions/safari/" if bid == "safari" else "extensions/browser/")
 
 # eBrowser extensions
 for bid, bname, ext in browsers:
@@ -73,7 +73,7 @@ for bid, bname, ext in [("chrome","Chrome",".zip"), ("firefox","Firefox",".xpi")
     add(f"ebot-{bid}", f"eBot AI for {bname}",
         f"AI assistant chatbot extension for {bname} — ask questions, summarize pages, translate.",
         "browser-ext", [bid], ["ai", "chatbot", "assistant", "productivity"],
-        source=f"extensions/browser/{bid}/")
+        source="browser-extensions/ebot/")
 
 # ═══════════════════════════════════════════════════════════
 # IDE & DEV TOOLS EXTENSIONS
@@ -121,12 +121,14 @@ mobile_apps_defs = [
     ("etravel", "eTravel", "Travel planning and booking with itinerary management.", ["travel", "booking", "itinerary"]),
     ("ewallet", "eWallet", "Digital wallet with payments, transaction history, multi-currency.", ["fintech", "payments", "wallet"]),
 ]
+# Feature folders that are not named after the app.
+MOBILE_SOURCE_DIRS = {"ewallet": "wallet"}
 for mid, mname, mdesc, mtags in mobile_apps_defs:
     add(f"{mid}-android", f"{mname} for Android",
         f"{mdesc} Available for Android Phone, Tablet, and Android TV.",
         "mobile-android", ["android", "android-tv", "android-tablet"],
         mtags + ["flutter", "android"],
-        source=f"service-apps/lib/features/{mid}/")
+        source=f"service-apps/lib/features/{MOBILE_SOURCE_DIRS.get(mid, mid)}/")
 
 # eOffice for Android
 add("eoffice-android", "eOffice for Android",
@@ -164,7 +166,7 @@ for mid, mname, mdesc, mtags in mobile_apps_defs:
         f"{mdesc} Available for iPhone and iPad via TestFlight.",
         "mobile-ios", ["ios", "ipados"],
         mtags + ["flutter", "ios"],
-        source=f"service-apps/lib/features/{mid}/")
+        source=f"service-apps/lib/features/{MOBILE_SOURCE_DIRS.get(mid, mid)}/")
 
 add("eoffice-ios", "eOffice for iOS",
     "Full eOffice suite on iPhone and iPad — eDocs, eSheets, eSlides, eNotes, ePlanner.",
