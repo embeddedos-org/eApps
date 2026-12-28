@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB ebot keeps a quoted value whole when it inserts. The key=value parser stopped every value at
+  the first space or comma, quoted or not, so "add name='alice smith' into users" inserted
+  `alice` and "add note='a, b' into t" inserted `a`; an empty quoted value (`name=''`) was not
+  recognised at all. A quoted value now runs to its closing quote; unquoted values are unchanged.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
