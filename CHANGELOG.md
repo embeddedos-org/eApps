@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Task text in the eTrack web app is shown as typed instead of being read as HTML. The list was
+  built with the text pasted into `innerHTML`, so a task such as `<img src=x onerror=alert(1)>` ran
+  its script on every load and `fix <title> tag` lost its words. The text is now escaped when the
+  list is drawn; what is saved is unchanged (#138).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
