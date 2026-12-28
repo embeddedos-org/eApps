@@ -85,3 +85,7 @@ In `tests/test_app_lifecycle.c`, add the `extern` declarations for `<app_id>_inf
 There is no runtime registration step. `apps/suite/suite.c` holds no list of apps, and no app
 calls `eapps_registry_register()` (only `tests/test_registry.c` does), so the wiring above is
 everything that connects an app to the build.
+
+Not every existing app follows these steps yet, so check them here rather than copy another
+app: `ebot` is not in `SUITE_LINK_LIBS`, and `etrack` is built with the connectivity apps but
+linked with the productivity apps.

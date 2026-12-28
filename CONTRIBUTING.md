@@ -82,6 +82,8 @@ app(ezip): add TAR extraction support
 5. Update the native app counts in `README.md` (it has no per-app table)
 6. See [Adding Apps Guide](docs/adding-apps.md) for details
 
+There is no runtime registration step: these files are all that connects an app to the build.
+
 ## Reporting Issues
 
 - Use GitHub Issues for bug reports and feature requests
