@@ -9,6 +9,7 @@ own click listener. Each case checks what Save stored and which card the list
 marks as open. Skipped when Node.js is not installed.
 """
 
+import functools
 import json
 import shutil
 import subprocess
@@ -106,7 +107,9 @@ CASES = [
 ]
 
 
+@functools.lru_cache(maxsize=None)
 def run_cases():
+    """All cases in one Node process, run once for the whole file."""
     payload = [{"notes": NOTES, "steps": steps} for _, steps, _, _ in CASES]
     proc = subprocess.run(
         [NODE, "-e", HARNESS, str(HTML), json.dumps(payload)],
