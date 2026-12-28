@@ -38,6 +38,9 @@ else()
     add_compile_options(-Wall -Wextra -Wno-unused-parameter)
 endif()
 
+# --- Static analysis (opt-in: -DEAPPS_ENABLE_CPPCHECK=ON adds a 'cppcheck' target) ---
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/cppcheck.cmake)
+
 # --- LVGL ---
 set(LV_CONF_PATH "${CMAKE_CURRENT_SOURCE_DIR}/extern/lv_conf.h" CACHE STRING "" FORCE)
 add_definitions(-DLV_CONF_INCLUDE_SIMPLE=1)
