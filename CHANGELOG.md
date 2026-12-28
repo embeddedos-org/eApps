@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- `login()` in `shared/js/auth.js` no longer reports a login with no token as a success. It stored
+  the response's `token` without checking it, so a 200 answer without one saved the string
+  `"undefined"`: `isAuthenticated()` then returned true and every request went out with
+  `Authorization: Bearer undefined`, replacing any earlier session. Such a response now rejects
+  with `Login failed: no token in response` and the stored token is left as it was.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
