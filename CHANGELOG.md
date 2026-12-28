@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The Office 365 add-in manifest (`extensions/office365/manifest.xml`) parses as XML. `<OfficeApp>`
+  used `xsi:type` without declaring the `xsi` prefix, so every XML parser rejected the file
+  ("unbound prefix"). The prefix is now declared. The manifest still lacks the GUID `<Id>`,
+  `DefaultLocale`, `DisplayName`, `Description` and `SourceLocation` that Office requires.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
