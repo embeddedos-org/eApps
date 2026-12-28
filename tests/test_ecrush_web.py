@@ -17,6 +17,7 @@ installed.
 """
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -160,3 +161,9 @@ def test_a_new_board_in_a_game_is_announced(results):
     assert results["redeals"] > 0, "no game needed a new board, so nothing was checked"
     assert results["silentRedeals"] == 0
     assert results["staleMessages"] == 0
+
+
+def test_message_is_announced_to_screen_readers():
+    """WCAG 2.1, 4.1.3: the new-board message is a status message."""
+    tag = re.search(r'<p[^>]*id="hint"[^>]*>', HTML.read_text(encoding="utf-8")).group()
+    assert 'role="status"' in tag and 'aria-live="polite"' in tag, tag

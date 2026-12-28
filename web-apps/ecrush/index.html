@@ -20,7 +20,7 @@ canvas{border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);cursor:pointer}
 <header><h1>💎 eCrush</h1><span class="score-badge">Score: <span id="score">0</span></span></header>
 <div class="game-wrap">
   <canvas id="c" width="280" height="280"></canvas>
-  <p class="hint" id="hint">Click two adjacent gems to swap • Match 3+ to score</p>
+  <p class="hint" id="hint" role="status" aria-live="polite">Click two adjacent gems to swap • Match 3+ to score</p>
 </div>
 <script>
 const C=document.getElementById('c'),ctx=C.getContext('2d');
