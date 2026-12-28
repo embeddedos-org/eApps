@@ -39,6 +39,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 ```bash
+sudo apt install cppcheck   # macOS: brew install cppcheck
 cmake -B build -DEAPPS_ENABLE_CPPCHECK=ON
 cmake --build build --target cppcheck
 ```

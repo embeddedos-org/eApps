@@ -35,6 +35,7 @@ ctest --test-dir build --output-on-failure
 
 ```bash
 clang-format -i core/**/*.c core/**/*.h apps/**/*.c apps/**/*.h
+sudo apt install cppcheck   # macOS: brew install cppcheck
 cmake -B build -DEAPPS_ENABLE_CPPCHECK=ON
 cmake --build build --target cppcheck
 ```

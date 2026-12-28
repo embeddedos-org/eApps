@@ -1,7 +1,7 @@
 # cmake/cppcheck.cmake
 # Optional cppcheck integration for static analysis
 #
-# Usage:
+# Usage (cppcheck must be installed):
 #   cmake -B build -DEAPPS_ENABLE_CPPCHECK=ON
 #   cmake --build build --target cppcheck
 
@@ -39,6 +39,7 @@ if(EAPPS_ENABLE_CPPCHECK)
             COMMENT "Running cppcheck static analysis..."
         )
     else()
-        message(WARNING "cppcheck not found — 'cppcheck' target will not be available")
+        message(FATAL_ERROR "cppcheck not found, but EAPPS_ENABLE_CPPCHECK is ON. "
+            "Install cppcheck, or configure without the option.")
     endif()
 endif()
