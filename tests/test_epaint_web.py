@@ -369,6 +369,9 @@ function run(steps) {
   const window = { addEventListener: on('window') };
   const ctx = vm.createContext({ document, window, navigator: {}, console, Math });
   vm.runInContext(script, ctx);
+  // Count what the page puts on an array: the fill's stack is its only one.
+  vm.runInContext(`var pushed = 0; { const push = Array.prototype.push;
+    Array.prototype.push = function (...v) { pushed += v.length; return push.apply(this, v); }; }`, ctx);
 
   const ev = (p) => ({ clientX: p[0], clientY: p[1], preventDefault: noop });
   const tev = (p) => ({ touches: [{ clientX: p[0], clientY: p[1] }], preventDefault: noop });
@@ -391,7 +394,7 @@ function run(steps) {
     for (let x = 0; x < width; x++) row += NAME[px.slice((y * width + x) * 4, (y * width + x) * 4 + 4).join(',')] || '?';
     rows.push(row);
   }
-  return { rows, writes: writes - writesBefore };
+  return { rows, writes: writes - writesBefore, pushed: vm.runInContext('pushed', ctx) };
 }
 
 process.stdout.write(JSON.stringify(JSON.parse(casesJson).map(run)));
@@ -485,3 +488,9 @@ def test_fill_tool_floods_the_region(fill_results, name):
     got = fill_results[name]
     assert got["rows"] == expected, "\n" + "\n".join(got["rows"])
     assert got["writes"] == writes
+
+
+def test_fill_puts_each_pixel_on_the_stack_once(fill_results):
+    """Queuing every neighbour of every pixel took about 160 MB on a 4K page."""
+    pixels = 20 * 12
+    assert fill_results["a blank page fills whole"]["pushed"] == 2 * pixels  # x and y
