@@ -61,6 +61,14 @@ class TestVscodeTsconfig(unittest.TestCase):
                 package = json.loads((ext / "package.json").read_text(encoding="utf-8"))
                 self.assertEqual(package["scripts"].get("vscode:prepublish"), "npm run compile")
 
+    def test_sources_are_not_packaged(self):
+        for ext in EXTENSIONS:
+            with self.subTest(extension=ext.parent.name):
+                ignored = (ext / ".vscodeignore").read_text(encoding="utf-8").splitlines()
+                self.assertIn("src/**", ignored)
+                self.assertIn("tsconfig.json", ignored)
+                self.assertFalse([line for line in ignored if line.startswith("out")])
+
 
 if __name__ == "__main__":
     unittest.main()
