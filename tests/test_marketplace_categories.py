@@ -118,7 +118,7 @@ def test_a_category_without_an_order_goes_last():
     orders = {"a": 3, "b": None, "c": 1, "d": 2}
     catalogue = {
         "categories": [
-            {"id": i, "name": i.upper(), "icon": "puzzle", **({"order": n} if n else {})}
+            {"id": i, "name": i.upper(), "icon": "puzzle", **({"order": n} if n is not None else {})}
             for i, n in orders.items()
         ],
         "apps": [dict(app, id=i, category=i) for i in orders],
