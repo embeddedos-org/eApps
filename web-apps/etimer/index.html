@@ -156,8 +156,9 @@ document.getElementById('timerStart').addEventListener('click',()=>{
 document.getElementById('timerReset').addEventListener('click',()=>setMode(mode));
 document.querySelectorAll('.mode-tab').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.mode)));
 // Some browsers (iOS Safari before 16.4, some embedded web views) have no
-// Notification API; the timer must still work there.
-if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();
+// Notification API; the timer must still work there. Ask from the Start click:
+// Firefox and Safari ignore a permission request that is not made from a user action.
+document.getElementById('timerStart').addEventListener('click',()=>{if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();});
 updateCircle();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 </script>
