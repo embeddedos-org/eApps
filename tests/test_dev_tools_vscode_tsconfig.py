@@ -6,8 +6,8 @@ so `npm run compile` stopped with TS5057 and the extension had nothing to load.
 
 These tests check the configuration without running tsc, so they need no Node
 and no network: the tsconfig parses, and compiling src/ into outDir produces
-the file package.json names as "main". Compiling was checked by hand with tsc
-(see the pull request).
+the file package.json names as "main". The compile-vscode-extensions job in
+ci.yml runs tsc on every extension.
 """
 import json
 import unittest
@@ -16,10 +16,16 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parent.parent
 EXTENSIONS = sorted(p.parent for p in (REPO / "dev-tools").glob("*/vscode/package.json"))
 
+# Every extension. A new one is added here, so that none escapes these checks.
+TOOLS = {
+    "ebot", "econverter", "efiles", "eftp", "enote", "epdf", "erunner", "eserial",
+    "eslice", "essh", "etimer", "etools", "eviewer", "ezip",
+}
+
 
 class TestVscodeTsconfig(unittest.TestCase):
     def test_extensions_found(self):
-        self.assertEqual(len(EXTENSIONS), 14)
+        self.assertEqual({ext.parent.name for ext in EXTENSIONS}, TOOLS)
 
     def test_tsconfig_present_and_parses(self):
         for ext in EXTENSIONS:
@@ -40,10 +46,20 @@ class TestVscodeTsconfig(unittest.TestCase):
                 out_dir = PurePosixPath(options["outDir"])
                 root_dir = ext / options["rootDir"]
                 # tsc writes <rootDir>/<rel>.ts to <outDir>/<rel>.js.
+                self.assertTrue(
+                    main.is_relative_to(out_dir), f"main {main} is not under outDir {out_dir}"
+                )
                 rel = main.relative_to(out_dir)
                 source = root_dir / rel.with_suffix(".ts")
                 self.assertTrue(source.is_file(), f"{main} would need {source}")
                 self.assertEqual(options["module"].lower(), "commonjs")
+
+    def test_packaging_compiles_first(self):
+        """out/ is not in git, so `vsce package` has to build it."""
+        for ext in EXTENSIONS:
+            with self.subTest(extension=ext.parent.name):
+                package = json.loads((ext / "package.json").read_text(encoding="utf-8"))
+                self.assertEqual(package["scripts"].get("vscode:prepublish"), "npm run compile")
 
 
 if __name__ == "__main__":

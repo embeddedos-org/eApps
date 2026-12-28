@@ -62,6 +62,21 @@ jobs:
         run: python3 -m pytest tests/test_epaint_web.py -v
       - name: dev-tools VS Code tsconfig regression tests
         run: python3 -m pytest tests/test_dev_tools_vscode_tsconfig.py -v
+
+  compile-vscode-extensions:
+    name: Compile the dev-tools VS Code extensions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Compile every extension
+        run: |
+          for extension in dev-tools/*/vscode; do
+            (cd "$extension" && npm install --no-audit --no-fund && npm run compile && test -f out/extension.js)
+          done
+
   build:
     name: Native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
