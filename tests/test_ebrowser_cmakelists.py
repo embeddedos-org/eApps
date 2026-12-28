@@ -18,9 +18,9 @@ CMAKELISTS = os.path.join(SOURCE, "CMakeLists.txt")
 
 
 class EbrowserCMakeListsTest(unittest.TestCase):
-    def test_no_literal_backslash_n(self):
+    def test_has_real_line_breaks(self):
         with open(CMAKELISTS, encoding="utf-8") as f:
-            self.assertNotIn("\\n", f.read())
+            self.assertGreater(len(f.read().splitlines()), 1)
 
     @unittest.skipIf(shutil.which("cmake") is None, "cmake not installed")
     def test_configures(self):

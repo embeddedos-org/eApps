@@ -60,7 +60,7 @@ jobs:
         run: python3 -m pytest tests/test_tetris_web.py -v
       - name: ePaint web-app regression tests
         run: python3 -m pytest tests/test_epaint_web.py -v
-      - name: test_ebrowser_cmakelists regression tests
+      - name: eBrowser desktop CMakeLists.txt regression tests
         run: python3 -m pytest tests/test_ebrowser_cmakelists.py -v
   build:
     name: Native (${{ matrix.os }})
