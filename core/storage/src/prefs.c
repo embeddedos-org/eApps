@@ -64,8 +64,17 @@ const char *eapps_prefs_get_string(eapps_prefs_t *p, const char *key, const char
     return e ? e->value : def;
 }
 
+/* Each entry is saved as one "key=value" line. A key that holds '=' or a line
+ * break, or a value that holds a line break, would read back as other keys,
+ * and a key too long for its buffer would be stored cut short and never found
+ * again, so every later set would add another copy. Such input is refused. */
+static bool storable(const char *key, const char *val) {
+    if (strlen(key) >= MAX_KEY_LEN || strpbrk(key, "=\r\n")) return false;
+    return strpbrk(val, "\r\n") == NULL;
+}
+
 void eapps_prefs_set_string(eapps_prefs_t *p, const char *key, const char *val) {
-    if (!p || !key || !val) return;
+    if (!p || !key || !val || !storable(key, val)) return;
     pref_entry_t *e = find_entry(p, key);
     if (e) { snprintf(e->value, MAX_VAL_LEN, "%s", val); return; }
     if (p->count >= MAX_ENTRIES) return;

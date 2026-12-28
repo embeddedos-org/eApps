@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- Preferences no longer come back changed after a restart, and a long key no longer fills the
+  table. `eapps_prefs_set_string()` wrote keys and values to the `.ini` file as they were, so a
+  key holding `=` or a line break, or a value holding a line break, read back as other keys
+  (`"a=b"` set to `"v"` reloaded as `a` = `"b=v"`; a value of `"dark\ninjected=1"` added a key
+  `injected`). A key of 64 bytes or more was stored cut short, could never be found again, and
+  every set added another copy, so 64 such sets left no room for any other key. Such keys and
+  values are now refused.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
