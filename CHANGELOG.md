@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The Fill tool in the ePaint web app fills. The toolbar offered it, but no code handled `fill`,
+  so choosing it and clicking did nothing. A press with Fill now floods the clicked pixel's
+  region, every touching pixel of exactly that colour, with the current colour. The match is
+  exact, so a soft-edged stroke can leave a thin fringe of its blended pixels unfilled.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
