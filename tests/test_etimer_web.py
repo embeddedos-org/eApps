@@ -1,5 +1,6 @@
 """
-eTimer web app: the timer works in a browser that has no Notification API.
+eTimer web app: the timer works in a browser that has no Notification API, and
+it counts down real time when its interval runs late (a background tab).
 
 The inline script in web-apps/etimer/index.html is run in Node with a
 minimal DOM stub and fake timers. Skipped when Node.js is not installed.
@@ -18,7 +19,7 @@ NODE = shutil.which("node")
 HARNESS = r"""
 const vm = require('vm');
 const fs = require('fs');
-const [htmlPath, withNotification] = process.argv.slice(1);  // node -e: argv[0] is node
+const [htmlPath, withNotification, scenario] = process.argv.slice(1);  // node -e: argv[0] is node
 const html = fs.readFileSync(htmlPath, 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -38,13 +39,16 @@ function el(id) {
 }
 const document = { getElementById: el, querySelectorAll: () => [] };
 
-// Fake timers: tick() runs every live interval callback once.
+// Fake timers and clock: tick(ms) moves the clock on by ms (one second unless
+// given) and then runs every live interval callback once. A background tab is
+// modelled by a tick that moves the clock on by more than a second.
 let nextId = 1;
+let clock = 1700000000000;
 const intervals = new Map();
-function tick() { for (const fn of [...intervals.values()]) fn(); }
+function tick(ms = 1000) { clock += ms; for (const fn of [...intervals.values()]) fn(); }
 
 const sandbox = {
-  document, navigator: {}, console,
+  document, navigator: {}, console, Date: { now: () => clock },
   setInterval(fn) { const id = nextId++; intervals.set(id, fn); return id; },
   clearInterval(id) { intervals.delete(id); },
 };
@@ -69,14 +73,32 @@ try {
   const ctx = vm.createContext(sandbox);
   vm.runInContext(script, ctx);
   out.loaded = true;
-  // Short break: 5 minutes. Run it to the end and one tick past.
-  vm.runInContext("setMode('short')", ctx);
-  listeners.timerStart.click.forEach(fn => fn());
-  for (let i = 0; i <= 5 * 60; i++) tick();
-  out.display = el('timerDisplay').textContent;
-  out.sessions = el('sessionCount').textContent;
-  out.button = el('timerStart').textContent;
-  out.running = intervals.size;
+  if (scenario === 'throttled') {
+    // Pomodoro: 25 minutes. Ten seconds in the foreground, then the tab is
+    // hidden and the browser runs the interval once a minute.
+    listeners.timerStart.click.forEach(fn => fn());
+    for (let i = 0; i < 10; i++) tick();
+    out.afterTen = el('timerDisplay').textContent;
+    tick(60000);
+    out.afterMinute = el('timerDisplay').textContent;
+    for (let i = 0; i < 23; i++) tick(60000);
+    out.afterTwentyFour = el('timerDisplay').textContent;
+    tick(60000);  // the deadline has passed: 00:00
+    out.atEnd = el('timerDisplay').textContent;
+    tick(60000);
+    out.sessions = el('sessionCount').textContent;
+    out.button = el('timerStart').textContent;
+    out.running = intervals.size;
+  } else {
+    // Short break: 5 minutes. Run it to the end and one tick past.
+    vm.runInContext("setMode('short')", ctx);
+    listeners.timerStart.click.forEach(fn => fn());
+    for (let i = 0; i <= 5 * 60; i++) tick();
+    out.display = el('timerDisplay').textContent;
+    out.sessions = el('sessionCount').textContent;
+    out.button = el('timerStart').textContent;
+    out.running = intervals.size;
+  }
 } catch (e) {
   out.error = String(e);
 }
@@ -85,10 +107,14 @@ process.stdout.write(JSON.stringify(out));
 """
 
 
-def run(mode):
-    """mode: "0" no Notification API, "1" working API, "2" API that throws."""
+def run(mode, scenario="break"):
+    """mode: "0" no Notification API, "1" working API, "2" API that throws.
+
+    scenario: "break" runs a Short Break to its end one second at a time;
+    "throttled" runs a Pomodoro whose interval fires once a minute.
+    """
     proc = subprocess.run(
-        [NODE, "-e", HARNESS, str(HTML), mode],
+        [NODE, "-e", HARNESS, str(HTML), mode, scenario],
         check=False,
         capture_output=True,
         text=True,
@@ -131,6 +157,25 @@ def test_etimer_resets_when_constructing_a_notification_throws():
     got = run("2")
     assert "error" not in got, got.get("error")
     assert got["display"] == "05:00", got
+    assert got["sessions"] == 1
+    assert got["button"] == "Start"
+    assert got["running"] == 0
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_etimer_counts_real_time_when_the_interval_runs_late():
+    """A hidden tab runs the interval late; the countdown must follow the clock.
+
+    Browsers throttle timers in background tabs (Chrome runs them at most once
+    a minute after a tab has been hidden for five minutes). Counting one second
+    per interval call made a 25:00 Pomodoro take hours in a background tab.
+    """
+    got = run("0", "throttled")
+    assert "error" not in got, got.get("error")
+    assert got["afterTen"] == "24:50"
+    assert got["afterMinute"] == "23:50"
+    assert got["afterTwentyFour"] == "00:50"
+    assert got["atEnd"] == "00:00"
     assert got["sessions"] == 1
     assert got["button"] == "Start"
     assert got["running"] == 0

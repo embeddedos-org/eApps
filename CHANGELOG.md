@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eTimer web app keeps time in a background tab. The countdown took one second off per call
+  of its one-second interval, and browsers run intervals late in hidden tabs (Chrome at most
+  once a minute after five minutes), so a 25:00 Pomodoro left in a background tab could take
+  hours. The countdown now runs to a deadline set when Start or Resume is pressed.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

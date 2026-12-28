@@ -131,7 +131,7 @@ footer{padding:12px 20px;text-align:center;font-size:11px;color:#94a3b8;border-t
 <script>
 
 const MODES={pomodoro:{label:'Focus',mins:25},short:{label:'Short Break',mins:5},long:{label:'Long Break',mins:15}};
-let mode='pomodoro',secs=25*60,running=false,interval=null,sessions=0;
+let mode='pomodoro',secs=25*60,running=false,interval=null,sessions=0,endAt=0;
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function updateCircle(){
   const total=MODES[mode].mins*60;
@@ -150,7 +150,10 @@ function setMode(m){
 }
 document.getElementById('timerStart').addEventListener('click',()=>{
   if(!running){running=true;document.getElementById('timerStart').textContent='Pause';
-    interval=setInterval(()=>{if(secs<=0){clearInterval(interval);running=false;sessions++;document.getElementById('sessionCount').textContent=sessions;document.getElementById('timerStart').textContent='Start';if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('eTimer',{body:MODES[mode].label+' complete!'});}catch(e){}}setMode(mode);return;}secs--;document.getElementById('timerDisplay').textContent=fmt(secs);updateCircle();},1000);
+    // Count down to a deadline rather than a second per call: a background tab runs
+    // the interval late (Chrome: once a minute after five minutes hidden).
+    endAt=Date.now()+secs*1000;
+    interval=setInterval(()=>{if(secs<=0){clearInterval(interval);running=false;sessions++;document.getElementById('sessionCount').textContent=sessions;document.getElementById('timerStart').textContent='Start';if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('eTimer',{body:MODES[mode].label+' complete!'});}catch(e){}}setMode(mode);return;}secs=Math.max(0,Math.round((endAt-Date.now())/1000));document.getElementById('timerDisplay').textContent=fmt(secs);updateCircle();},1000);
   }else{running=false;clearInterval(interval);document.getElementById('timerStart').textContent='Resume';}
 });
 document.getElementById('timerReset').addEventListener('click',()=>setMode(mode));
