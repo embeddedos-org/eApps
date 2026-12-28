@@ -152,7 +152,7 @@ document.getElementById('setAlarm').addEventListener('click',()=>{
   alarmTime=document.getElementById('alarmTime').value;
   if(!alarmTime)return;
   clearInterval(alarmInt);
-  alarmInt=setInterval(()=>{const now=new Date();const cur=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(cur===alarmTime){clearInterval(alarmInt);alert('⏰ Alarm! '+alarmTime);}},1000);
+  alarmInt=setInterval(()=>{const now=new Date();const cur=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(cur===alarmTime){clearInterval(alarmInt);document.getElementById('alarmStatus').textContent='';alert('⏰ Alarm! '+alarmTime);}},1000);
   document.getElementById('alarmStatus').textContent='Alarm set for '+alarmTime;
 });
 // Tabs

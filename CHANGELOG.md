@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- Once the eClock web app's alarm has rung, the Alarm tab no longer says "Alarm set for" that
+  time. The alarm rings once and is then cleared, but the status line kept saying it was set, so
+  it looked as if it would ring again the next day. The status line is now emptied when the alarm
+  rings, as it is before any alarm is set.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
