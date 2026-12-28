@@ -48,7 +48,7 @@ class QueryParser:
             raise QueryParseError(f"Unknown query type: {query_dict.get('type')}")
 
     def _resolve_type(self, query_dict: dict[str, Any]) -> QueryType:
-        raw_type = query_dict.get("type", "").lower()
+        raw_type = _lowered(query_dict.get("type"), "query type")
         type_map = {
             "sql": QueryType.SQL,
             "relational": QueryType.SQL,
@@ -67,7 +67,7 @@ class QueryParser:
         return type_map[raw_type]
 
     def _parse_sql(self, q: dict[str, Any]) -> UnifiedQuery:
-        action = q.get("action", "").lower()
+        action = _lowered(q.get("action"), "action")
         if action not in self.VALID_SQL_ACTIONS:
             raise QueryParseError(
                 f"Invalid SQL action '{action}'. Valid: {self.VALID_SQL_ACTIONS}"
@@ -90,7 +90,7 @@ class QueryParser:
         return UnifiedQuery(type=QueryType.SQL, sql=sql_query)
 
     def _parse_document(self, q: dict[str, Any]) -> UnifiedQuery:
-        action = q.get("action", "").lower()
+        action = _lowered(q.get("action"), "action")
         if action not in self.VALID_DOC_ACTIONS:
             raise QueryParseError(
                 f"Invalid document action '{action}'. Valid: {self.VALID_DOC_ACTIONS}"
@@ -111,7 +111,7 @@ class QueryParser:
         return UnifiedQuery(type=QueryType.DOCUMENT, document=doc_query)
 
     def _parse_kv(self, q: dict[str, Any]) -> UnifiedQuery:
-        action = q.get("action", "").lower()
+        action = _lowered(q.get("action"), "action")
         if action not in self.VALID_KV_ACTIONS:
             raise QueryParseError(
                 f"Invalid KV action '{action}'. Valid: {self.VALID_KV_ACTIONS}"
@@ -129,3 +129,16 @@ class QueryParser:
 
 class QueryParseError(Exception):
     """Raised when a query cannot be parsed."""
+
+
+def _lowered(value: Any, field: str) -> str:
+    """Lower-case a "type" or "action" value; a missing or null one becomes "".
+
+    Any other non-string (a number, a list, an object) is a parse error, not an
+    AttributeError from calling ``.lower()`` on it.
+    """
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise QueryParseError(f"Invalid {field} {value!r}: must be a string")
+    return value.lower()
