@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The expression parser reports a function name longer than 15 letters as an unknown function.
+  It kept the first 15 letters and left the rest in the input, so `abcdefghijklmnop(1)` or
+  `sqrtsqrtsqrtsqrtsqrt(4)` gave "Syntax error" while a shorter unknown name such as `foo(1)` gave
+  "Unknown function". The whole name is now read; only the first 15 letters are compared.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
