@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- An insert through eDB's query planner (the ebot route) reports the id of the row it added.
+  The planner returned the store's `affected_rows`, which is 1 for every single-row insert, as
+  `last_row_id`, so every insert after the first into a table reported id 1.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
