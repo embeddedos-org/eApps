@@ -74,6 +74,7 @@ def validate(data, registry=None):
 
     categories = data.get("categories") or []
     cat_ids = set()
+    cat_orders = {}
     for i, c in enumerate(categories):
         if not isinstance(c, dict):
             errors.append(f"categories[{i}] must be an object")
@@ -90,6 +91,15 @@ def validate(data, registry=None):
             errors.append(f"categories[{i}] missing name")
         elif not isinstance(c["name"], str):
             errors.append(f"categories[{i}] name must be a string")
+        # The marketplace page shows the categories in this order.
+        order = c.get("order")
+        if isinstance(order, bool) or not isinstance(order, int):
+            errors.append(f"categories[{i}] ({c.get('id')}) order must be an integer")
+        elif order in cat_orders:
+            errors.append(f"categories[{i}] ({c.get('id')}) has the same order "
+                          f"as {cat_orders[order]!r}: {order}")
+        else:
+            cat_orders[order] = c.get("id")
 
     apps = data.get("apps") or []
     seen_ids = set()

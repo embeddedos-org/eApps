@@ -111,11 +111,16 @@
           "name": {
             "minLength": 1,
             "type": "string"
+          },
+          "order": {
+            "description": "Position on the marketplace page, unique.",
+            "type": "integer"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "order"
         ],
         "type": "object"
       },

@@ -12,14 +12,14 @@ data = {
         "hubUrl": "https://embeddedos-org.github.io/eApps/"
     },
     "categories": [
-        {"id": "browser-ext", "name": "Browser Extensions", "icon": "\U0001f310", "description": "Chrome, Firefox, Safari, Edge, Opera, Brave browser extensions"},
-        {"id": "ide-ext", "name": "IDE & Dev Tools", "icon": "\U0001f6e0\ufe0f", "description": "VS Code, JetBrains, Obsidian, Sublime, Vim/Neovim extensions"},
-        {"id": "mobile-android", "name": "Android & TV", "icon": "\U0001f4f1", "description": "Android Phone, Tablet, Android TV, Wear OS apps"},
-        {"id": "mobile-ios", "name": "iOS & iPadOS", "icon": "\U0001f34e", "description": "iPhone, iPad, Apple Watch, Apple TV apps"},
-        {"id": "desktop", "name": "Desktop", "icon": "\U0001f5a5\ufe0f", "description": "Windows, macOS, Linux, EoS — x86_64, ARM64, Apple Silicon"},
-        {"id": "native", "name": "Embedded / Native", "icon": "\u2699\ufe0f", "description": "C + LVGL apps for EoS and embedded platforms"},
-        {"id": "service", "name": "Cloud & Services", "icon": "\u2601\ufe0f", "description": "Firebase, Docker, APIs, backend services"},
-        {"id": "os-images", "name": "OS & VM Images", "icon": "\U0001f4bf", "description": "EoS ISO, VirtualBox OVA, VMware VMDK, QEMU qcow2"},
+        {"id": "browser-ext", "order": 3, "name": "Browser Extensions", "icon": "\U0001f310", "description": "Chrome, Firefox, Safari, Edge, Opera, Brave browser extensions"},
+        {"id": "ide-ext", "order": 4, "name": "IDE & Dev Tools", "icon": "\U0001f6e0\ufe0f", "description": "VS Code, JetBrains, Obsidian, Sublime, Vim/Neovim extensions"},
+        {"id": "mobile-android", "order": 5, "name": "Android & TV", "icon": "\U0001f4f1", "description": "Android Phone, Tablet, Android TV, Wear OS apps"},
+        {"id": "mobile-ios", "order": 6, "name": "iOS & iPadOS", "icon": "\U0001f34e", "description": "iPhone, iPad, Apple Watch, Apple TV apps"},
+        {"id": "desktop", "order": 7, "name": "Desktop", "icon": "\U0001f5a5\ufe0f", "description": "Windows, macOS, Linux, EoS — x86_64, ARM64, Apple Silicon"},
+        {"id": "native", "order": 2, "name": "Embedded / Native", "icon": "\u2699\ufe0f", "description": "C + LVGL apps for EoS and embedded platforms"},
+        {"id": "service", "order": 8, "name": "Cloud & Services", "icon": "\u2601\ufe0f", "description": "Firebase, Docker, APIs, backend services"},
+        {"id": "os-images", "order": 9, "name": "OS & VM Images", "icon": "\U0001f4bf", "description": "EoS ISO, VirtualBox OVA, VMware VMDK, QEMU qcow2"},
     ],
     "apps": []
 }

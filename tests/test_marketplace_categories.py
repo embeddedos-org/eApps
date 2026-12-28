@@ -94,14 +94,27 @@ def test_category_filter_shows_its_apps_and_has_a_pill(category):
 def test_categories_are_named_and_ordered_by_the_catalogue():
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     result = render(catalogue, ["all"])
-    ids = [c["id"] for c in catalogue["categories"]]
+    in_order = sorted(catalogue["categories"], key=lambda c: c["order"])
+    ids = [c["id"] for c in in_order]
     assert re.findall(r'data-cat="([^"]*)"', result["pills"]) == ["all", *ids]
     for c in catalogue["categories"]:
         assert f'{c["name"]} <span' in result["pills"]
     used = {app["category"] for app in catalogue["apps"]}
     assert re.findall(r'category-name">([^<]*)<', result["page"]) == [
-        c["name"] for c in catalogue["categories"] if c["id"] in used
+        c["name"] for c in in_order if c["id"] in used
     ]
+
+
+def test_the_order_of_the_json_array_does_not_matter():
+    catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    before = render(catalogue, ["all"])["page"]
+    catalogue["categories"].reverse()
+    assert render(catalogue, ["all"])["page"] == before
+
+
+def test_the_page_starts_with_health_and_the_native_apps():
+    page = render(json.loads(CATALOGUE.read_text(encoding="utf-8")), ["all"])["page"]
+    assert re.findall(r'category-name">([^<]*)<', page)[:2] == ["Health", "Embedded / Native"]
 
 
 def test_every_category_has_an_icon_and_no_icon_name_is_printed():

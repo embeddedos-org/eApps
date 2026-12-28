@@ -103,7 +103,7 @@
   </div>
 </footer>
 <script>
-// Category names, icons and order come from the catalogue. Some of its icons are
+// Category names, icons and order (its `order` numbers) come from the catalogue. Some of its icons are
 // names, not emoji; the test figures are not in the catalogue.
 const ICON_BY_NAME={puzzle:'🧩',smartphone:'📱',globe:'🌐'};
 const CATEGORY_TESTS={health:'141 tests passing',native:'1,058 tests passing','browser-ext':'460 tests passing','ide-ext':'460 tests passing','mobile-android':'37 tests passing','mobile-ios':'37 tests passing',desktop:'150 tests passing',service:'26 tests passing','os-images':'13 QEMU tests passing'};
@@ -125,7 +125,8 @@ async function loadApps(){
 function listCategories(listed){
   const known=new Set(listed.map(c=>c.id));
   const extra=[...new Set(allApps.map(a=>a.category))].filter(id=>!known.has(id)).map(id=>({id}));
-  return [...listed,...extra].map(({id,name,icon})=>({
+  const ordered=[...listed].sort((a,b)=>a.order-b.order);
+  return [...ordered,...extra].map(({id,name,icon})=>({
     id,label:name||id,icon:/^[\w-]+$/.test(icon||'')?ICON_BY_NAME[icon]||'📦':icon||'📦',tests:CATEGORY_TESTS[id]||''}));
 }
 function renderFilters(){
@@ -169,7 +170,7 @@ function renderAll(){
 function renderCard(app){
   const platforms=(app.platform||[]).slice(0,4);
   const extra=(app.platform||[]).length-4;
-  const fallback=categories.find(c=>c.id===app.category).icon;
+  const fallback=(categories.find(c=>c.id===app.category)||{}).icon||'📦';
   return `<div class="app-card" onclick="window.open('${app.repo||'https://github.com/embeddedos-org/eApps'}','_blank')">
     <div class="app-card-header">
       <img class="app-icon" src="${app.icon||''}" alt="${app.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">

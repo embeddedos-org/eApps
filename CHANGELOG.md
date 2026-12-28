@@ -8,7 +8,11 @@
   `extensions` and 4 under `mobile`, so those were left off the page, even under "All Apps (124)",
   and had no filter. The category names, icons and order now come from the catalogue's own list
   instead of three copies in the page, and a category missing from that list still gets a section
-  and a filter after the others.
+  and a filter after the others. The order is a new `order` number on each category, required and
+  unique in `scripts/validate_apps.py`; it keeps the order the page had. Eight headings change to
+  the catalogue's names: Health Suite is now Health, Native LVGL Apps is Embedded / Native, IDE
+  Extensions is IDE & Dev Tools, Android Apps is Android & TV, iOS Apps is iOS & iPadOS, Desktop
+  Apps is Desktop, Cloud Services is Cloud & Services, and OS Images is OS & VM Images.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

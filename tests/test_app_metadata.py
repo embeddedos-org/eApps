@@ -17,7 +17,7 @@ def good_app(**over):
 
 def good_doc(**over):
     d = {"meta": {"total_apps": 1, "version": "1.0.0"},
-         "categories": [{"id": "c1", "name": "Cat"}],
+         "categories": [{"id": "c1", "name": "Cat", "order": 1}],
          "apps": [good_app()]}
     d.update(over)
     return d
@@ -66,9 +66,17 @@ class TestValidateApps(unittest.TestCase):
                             validate(good_doc(apps=[good_app(category="nope")]))))
 
     def test_duplicate_category_id(self):
-        d = good_doc(categories=[{"id": "c1", "name": "A"},
-                                 {"id": "c1", "name": "B"}])
+        d = good_doc(categories=[{"id": "c1", "name": "A", "order": 1},
+                                 {"id": "c1", "name": "B", "order": 2}])
         self.assertTrue(any("duplicate category id" in e for e in validate(d)))
+
+    def test_category_order_is_required_and_unique(self):
+        for bad in ({}, {"order": None}, {"order": "1"}, {"order": 1.5}, {"order": True}):
+            d = good_doc(categories=[{"id": "c1", "name": "A", **bad}])
+            self.assertEqual(validate(d), ["categories[0] (c1) order must be an integer"], bad)
+        d = good_doc(categories=[{"id": "c1", "name": "A", "order": 1},
+                                 {"id": "c2", "name": "B", "order": 1}])
+        self.assertEqual(validate(d), ["categories[1] (c2) has the same order as 'c1': 1"])
 
     def test_bad_version(self):
         self.assertTrue(any("bad version" in e for e in
@@ -136,11 +144,11 @@ class TestFieldTypes(unittest.TestCase):
         self.assertTrue(any("category must be a string" in e for e in errs), errs)
 
     def test_non_string_category_id_is_reported(self):
-        errs = self.errors_for(good_doc(categories=[{"id": ["c1"], "name": "Cat"}]))
+        errs = self.errors_for(good_doc(categories=[{"id": ["c1"], "name": "Cat", "order": 1}]))
         self.assertTrue(any("id must be a string" in e for e in errs), errs)
 
     def test_non_string_names_are_reported(self):
-        errs = self.errors_for(good_doc(categories=[{"id": "c1", "name": 3}],
+        errs = self.errors_for(good_doc(categories=[{"id": "c1", "name": 3, "order": 1}],
                                         apps=[good_app(name=5)]))
         self.assertTrue(any("categories[0] name must be a string" in e
                             for e in errs), errs)
