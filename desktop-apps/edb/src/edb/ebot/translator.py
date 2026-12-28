@@ -198,7 +198,11 @@ class NLQueryTranslator:
 
     def _parse_simple_data(self, data_str: str) -> dict[str, str] | None:
         """Parse simple key=value pairs from a string."""
-        pairs = re.findall(r"(\w+)\s*=\s*['\"]?([^,'\"\s]+)['\"]?", data_str)
+        # A quoted value runs to its closing quote, so it may hold spaces and
+        # commas; an unquoted value stops at the first space or comma.
+        pairs = re.findall(
+            r"(\w+)\s*=\s*(?:'([^']*)'|\"([^\"]*)\"|([^,'\"\s]+))", data_str
+        )
         if pairs:
-            return dict(pairs)
+            return {key: s or d or bare for key, s, d, bare in pairs}
         return None
