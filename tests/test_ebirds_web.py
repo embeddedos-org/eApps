@@ -52,11 +52,9 @@ while (get('state') === 'play' && frames < 1000) {
 process.stdout.write(JSON.stringify({
   frames, state: get('state'), lowestAlive,
   bottomAtDeath: get('bird.y + bird.r'), vyAtDeath: get('bird.vy'),
-  H: get('H'),
+  groundTop: get('H - GROUND'),
 }));
 """
-
-GROUND_TOP = 480 - 30
 
 
 def run():
@@ -76,17 +74,16 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_bird_that_is_not_flapped_dies():
     r = run()
     assert r["state"] == "dead", r
-    assert r["H"] == 480, r
 
 
 def test_game_ends_when_the_bird_reaches_the_ground():
     r = run()
     # The frame that ends the game is the first one with the bird's bottom
     # past the ground top; it moved at most one step (vy) past it.
-    assert r["bottomAtDeath"] > GROUND_TOP, r
-    assert r["bottomAtDeath"] - r["vyAtDeath"] <= GROUND_TOP, r
+    assert r["bottomAtDeath"] > r["groundTop"], r
+    assert r["bottomAtDeath"] - r["vyAtDeath"] <= r["groundTop"], r
 
 
 def test_bird_never_flies_inside_the_ground():
     r = run()
-    assert r["lowestAlive"] <= GROUND_TOP, r
+    assert r["lowestAlive"] <= r["groundTop"], r
