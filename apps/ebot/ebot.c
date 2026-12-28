@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // eBot — EoS LVGL Application
 #include "ebot.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,10 +43,7 @@
   #error "eBot: this platform needs a way to send() without raising SIGPIPE"
 #endif
 
-/* Set before connect(): a send() or recv() that makes no progress for
- * `timeout_ms` fails (0: no limit), and send() never raises SIGPIPE.
- * 0, or -1 when an option cannot be set. */
-static int ebot_socket_setup(int fd, uint32_t timeout_ms) {
+static int ebot_set_timeout(int fd, int option, uint32_t timeout_ms) {
 #ifdef _WIN32
     DWORD tv = timeout_ms;
 #else
@@ -53,8 +51,17 @@ static int ebot_socket_setup(int fd, uint32_t timeout_ms) {
     tv.tv_sec  = (time_t)(timeout_ms / 1000);
     tv.tv_usec = (suseconds_t)(timeout_ms % 1000 * 1000);
 #endif
-    if (setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&tv, sizeof(tv)) != 0 ||
-        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof(tv)) != 0)
+    return setsockopt(fd, SOL_SOCKET, option, (const char *)&tv, sizeof(tv));
+}
+
+/* Set before connect(): a send() or recv() that makes no progress for
+ * `timeout_ms` fails (0: no limit), and send() never raises SIGPIPE. Linux
+ * applies the send limit to connect() as well; macOS, iOS and Windows do not,
+ * so there connect() waits as long as the system lets it.
+ * 0, or -1 when an option cannot be set. */
+static int ebot_socket_setup(int fd, uint32_t timeout_ms) {
+    if (ebot_set_timeout(fd, SO_SNDTIMEO, timeout_ms) != 0 ||
+        ebot_set_timeout(fd, SO_RCVTIMEO, timeout_ms) != 0)
         return -1;
 #ifdef SO_NOSIGPIPE
     int on = 1;
@@ -63,19 +70,73 @@ static int ebot_socket_setup(int fd, uint32_t timeout_ms) {
     return 0;
 }
 
+#ifndef _WIN32
+static uint64_t ebot_now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000;
+}
+
+/* After a signal ended a wait that began at `since`: leave the next wait only
+ * the rest of the time limit. False when no time is left. */
+static bool ebot_wait_again(int fd, int option, uint32_t timeout_ms, uint64_t since) {
+    if (timeout_ms == 0) return true;
+    uint64_t waited = ebot_now_ms() - since;
+    return waited < timeout_ms &&
+           ebot_set_timeout(fd, option, timeout_ms - (uint32_t)waited) == 0;
+}
+#endif
+
+/* One send() or recv(), repeated when a signal interrupts it. All waits
+ * together take no longer than `timeout_ms`. */
+static int ebot_transfer(int fd, bool sending, char *data, int len, uint32_t timeout_ms) {
+#ifdef _WIN32
+    (void)timeout_ms;
+    return sending ? send(fd, data, len, EBOT_SEND_FLAGS) : recv(fd, data, len, 0);
+#else
+    int option = sending ? SO_SNDTIMEO : SO_RCVTIMEO;
+    uint64_t since = ebot_now_ms();
+    bool interrupted = false;
+    for (;;) {
+        ssize_t n = sending ? send(fd, data, (size_t)len, EBOT_SEND_FLAGS)
+                            : recv(fd, data, (size_t)len, 0);
+        if (n < 0 && errno == EINTR && ebot_wait_again(fd, option, timeout_ms, since)) {
+            interrupted = true;
+            continue;
+        }
+        if (n > 0 && interrupted && ebot_set_timeout(fd, option, timeout_ms) != 0) return -1;
+        return (int)n;
+    }
+#endif
+}
+
 /* Send all of `data`; one send() may take only part of it. 0, or -1. */
-static int ebot_send_all(int fd, const char *data, size_t len) {
+static int ebot_send_all(int fd, const char *data, size_t len, uint32_t timeout_ms) {
     while (len > 0) {
         int chunk = len > 65536 ? 65536 : (int)len;  /* Windows takes an int */
-        int n = (int)send(fd, data, chunk, EBOT_SEND_FLAGS);
-#ifndef _WIN32
-        if (n < 0 && errno == EINTR) continue;
-#endif
+        int n = ebot_transfer(fd, true, (char *)data, chunk, timeout_ms);
         if (n <= 0) return -1;
         data += n;
         len  -= (size_t)n;
     }
     return 0;
+}
+
+/* The Content-Length in the response headers, which end at `end`; -1 when
+ * there is none. */
+static long ebot_content_length(const char *response, const char *end) {
+    static const char name[] = "content-length:";
+    const char *line = strstr(response, "\r\n");
+    for (; line && line < end; line = strstr(line + 2, "\r\n")) {
+        const char *p = line + 2;
+        size_t i = 0;
+        while (name[i] && tolower((unsigned char)p[i]) == name[i]) i++;
+        if (name[i]) continue;
+        char *stop;
+        long length = strtol(p + i, &stop, 10);
+        return stop != p + i && length >= 0 ? length : -1;
+    }
+    return -1;
 }
 
 static int ebot_http_request(ebot_state_t *s, const char *method,
@@ -121,29 +182,36 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
             method, path, s->host, s->port);
     }
     if (rlen < 0 || (size_t)rlen >= sizeof(request) ||
-        ebot_send_all(fd, request, (size_t)rlen) < 0 ||
-        ebot_send_all(fd, body, blen) < 0) {
+        ebot_send_all(fd, request, (size_t)rlen, s->timeout_ms) < 0 ||
+        ebot_send_all(fd, body, blen, s->timeout_ms) < 0) {
         CLOSE_SOCKET(fd);
         s->connected = false;
         return -1;
     }
 
-    int total = 0;
-    char buf[4096];
-    while (total < max_len - 1) {
-        int n = recv(fd, buf, sizeof(buf) - 1, 0);
-#ifndef _WIN32
-        if (n < 0 && errno == EINTR) continue;
-#endif
+    /* The response ends after Content-Length bytes, or without that header
+     * when the server closes the connection. One that stops earlier (time
+     * limit, reset, early close) is an error, not a short answer. */
+    int total = 0, n = 0;
+    bool in_headers = true;
+    long expected = -1;
+    response[0] = '\0';
+    while (total < max_len - 1 && (expected < 0 || total < expected)) {
+        n = ebot_transfer(fd, false, response + total, max_len - 1 - total, s->timeout_ms);
         if (n <= 0) break;
-        buf[n] = '\0';
-        int copy = (total + n < max_len - 1) ? n : max_len - 1 - total;
-        memcpy(response + total, buf, copy);
-        total += copy;
+        total += n;
+        response[total] = '\0';
+        const char *end = in_headers ? strstr(response, "\r\n\r\n") : NULL;
+        if (end) {
+            in_headers = false;
+            long length = ebot_content_length(response, end);
+            if (length > max_len) length = max_len;  /* more than fits here */
+            if (length >= 0) expected = (long)(end + 4 - response) + length;
+        }
     }
-    response[total] = '\0';
     CLOSE_SOCKET(fd);
-    if (total == 0) {  /* timed out, reset or closed without an answer */
+    bool full = total == max_len - 1;
+    if (!full && (in_headers || (expected >= 0 ? total < expected : n != 0))) {
         s->connected = false;
         return -1;
     }

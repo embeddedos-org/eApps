@@ -9,6 +9,7 @@
 #include <signal.h>
 #include <stdlib.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -212,6 +213,7 @@ static pid_t serve_not_reading(int reset, uint16_t *port) {
         return pid;
     }
 
+    signal(SIGALRM, SIG_DFL);  /* a test may have its own handler */
     alarm(10);
     int c = accept(fd, NULL, NULL);
     if (c >= 0 && reset) {
@@ -281,6 +283,7 @@ static void check_request_fails(int reset, size_t len) {
         msg[len] = '\0';
         static ebot_state_t s;
         ebot_state_init(&s, "127.0.0.1", port);
+        ASSERT_TRUE(s.timeout_ms > 0, "there is a time limit by default");
         if (!reset)
             s.timeout_ms = 300;
         int rc = ebot_send_message(&s, msg);
@@ -314,11 +317,118 @@ static void test_silent_server_times_out(void) {
     check_request_fails(0, 10);
 }
 
+static void on_alarm(int sig) { (void)sig; }
+
+/* A signal ends a send() or recv() early. The next wait must not start the
+ * time limit again, or a signal every 20 ms would keep the request alive. */
+static void test_signals_do_not_extend_the_time_limit(void) {
+    TEST_SUITE("signals do not extend the time limit");
+    struct sigaction act, old;
+    memset(&act, 0, sizeof(act));
+    act.sa_handler = on_alarm;  /* no SA_RESTART */
+    sigaction(SIGALRM, &act, &old);
+    struct itimerval every = {{0, 20000}, {0, 20000}}, off = {{0, 0}, {0, 0}};
+    setitimer(ITIMER_REAL, &every, NULL);
+    check_request_fails(0, 16 * 1024 * 1024);
+    check_request_fails(0, 10);
+    setitimer(ITIMER_REAL, &off, NULL);
+    sigaction(SIGALRM, &old, NULL);
+}
+
+enum after { CLOSE, RESET, STAY_OPEN };
+
+/* Read the request headers, answer with `response`, then do `after`. */
+static pid_t serve_response(const char *response, enum after after, uint16_t *port) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0)
+        return -1;
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t len = sizeof(addr);
+    if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0 || listen(fd, 1) < 0 ||
+        getsockname(fd, (struct sockaddr *)&addr, &len) < 0) {
+        close(fd);
+        return -1;
+    }
+    *port = ntohs(addr.sin_port);
+
+    pid_t pid = fork();
+    if (pid != 0) {
+        close(fd);
+        return pid;
+    }
+    signal(SIGALRM, SIG_DFL);  /* a test may have its own handler */
+    alarm(10);
+    char req[4096];
+    int c = accept(fd, NULL, NULL);
+    if (c >= 0 && recv(c, req, sizeof(req), 0) > 0) {
+        send(c, response, strlen(response), 0);
+        if (after == RESET) {
+            usleep(100000);  /* a reset may drop what was not read yet */
+            struct linger now = {1, 0};
+            setsockopt(c, SOL_SOCKET, SO_LINGER, &now, sizeof(now));
+        }
+        if (after != STAY_OPEN) {
+            /* The request may arrive in two parts; an unread one would turn
+             * this close into a reset. */
+            if (after == CLOSE) {
+                shutdown(c, SHUT_WR);
+                while (recv(c, req, sizeof(req), 0) > 0) {}
+            }
+            close(c);
+            _exit(0);
+        }
+    }
+    for (;;)
+        pause();
+}
+
+static void test_only_a_complete_answer_counts(void) {
+    static const struct { const char *name, *response; enum after after; int rc; } cases[] = {
+        {"half an answer, then silence",
+         "HTTP/1.1 200 OK\r\nContent-Length: 40\r\n\r\n{\"response\":\"Do not", STAY_OPEN, -1},
+        {"half an answer, then a close",
+         "HTTP/1.1 200 OK\r\nContent-Length: 40\r\n\r\n{\"response\":\"Do not", CLOSE, -1},
+        {"half an answer without a length, then a reset",
+         "HTTP/1.1 200 OK\r\n\r\n{\"response\":\"Do not", RESET, -1},
+        {"half an answer without a length, then silence",
+         "HTTP/1.1 200 OK\r\n\r\n{\"response\":\"Do not", STAY_OPEN, -1},
+        {"half of the headers, then a close", "HTTP/1.1 200 OK\r\nContent-Le", CLOSE, -1},
+        {"a complete answer on a connection that stays open",
+         "HTTP/1.1 200 OK\r\ncontent-length:  17\r\n\r\n{\"response\":\"ok\"}", STAY_OPEN, 0},
+        {"an answer without a length, then a close",
+         "HTTP/1.1 200 OK\r\n\r\n{\"response\":\"ok\"}", CLOSE, 0},
+    };
+    TEST_SUITE("only a complete answer counts");
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        uint16_t port = 0;
+        pid_t pid = serve_response(cases[i].response, cases[i].after, &port);
+        ASSERT_TRUE(pid > 0, "loopback server started");
+        if (pid <= 0)
+            continue;
+        static ebot_state_t s;
+        ebot_state_init(&s, "127.0.0.1", port);
+        s.timeout_ms = 300;
+        int rc = ebot_send_message(&s, "hi");
+        kill(pid, SIGKILL);
+        reap(pid);
+        ASSERT_EQ(rc, cases[i].rc, cases[i].name);
+        ASSERT_EQ(s.connected, cases[i].rc == 0, cases[i].name);
+        const ebot_message_t *last = &s.messages[s.msg_count - 1];
+        ASSERT_TRUE((strcmp(last->text, "ok") == 0) == (cases[i].rc == 0), cases[i].name);
+        ASSERT_TRUE(!strstr(last->text, "Do not"), "half an answer is not shown");
+    }
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
     test_long_text_sent_intact();
     test_reset_is_reported();
     test_silent_server_times_out();
+    test_signals_do_not_extend_the_time_limit();
+    test_only_a_complete_answer_counts();
     TEST_EXIT();
 }
