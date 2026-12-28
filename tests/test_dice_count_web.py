@@ -6,13 +6,15 @@ DOM and canvas stub, the count is typed into the numDice field and roll() is
 called, the same thing the Roll button does. Math.random is fixed so each
 die shows a 4. Skipped when Node.js is not installed.
 
-Loading the script on master stops at the last lines with a ReferenceError
-from the touch handler (a separate issue, fixed in its own change); roll()
-is a function declaration, so it is defined before that line runs and the
-harness carries on.
+Loading the script on master stops at the last lines with "C is not defined"
+from the touch handler. PR #110 fixes that. roll() is a function declaration,
+so it is defined before that line runs and the harness carries on after this
+one error. Any other error fails the tests, and so does this one when the page
+no longer has the line that causes it.
 """
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -42,7 +44,11 @@ const context = vm.createContext({
   document: { getElementById: el, addEventListener() {}, querySelectorAll: () => [] },
   navigator: {}, console, Math: fixedMath, Date,
 });
-try { vm.runInContext(script, context); } catch (e) { if (e.name !== 'ReferenceError') throw e; }
+let loadError = null;
+try { vm.runInContext(script, context); } catch (e) {
+  if (e.message !== 'C is not defined') throw e;
+  loadError = e.message;
+}
 el('numDice').value = count;
 vm.runInContext('roll()', context);
 process.stdout.write(JSON.stringify({
@@ -50,6 +56,8 @@ process.stdout.write(JSON.stringify({
   total: String(el('resultTotal').textContent),
   detail: String(el('resultDetail').textContent),
   height: el('c').height,
+  field: String(el('numDice').value),
+  loadError,
 }));
 """
 
@@ -68,6 +76,12 @@ def roll(count):
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 
 
+def test_page_loads_with_no_error_but_the_known_one():
+    # `C` is used at the start of a line and never declared, until #110 is merged.
+    known = re.search(r"^C\.addEventListener", HTML.read_text(encoding="utf-8"), re.M)
+    assert roll("2")["loadError"] == ("C is not defined" if known else None)
+
+
 @pytest.mark.parametrize("count", ["-3", "-1", "0"])
 def test_count_below_one_rolls_one_die(count):
     r = roll(count)
@@ -75,6 +89,7 @@ def test_count_below_one_rolls_one_die(count):
     assert r["detail"] == "1d6: [4] = 4", r
     assert r["total"] == "4", r
     assert r["height"] > 0, r
+    assert r["field"] == "1", r
 
 
 @pytest.mark.parametrize("count,dice", [("1", 1), ("3", 3), ("10", 10), ("25", 10), ("", 1)])
@@ -82,3 +97,4 @@ def test_count_in_range_and_above(count, dice):
     r = roll(count)
     assert r["rolls"] == [4] * dice, r
     assert r["detail"] == f"{dice}d6: [{', '.join(['4'] * dice)}] = {4 * dice}", r
+    assert r["field"] == str(dice), r
