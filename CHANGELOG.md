@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- Changing the set returned by eDB's `RBACManager.get_permissions()` no longer changes what a role
+  may do. It returned the manager's own set, and every manager shared the sets in
+  `ROLE_PERMISSIONS`, so `get_permissions(Role.READ_ONLY).add(Permission.ADMIN_USERS)` made
+  `read_only` an admin in every `RBACManager` in the process. A set passed to
+  `create_custom_role()` was kept as well, so changing it later changed the role. Each manager now
+  keeps its own copies, and `get_permissions()` returns a copy.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

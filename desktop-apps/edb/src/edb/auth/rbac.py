@@ -12,7 +12,11 @@ class RBACManager:
     """Manages role-based access control."""
 
     def __init__(self) -> None:
-        self._role_permissions: dict[Role, set[Permission]] = dict(ROLE_PERMISSIONS)
+        # Copy each set: a shallow dict copy would share ROLE_PERMISSIONS' sets
+        # with every manager, so one change would reach them all.
+        self._role_permissions: dict[Role, set[Permission]] = {
+            role: set(perms) for role, perms in ROLE_PERMISSIONS.items()
+        }
         self._custom_roles: dict[str, set[Permission]] = {}
 
     def has_permission(self, role: Role | str, permission: Permission) -> bool:
@@ -33,17 +37,17 @@ class RBACManager:
             )
 
     def get_permissions(self, role: Role | str) -> set[Permission]:
-        """Get all permissions for a role."""
+        """Get all permissions for a role (a copy; changing it changes no role)."""
         if isinstance(role, str):
             try:
                 role = Role(role)
             except ValueError:
-                return self._custom_roles.get(role, set())
-        return self._role_permissions.get(role, set())
+                return set(self._custom_roles.get(role, set()))
+        return set(self._role_permissions.get(role, set()))
 
     def create_custom_role(self, name: str, permissions: set[Permission]) -> None:
         """Create a custom role with specific permissions."""
-        self._custom_roles[name] = permissions
+        self._custom_roles[name] = set(permissions)
 
     def can_read(self, role: Role | str) -> bool:
         return self.has_permission(role, Permission.DB_READ)
