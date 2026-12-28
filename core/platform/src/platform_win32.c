@@ -32,8 +32,11 @@ int eapps_clipboard_set(const char *text) {
 }
 
 void eapps_sysinfo_hostname(char *buf, int buf_len) {
+    if (!buf || buf_len <= 0) return;
     DWORD sz = (DWORD)buf_len;
-    GetComputerNameA(buf, &sz);
+    /* On a buffer too small for the name, GetComputerNameA fails and writes
+     * nothing, which would leave the caller's buffer unterminated. */
+    if (!GetComputerNameA(buf, &sz)) buf[0] = '\0';
 }
 
 void eapps_sysinfo_os(char *buf, int buf_len) {

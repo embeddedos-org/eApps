@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- `eapps_sysinfo_hostname()` always leaves a terminated string in the caller's buffer. On
+  Windows a buffer too small for the computer name made `GetComputerNameA` fail without writing
+  anything, so the buffer kept whatever bytes it held before; on Linux and macOS `gethostname`
+  may leave a cut-short name without a terminator. The buffer now holds the name, a cut-short
+  name, or an empty string.
+- `eapps_sysinfo_os()` reports `macOS` on macOS. The macOS build uses `platform_linux.c`, which
+  always wrote `Linux`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
