@@ -1,11 +1,14 @@
-import json
+"""Set the release file links of every app in data/apps.json from its platforms.
+
+Shows the change; --write saves it.
+"""
 import os
+import sys
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_APPS_JSON = os.path.join(_HERE, '..', 'data', 'apps.json')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import catalogue_file  # noqa: E402
 
-with open(_APPS_JSON, 'r', encoding='utf-8') as f:
-    data = json.load(f)
+data = catalogue_file.load()
 
 PLATFORM_EXT = {
     'chrome': '.crx', 'firefox': '.xpi', 'safari': '.safariextz',
@@ -61,10 +64,7 @@ for app in data['apps']:
             del app['downloadUrl']
         changed += 1
 
-with open(_APPS_JSON, 'w', encoding='utf-8') as f:
-    json.dump(data, f, indent=2, ensure_ascii=False)
-
-print(f'Updated {changed} app entries with platform-specific release files')
+print(f'{changed} app entries get platform-specific release files')
 print(f'Total apps: {len(data["apps"])}')
 
 for app in data['apps'][:5]:
@@ -72,3 +72,5 @@ for app in data['apps'][:5]:
     if 'downloads' in app:
         for k, v in list(app['downloads'].items())[:3]:
             print(f'    {k}: {v}')
+
+sys.exit(catalogue_file.finish(data, sys.argv[1:]))

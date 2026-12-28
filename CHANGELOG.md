@@ -7,6 +7,8 @@
   Both opened `data/apps.json` through a hardcoded `c:\Users\spatchava\...` path, so they raised
   `FileNotFoundError` everywhere but the original author's computer. They now resolve the catalogue
   relative to the script, as `scripts/check_formats.py` already does, and work from any directory.
+  Because they can now reach the catalogue, they only show the change unless `--write` is given,
+  and they save it only when the result passes the rules of `scripts/validate_apps.py`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
