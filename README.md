@@ -108,7 +108,8 @@ ctest --test-dir build --output-on-failure
 
 Category options (all `ON` by default): `EAPPS_BUILD_PRODUCTIVITY`, `EAPPS_BUILD_MEDIA`,
 `EAPPS_BUILD_GAMES`, `EAPPS_BUILD_CONNECTIVITY`, `EAPPS_BUILD_SECURITY`,
-`EAPPS_BUILD_WEB`, `EAPPS_BUILD_SUITE`. Cross-compile toolchain files are in `cmake/`
+`EAPPS_BUILD_WEB`, `EAPPS_BUILD_SUITE`. `EAPPS_FORMAT_ERRORS` (default `OFF`) turns printf
+format mismatches in this project's own sources into errors; CI enables it. Cross-compile toolchain files are in `cmake/`
 (Linux, Windows, Android, Android TV, iOS, Emscripten, EoS). CPack settings for NSIS,
 DMG, DEB and RPM installers are in the top-level `CMakeLists.txt`.
 

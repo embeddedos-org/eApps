@@ -78,7 +78,8 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install sdl2
       - name: Configure
-        run: cmake -B build -DBUILD_TESTING=ON
+        # EAPPS_FORMAT_ERRORS: see the Sanitizers job. MSVC ignores it.
+        run: cmake -B build -DBUILD_TESTING=ON -DEAPPS_FORMAT_ERRORS=ON
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test
