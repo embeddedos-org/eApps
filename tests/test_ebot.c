@@ -422,6 +422,56 @@ static void test_only_a_complete_answer_counts(void) {
     }
 }
 
+/* Send "hi" and return the reply in the history. The server answers with
+ * `len` times 'b' under "response", with or without a Content-Length. */
+static const char *reply_of_length(size_t len, int with_length, int *rc) {
+    static ebot_state_t s;
+    char *response = malloc(len + 256);
+    if (!response)
+        return "";
+    int n = with_length
+        ? sprintf(response, "HTTP/1.1 200 OK\r\nContent-Length: %zu\r\n\r\n{\"response\":\"", len + 15)
+        : sprintf(response, "HTTP/1.1 200 OK\r\n\r\n{\"response\":\"");
+    memset(response + n, 'b', len);
+    strcpy(response + n + len, "\"}");
+    uint16_t port = 0;
+    pid_t pid = serve_response(response, CLOSE, &port);
+    free(response);
+    if (pid <= 0)
+        return "";
+    ebot_state_init(&s, "127.0.0.1", port);
+    *rc = ebot_send_message(&s, "hi");
+    kill(pid, SIGKILL);
+    reap(pid);
+    return s.messages[s.msg_count - 1].text;
+}
+
+/* 2047 characters fit in the history, and 8191 bytes with the headers in the
+ * response buffer. */
+static void test_a_long_answer_says_that_it_is_cut_off(void) {
+    static const struct { size_t len; int cut; } cases[] = {
+        {0, 0}, {2, 0}, {2047, 0}, {2048, 1}, {3000, 1}, {8100, 1}, {8140, 1}, {20000, 1}, {1024 * 1024, 1},
+    };
+    static const char note[] = "b [cut off: the answer is too long]";
+    TEST_SUITE("an answer that is too long says that it is cut off");
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        for (int with_length = 0; with_length < 2; with_length++) {
+            int rc = -1;
+            const char *text = reply_of_length(cases[i].len, with_length, &rc);
+            size_t len = strlen(text);
+            ASSERT_EQ(rc, 0, "the start of the answer is kept");
+            if (cases[i].cut) {
+                ASSERT_EQ(len, 2047, "the history entry is used in full");
+                ASSERT_TRUE(len >= strlen(note) && strcmp(text + len - strlen(note), note) == 0,
+                            "the reply ends with the note");
+            } else {
+                ASSERT_EQ(len, cases[i].len, "the whole reply is kept");
+                ASSERT_TRUE(!strchr(text, '['), "without a note");
+            }
+        }
+    }
+}
+
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
@@ -430,5 +480,6 @@ int main(void) {
     test_silent_server_times_out();
     test_signals_do_not_extend_the_time_limit();
     test_only_a_complete_answer_counts();
+    test_a_long_answer_says_that_it_is_cut_off();
     TEST_EXIT();
 }

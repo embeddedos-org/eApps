@@ -7,6 +7,7 @@ project(eapps
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS ON)  # gnu11: strict C11 hides clock_gettime() and the socket calls
 
 # --- Feature flags (all ON by default) ---
 option(EAPPS_BUILD_PRODUCTIVITY "Build productivity apps (ecal, enote, econverter, etc.)" ON)

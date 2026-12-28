@@ -139,6 +139,8 @@ static long ebot_content_length(const char *response, const char *end) {
     return -1;
 }
 
+/* 0 with the body in `response`, 1 when only the start of it fits there, or
+ * -1 when there is no complete answer. */
 static int ebot_http_request(ebot_state_t *s, const char *method,
                              const char *path, const char *body,
                              char *response, int max_len) {
@@ -209,16 +211,22 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
             if (length >= 0) expected = (long)(end + 4 - response) + length;
         }
     }
-    CLOSE_SOCKET(fd);
     bool full = total == max_len - 1;
-    if (!full && (in_headers || (expected >= 0 ? total < expected : n != 0))) {
+    bool cut = full && expected >= 0 && total < expected;
+    if (full && expected < 0) {  /* no length: is there more, or is it the end? */
+        char more;
+        n = ebot_transfer(fd, false, &more, 1, s->timeout_ms);
+        cut = n > 0;
+    }
+    CLOSE_SOCKET(fd);
+    if (!cut && (in_headers || (expected >= 0 ? total < expected : n != 0))) {
         s->connected = false;
         return -1;
     }
 
     char *json = strstr(response, "\r\n\r\n");
     if (json) { json += 4; memmove(response, json, strlen(json) + 1); }
-    return 0;
+    return cut ? 1 : 0;
 }
 
 /* ── Simple JSON value extractor (no dependency on cJSON) ── */
@@ -244,6 +252,21 @@ static const char *json_get_string(const char *json, const char *key,
     return NULL;
 }
 
+/* Whether the string value of `key` has its closing quote and is no longer
+ * than `max_len` - 1. */
+static bool json_string_fits(const char *json, const char *key, size_t max_len) {
+    char pattern[128];
+    snprintf(pattern, sizeof(pattern), "\"%s\"", key);
+    const char *p = strstr(json, pattern);
+    if (p) p = strchr(p + strlen(pattern), ':');
+    if (p) p = strchr(p, '"');
+    if (!p) return false;
+    size_t len = 0;
+    for (p++; *p && *p != '"'; p++, len++)
+        if (*p == '\\' && *(p + 1)) p++;
+    return *p == '"' && len < max_len;
+}
+
 /* ── Add a message to chat history ── */
 static void ebot_add_message(ebot_state_t *s, ebot_msg_type_t type,
                               const char *text) {
@@ -257,6 +280,39 @@ static void ebot_add_message(ebot_state_t *s, ebot_msg_type_t type,
     strncpy(msg->text, text, EBOT_MAX_MSG_LEN - 1);
     msg->text[EBOT_MAX_MSG_LEN - 1] = '\0';
     msg->timestamp = (uint32_t)time(NULL);
+}
+
+/* Add the server's reply. When a part of it is missing, its end says so. */
+static void ebot_add_reply(ebot_state_t *s, const char *reply, bool cut) {
+    static const char note[] = " [cut off: the answer is too long]";
+    if (!cut) {
+        ebot_add_message(s, EBOT_MSG_BOT, reply);
+        return;
+    }
+    char text[EBOT_MAX_MSG_LEN];
+    size_t len = strlen(reply), room = sizeof(text) - sizeof(note);
+    if (len > room) {
+        len = room;
+        while (len > 0 && ((unsigned char)reply[len] & 0xC0) == 0x80) len--;  /* whole UTF-8 characters */
+    }
+    memcpy(text, reply, len);
+    memcpy(text + len, note, sizeof(note));
+    ebot_add_message(s, EBOT_MSG_BOT, text);
+}
+
+/* The reply is the string under `key` or `other` (may be NULL), or else the
+ * whole response. `cut`: the response itself was too long. */
+static void ebot_add_reply_from(ebot_state_t *s, const char *response, const char *key,
+                                const char *other, bool cut) {
+    char reply[EBOT_MAX_MSG_LEN];
+    if (!json_get_string(response, key, reply, sizeof(reply))) {
+        key = other;
+        if (!key || !json_get_string(response, key, reply, sizeof(reply))) {
+            ebot_add_reply(s, response, cut || strlen(response) >= EBOT_MAX_MSG_LEN);
+            return;
+        }
+    }
+    ebot_add_reply(s, reply, cut || !json_string_fits(response, key, sizeof(reply)));
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -305,15 +361,8 @@ int ebot_send_message(ebot_state_t *state, const char *message) {
     int rc = ebot_http_request(state, "POST", "/v1/chat", body,
                                response, EBOT_RESPONSE_BUF);
     free(body);
-    if (rc == 0) {
-        char reply[EBOT_MAX_MSG_LEN];
-        if (json_get_string(response, "response", reply, sizeof(reply))) {
-            ebot_add_message(state, EBOT_MSG_BOT, reply);
-        } else if (json_get_string(response, "text", reply, sizeof(reply))) {
-            ebot_add_message(state, EBOT_MSG_BOT, reply);
-        } else {
-            ebot_add_message(state, EBOT_MSG_BOT, response);
-        }
+    if (rc >= 0) {
+        ebot_add_reply_from(state, response, "response", "text", rc == 1);
 
         char tool_name[128];
         if (json_get_string(response, "tool_call", tool_name, sizeof(tool_name))) {
@@ -328,7 +377,7 @@ int ebot_send_message(ebot_state_t *state, const char *message) {
     }
 
     free(response);
-    return rc;
+    return rc < 0 ? -1 : 0;
 }
 
 int ebot_complete(ebot_state_t *state, const char *prompt) {
@@ -348,13 +397,8 @@ int ebot_complete(ebot_state_t *state, const char *prompt) {
     int rc = ebot_http_request(state, "POST", "/v1/complete", body,
                                response, EBOT_RESPONSE_BUF);
     free(body);
-    if (rc == 0) {
-        char reply[EBOT_MAX_MSG_LEN];
-        if (json_get_string(response, "text", reply, sizeof(reply))) {
-            ebot_add_message(state, EBOT_MSG_BOT, reply);
-        } else {
-            ebot_add_message(state, EBOT_MSG_BOT, response);
-        }
+    if (rc >= 0) {
+        ebot_add_reply_from(state, response, "text", NULL, rc == 1);
         state->total_requests++;
     } else {
         ebot_add_message(state, EBOT_MSG_ERROR,
@@ -362,7 +406,7 @@ int ebot_complete(ebot_state_t *state, const char *prompt) {
     }
 
     free(response);
-    return rc;
+    return rc < 0 ? -1 : 0;
 }
 
 int ebot_fetch_status(ebot_state_t *state) {
@@ -372,7 +416,7 @@ int ebot_fetch_status(ebot_state_t *state) {
 
     int rc = ebot_http_request(state, "GET", "/v1/status", NULL,
                                response, EBOT_RESPONSE_BUF);
-    if (rc == 0) {
+    if (rc >= 0) {
         char val[64];
         if (json_get_string(response, "total_requests", val, sizeof(val)))
             state->total_requests = (uint32_t)atoi(val);
@@ -381,7 +425,7 @@ int ebot_fetch_status(ebot_state_t *state) {
     }
 
     free(response);
-    return rc;
+    return rc < 0 ? -1 : 0;
 }
 
 int ebot_fetch_models(ebot_state_t *state) {
@@ -391,7 +435,7 @@ int ebot_fetch_models(ebot_state_t *state) {
 
     int rc = ebot_http_request(state, "GET", "/v1/models", NULL,
                                response, EBOT_RESPONSE_BUF);
-    if (rc == 0) {
+    if (rc >= 0) {
         state->model_count = 0;
         const char *p = strstr(response, "\"name\""); /* p + 1 then finds the next */
         while (p && state->model_count < EBOT_MAX_MODELS) {
@@ -419,7 +463,7 @@ int ebot_fetch_models(ebot_state_t *state) {
     }
 
     free(response);
-    return rc;
+    return rc < 0 ? -1 : 0;
 }
 
 int ebot_fetch_tools(ebot_state_t *state) {
@@ -429,7 +473,7 @@ int ebot_fetch_tools(ebot_state_t *state) {
 
     int rc = ebot_http_request(state, "GET", "/v1/tools", NULL,
                                response, EBOT_RESPONSE_BUF);
-    if (rc == 0) {
+    if (rc >= 0) {
         state->tool_count = 0;
         const char *p = strstr(response, "\"name\""); /* p + 1 then finds the next */
         while (p && state->tool_count < EBOT_MAX_TOOLS) {
@@ -457,7 +501,7 @@ int ebot_fetch_tools(ebot_state_t *state) {
     }
 
     free(response);
-    return rc;
+    return rc < 0 ? -1 : 0;
 }
 
 int ebot_reset_session(ebot_state_t *state) {
@@ -465,11 +509,11 @@ int ebot_reset_session(ebot_state_t *state) {
     char response[1024];
     int rc = ebot_http_request(state, "POST", "/v1/reset", "{}",
                                response, sizeof(response));
-    if (rc == 0) {
+    if (rc >= 0) {
         state->msg_count = 0;
         ebot_add_message(state, EBOT_MSG_SYSTEM, "Session reset.");
     }
-    return rc;
+    return rc < 0 ? -1 : 0;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
