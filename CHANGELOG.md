@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Fixed
+- `edb serve --db`, `--host` and `--port` take effect when `EDB_DB_PATH`, `EDB_API_HOST` or
+  `EDB_API_PORT` is set. The command only filled those variables in when they were unset, so an
+  exported variable beat the flag: the server used the variable's database while printing the
+  flag's. Without flags, `serve` printed and bound 127.0.0.1:8000 whatever the variables said,
+  and the defaults it wrote into the environment hid the `.env` file from the app. Flags now win,
+  then `EDB_*` variables, then `.env`, then the defaults, and the printed values are the ones used.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

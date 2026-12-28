@@ -13,10 +13,12 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     serve_p = subparsers.add_parser("serve", help="Start the eDB API server")
-    serve_p.add_argument("--host", default="127.0.0.1")
-    serve_p.add_argument("--port", type=int, default=8000)
+    # No argparse defaults: a flag left out falls back to EDB_* variables, .env
+    # and then EDBConfig's defaults (127.0.0.1, 8000, edb_data.db).
+    serve_p.add_argument("--host", default=None)
+    serve_p.add_argument("--port", type=int, default=None)
     serve_p.add_argument("--reload", action="store_true")
-    serve_p.add_argument("--db", default="edb_data.db")
+    serve_p.add_argument("--db", default=None)
 
     init_p = subparsers.add_parser("init", help="Initialize a new eDB database")
     init_p.add_argument("--db", default="edb_data.db")
@@ -54,17 +56,25 @@ def main() -> None:
 
 def _cmd_serve(args: argparse.Namespace) -> None:
     import os
-    os.environ.setdefault("EDB_DB_PATH", args.db)
-    os.environ.setdefault("EDB_API_HOST", args.host)
-    os.environ.setdefault("EDB_API_PORT", str(args.port))
+
+    from edb.config import EDBConfig
+
+    # Flags win over EDB_* variables and .env, which win over the defaults. The
+    # resolved values are exported so create_app()'s own EDBConfig() serves the
+    # same database that is printed here.
+    flags = {"db_path": args.db, "api_host": args.host, "api_port": args.port}
+    config = EDBConfig(**{k: v for k, v in flags.items() if v is not None})
+    os.environ["EDB_DB_PATH"] = config.db_path
+    os.environ["EDB_API_HOST"] = config.api_host
+    os.environ["EDB_API_PORT"] = str(config.api_port)
 
     import uvicorn
-    print(f"🚀 Starting eDB API server on {args.host}:{args.port}")
-    print(f"📁 Database: {args.db}")
-    print(f"📖 API docs: http://{args.host}:{args.port}/docs")
+    print(f"🚀 Starting eDB API server on {config.api_host}:{config.api_port}")
+    print(f"📁 Database: {config.db_path}")
+    print(f"📖 API docs: http://{config.api_host}:{config.api_port}/docs")
     uvicorn.run(
         "edb.api.app:create_app",
-        host=args.host, port=args.port,
+        host=config.api_host, port=config.api_port,
         reload=args.reload, factory=True,
     )
 
