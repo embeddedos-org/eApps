@@ -1,5 +1,6 @@
 """
-Minesweeper web app: a won game ends once.
+Minesweeper web app: a won game ends once, and the mine counter shows the
+mines left unflagged.
 
 The inline script in web-apps/minesweeper/index.html is run in Node with a
 minimal DOM stub. Cells are clicked through the buttons render() creates, the
@@ -162,3 +163,66 @@ def test_board_is_closed_after_a_win():
             f"e.g. seed {g['seed']}: alerts after the win {g['alerts'][g['winAlerts'] :]}, "
             f"mines opened {g['openMines']}, flags placed {g['flags']}"
         )
+
+
+FLAG_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const [htmlPath, scenarioJson] = process.argv.slice(1);  // node -e: argv[0] is node
+const html = fs.readFileSync(htmlPath, 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const { rows, cols, mines, steps } = JSON.parse(scenarioJson);
+
+const els = {};
+const el = id => (els[id] = els[id] || {
+  id, textContent: '', style: {}, innerHTML: '', children: [],
+  appendChild(c) { this.children.push(c); },
+});
+const boardEl = el('board');
+Object.defineProperty(boardEl, 'innerHTML', {
+  get() { return ''; },
+  set(v) { if (v === '') boardEl.children = []; },
+});
+const ctx = vm.createContext({
+  document: {
+    getElementById: el,
+    querySelectorAll: () => [],
+    createElement: () => ({ className: '', textContent: '', classList: { add() {} } }),
+  },
+  navigator: {}, console, Math,
+  alert() {}, setInterval: () => 1, clearInterval: () => {},
+});
+vm.runInContext(script, ctx);
+vm.runInContext(`newGame(${rows},${cols},${mines},null)`, ctx);
+const shown = [];
+for (const step of steps) {
+  if (step === 'new') vm.runInContext(`newGame(${rows},${cols},${mines},null)`, ctx);
+  else boardEl.children[step[0] * cols + step[1]].oncontextmenu({ preventDefault() {} });
+  shown.push(String(el('mineCount').textContent));
+}
+process.stdout.write(JSON.stringify(shown));
+"""
+
+
+def run_flags(steps, rows=9, cols=9, mines=10):
+    scenario = {"rows": rows, "cols": cols, "mines": mines, "steps": steps}
+    proc = subprocess.run(
+        [NODE, "-e", FLAG_HARNESS, str(HTML), json.dumps(scenario)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(proc.stdout)
+
+
+def test_mine_counter_follows_flags():
+    # Flag three cells, unflag one, then start a new game.
+    shown = run_flags([[0, 0], [0, 1], [8, 8], [0, 1], "new"])
+    assert shown == ["9", "8", "7", "8", "10"], shown
+
+
+def test_mine_counter_on_a_larger_board():
+    shown = run_flags([[15, 15]], rows=16, cols=16, mines=40)
+    assert shown == ["39"], shown

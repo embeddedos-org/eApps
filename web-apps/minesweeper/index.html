@@ -47,7 +47,6 @@ function newGame(r,c,m,btn){
   flagged=Array.from({length:ROWS},()=>Array(COLS).fill(false));
   firstClick=true;gameOver=false;seconds=0;
   clearInterval(timerInt);document.getElementById('timer').textContent=0;
-  document.getElementById('mineCount').textContent=MINES;
   render();
 }
 function placeMines(sr,sc){
@@ -76,6 +75,7 @@ function checkWin(){
 }
 function flag(e,r,c){e.preventDefault();if(gameOver||revealed[r][c])return;flagged[r][c]=!flagged[r][c];render();}
 function render(){
+  document.getElementById('mineCount').textContent=MINES-flagged.flat().filter(Boolean).length;
   const el=document.getElementById('board');
   el.style.gridTemplateColumns=`repeat(${COLS},28px)`;
   el.innerHTML='';
