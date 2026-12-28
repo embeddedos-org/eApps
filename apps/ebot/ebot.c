@@ -19,6 +19,7 @@
 #else
   #include <errno.h>
   #include <sys/socket.h>
+  #include <sys/time.h>
   #include <netinet/in.h>
   #include <arpa/inet.h>
   #include <unistd.h>
@@ -31,12 +32,36 @@
 
 /* A server may close the connection before it has read the whole request.
  * send() must then fail instead of ending the program with SIGPIPE: Linux has
- * a flag for that, macOS a socket option (set in ebot_http_request). */
-#if defined(MSG_NOSIGNAL) && !defined(SO_NOSIGPIPE)
+ * a flag for that, macOS a socket option (set in ebot_socket_setup). Windows
+ * has no SIGPIPE. */
+#if defined(_WIN32) || defined(SO_NOSIGPIPE)
+  #define EBOT_SEND_FLAGS 0
+#elif defined(MSG_NOSIGNAL)
   #define EBOT_SEND_FLAGS MSG_NOSIGNAL
 #else
-  #define EBOT_SEND_FLAGS 0
+  #error "eBot: this platform needs a way to send() without raising SIGPIPE"
 #endif
+
+/* Set before connect(): a send() or recv() that makes no progress for
+ * `timeout_ms` fails (0: no limit), and send() never raises SIGPIPE.
+ * 0, or -1 when an option cannot be set. */
+static int ebot_socket_setup(int fd, uint32_t timeout_ms) {
+#ifdef _WIN32
+    DWORD tv = timeout_ms;
+#else
+    struct timeval tv;
+    tv.tv_sec  = (time_t)(timeout_ms / 1000);
+    tv.tv_usec = (suseconds_t)(timeout_ms % 1000 * 1000);
+#endif
+    if (setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&tv, sizeof(tv)) != 0 ||
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof(tv)) != 0)
+        return -1;
+#ifdef SO_NOSIGPIPE
+    int on = 1;
+    if (setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on)) != 0) return -1;
+#endif
+    return 0;
+}
 
 /* Send all of `data`; one send() may take only part of it. 0, or -1. */
 static int ebot_send_all(int fd, const char *data, size_t len) {
@@ -65,16 +90,13 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
     addr.sin_port   = htons(s->port);
     inet_pton(AF_INET, s->host, &addr.sin_addr);
 
-    if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+    if (ebot_socket_setup(fd, s->timeout_ms) < 0 ||
+        connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
         CLOSE_SOCKET(fd);
         s->connected = false;
         return -1;
     }
     s->connected = true;
-#ifdef SO_NOSIGPIPE
-    int on = 1;
-    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
-#endif
 
     /* Only the headers go through this buffer; the body is sent from the
      * caller's memory. Formatting both into one buffer let a body near
@@ -110,6 +132,9 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
     char buf[4096];
     while (total < max_len - 1) {
         int n = recv(fd, buf, sizeof(buf) - 1, 0);
+#ifndef _WIN32
+        if (n < 0 && errno == EINTR) continue;
+#endif
         if (n <= 0) break;
         buf[n] = '\0';
         int copy = (total + n < max_len - 1) ? n : max_len - 1 - total;
@@ -118,6 +143,10 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
     }
     response[total] = '\0';
     CLOSE_SOCKET(fd);
+    if (total == 0) {  /* timed out, reset or closed without an answer */
+        s->connected = false;
+        return -1;
+    }
 
     char *json = strstr(response, "\r\n\r\n");
     if (json) { json += 4; memmove(response, json, strlen(json) + 1); }

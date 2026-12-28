@@ -9,6 +9,9 @@
   truncated request. The headers are now formatted alone and the body is sent from the caller's
   memory. The body is no longer limited to 8191 bytes either, so a long message reaches the
   server whole instead of cut off, and a request that cannot be sent completely now fails.
+- eBot no longer waits forever for a server that stops reading or never answers. The 30-second
+  `timeout_ms` of its state was set but not used; a send or a receive that makes no progress for
+  that long now ends the request with an error, and so does a connection closed without an answer.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

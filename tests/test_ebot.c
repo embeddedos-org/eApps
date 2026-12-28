@@ -6,6 +6,7 @@
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -103,8 +104,8 @@ static pid_t serve_checking_body(const char *expected, uint16_t *port) {
             req[got] = '\0';
             end = strstr(req, "\r\n\r\n");
         }
-        const char *cl = strstr(req, "Content-Length: ");
-        if (end && cl && cl < end) {
+        const char *cl = end ? strstr(req, "Content-Length: ") : NULL;
+        if (cl && cl < end) {
             size_t want = strtoul(cl + 16, NULL, 10);
             size_t head = (size_t)(end + 4 - req);
             while (got < head + want && got < cap - 1) {
@@ -185,9 +186,11 @@ static void test_tools_listed_once(void) {
     }
 }
 
-/* Listen on 127.0.0.1 and fork a child that accepts one connection and closes
- * it without reading. Returns the child's pid, or -1. */
-static pid_t serve_closing(uint16_t *port) {
+/* Listen on 127.0.0.1 and fork a child that accepts one connection and never
+ * reads from it. With `reset` the child ends the connection with a TCP reset;
+ * otherwise it keeps it open until it is killed. Returns the child's pid, or
+ * -1. */
+static pid_t serve_not_reading(int reset, uint16_t *port) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0)
         return -1;
@@ -211,10 +214,14 @@ static pid_t serve_closing(uint16_t *port) {
 
     alarm(10);
     int c = accept(fd, NULL, NULL);
-    if (c >= 0)
+    if (c >= 0 && reset) {
+        struct linger now = {1, 0};
+        setsockopt(c, SOL_SOCKET, SO_LINGER, &now, sizeof(now));
         close(c);
-    close(fd);
-    _exit(0);
+        _exit(0);
+    }
+    for (;;)
+        pause();
 }
 
 /* Send `len` times 'a' through `send_fn` and check that the server gets
@@ -262,32 +269,56 @@ static void test_long_text_sent_intact(void) {
     }
 }
 
-/* The message is larger than the socket buffers, so the client is still
- * sending when the server closes the connection. */
-static void test_failed_send_is_reported(void) {
-    TEST_SUITE("a server that closes early makes the request fail");
-    size_t len = 16 * 1024 * 1024;
+/* Send `len` bytes to a server that does not read them. The request must fail
+ * within the 10 s that the server lives. */
+static void check_request_fails(int reset, size_t len) {
     char *msg = malloc(len + 1);
     uint16_t port = 0;
-    pid_t pid = msg ? serve_closing(&port) : -1;
+    pid_t pid = msg ? serve_not_reading(reset, &port) : -1;
     ASSERT_TRUE(pid > 0, "loopback server started");
     if (pid > 0) {
         memset(msg, 'a', len);
         msg[len] = '\0';
         static ebot_state_t s;
         ebot_state_init(&s, "127.0.0.1", port);
+        if (!reset)
+            s.timeout_ms = 300;
         int rc = ebot_send_message(&s, msg);
-        reap(pid);
+        int status = 0;
+        int alive = waitpid(pid, &status, WNOHANG) == 0;
+        if (alive) {
+            kill(pid, SIGKILL);
+            reap(pid);
+        }
         ASSERT_EQ(rc, -1, "send_message returns -1");
         ASSERT_TRUE(!s.connected, "the session is not marked as connected");
+        if (!reset)
+            ASSERT_TRUE(alive, "the request gave up before the server did");
     }
     free(msg);
+}
+
+/* 16 MiB is normally more than the socket buffers hold, so send() meets the
+ * reset. Where the buffers hold it all, recv() meets it instead, and the
+ * request fails all the same. */
+static void test_reset_is_reported(void) {
+    TEST_SUITE("a server that ends the connection early makes the request fail");
+    check_request_fails(1, 16 * 1024 * 1024);
+    check_request_fails(1, 10);
+}
+
+/* The long message waits in send(), the short one in recv(). */
+static void test_silent_server_times_out(void) {
+    TEST_SUITE("a server that neither reads nor answers does not block the client");
+    check_request_fails(0, 16 * 1024 * 1024);
+    check_request_fails(0, 10);
 }
 
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
     test_long_text_sent_intact();
-    test_failed_send_is_reported();
+    test_reset_is_reported();
+    test_silent_server_times_out();
     TEST_EXIT();
 }
