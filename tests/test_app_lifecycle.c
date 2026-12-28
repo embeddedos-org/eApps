@@ -12,7 +12,7 @@
  * Grouped by build category, matching the pattern in suite.c.
  * ================================================================ */
 
-/* ---- Productivity (14 apps) ---- */
+/* ---- Productivity (13 apps + system apps esettings, ehmi) ---- */
 #ifdef EAPPS_BUILD_PRODUCTIVITY
 extern const eapps_app_info_t ecal_info;       extern const eapps_app_lifecycle_t ecal_lifecycle;
 extern const eapps_app_info_t enote_info;      extern const eapps_app_lifecycle_t enote_lifecycle;
@@ -28,6 +28,7 @@ extern const eapps_app_info_t ezip_info;       extern const eapps_app_lifecycle_
 extern const eapps_app_info_t eviewer_info;    extern const eapps_app_lifecycle_t eviewer_lifecycle;
 extern const eapps_app_info_t esession_info;   extern const eapps_app_lifecycle_t esession_lifecycle;
 extern const eapps_app_info_t esettings_info;  extern const eapps_app_lifecycle_t esettings_lifecycle;
+extern const eapps_app_info_t ehmi_info;       extern const eapps_app_lifecycle_t ehmi_lifecycle;
 #endif
 
 /* ---- Media (5 apps) ---- */
@@ -54,7 +55,7 @@ extern const eapps_app_info_t eblocks_info;     extern const eapps_app_lifecycle
 extern const eapps_app_info_t ecrush_info;      extern const eapps_app_lifecycle_t ecrush_lifecycle;
 #endif
 
-/* ---- Connectivity (8 apps) ---- */
+/* ---- Connectivity (9 apps) ---- */
 #ifdef EAPPS_BUILD_CONNECTIVITY
 extern const eapps_app_info_t eftp_info;    extern const eapps_app_lifecycle_t eftp_lifecycle;
 extern const eapps_app_info_t eserial_info; extern const eapps_app_lifecycle_t eserial_lifecycle;
@@ -64,6 +65,7 @@ extern const eapps_app_info_t etunnel_info; extern const eapps_app_lifecycle_t e
 extern const eapps_app_info_t echat_info;   extern const eapps_app_lifecycle_t echat_lifecycle;
 extern const eapps_app_info_t eremote_info; extern const eapps_app_lifecycle_t eremote_lifecycle;
 extern const eapps_app_info_t ewifi_info;   extern const eapps_app_lifecycle_t ewifi_lifecycle;
+extern const eapps_app_info_t etrack_info;  extern const eapps_app_lifecycle_t etrack_lifecycle;
 #endif
 
 /* ---- Security (4 apps) ---- */
@@ -113,6 +115,7 @@ static void test_productivity_apps(void) {
     CHECK_APP(eviewer);
     CHECK_APP(esession);
     CHECK_APP(esettings);
+    CHECK_APP(ehmi);
 }
 #endif
 
@@ -155,6 +158,7 @@ static void test_connectivity_apps(void) {
     CHECK_APP(echat);
     CHECK_APP(eremote);
     CHECK_APP(ewifi);
+    CHECK_APP(etrack);
 }
 #endif
 

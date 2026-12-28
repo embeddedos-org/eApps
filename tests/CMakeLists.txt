@@ -63,8 +63,8 @@ endif()
 # test_app_lifecycle.c checks each category only under #ifdef EAPPS_BUILD_<CATEGORY>,
 # so every enabled category must also be passed as a compile definition. Without
 # them the test compiled to an empty main() and passed with 0 assertions.
-# esettings is a system app (always built, top-level CMakeLists.txt), so it is
-# linked whenever the productivity checks that reference it are compiled.
+# esettings and ehmi are system apps (always built, top-level CMakeLists.txt), so
+# they are linked whenever the productivity checks that reference them are compiled.
 # LIFECYCLE_EXPECTED counts the enabled categories straight from the options, not
 # from LIFECYCLE_DEFS, so the test fails if a category's define is ever dropped.
 set(LIFECYCLE_LIBS eapps_common eapps_ui)
@@ -76,7 +76,7 @@ foreach(category PRODUCTIVITY MEDIA GAMES CONNECTIVITY SECURITY WEB)
     endif()
 endforeach()
 if(EAPPS_BUILD_PRODUCTIVITY)
-    list(APPEND LIFECYCLE_LIBS ecal enote econverter ebuffer efiles ecleaner eclock etools etimer epdf ezip eviewer esession esettings)
+    list(APPEND LIFECYCLE_LIBS ecal enote econverter ebuffer efiles ecleaner eclock etools etimer epdf ezip eviewer esession esettings ehmi)
     list(APPEND LIFECYCLE_DEFS EAPPS_BUILD_PRODUCTIVITY)
 endif()
 if(EAPPS_BUILD_MEDIA)
@@ -88,7 +88,7 @@ if(EAPPS_BUILD_GAMES)
     list(APPEND LIFECYCLE_DEFS EAPPS_BUILD_GAMES)
 endif()
 if(EAPPS_BUILD_CONNECTIVITY)
-    list(APPEND LIFECYCLE_LIBS eftp eserial essh evnc etunnel echat eremote ewifi)
+    list(APPEND LIFECYCLE_LIBS eftp eserial essh evnc etunnel echat eremote ewifi etrack)
     list(APPEND LIFECYCLE_DEFS EAPPS_BUILD_CONNECTIVITY)
 endif()
 if(EAPPS_BUILD_SECURITY)
