@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- `throttle()` in `shared/js/utils.js` runs the first call whatever the clock reads. It measured
+  the window from a last-call time of 0, so while `Date.now()` was below the window (a fake clock
+  starting at 0 in tests, a device whose clock has not been set) the first call, and every call
+  until the clock passed the window, was dropped. The first call now always runs.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

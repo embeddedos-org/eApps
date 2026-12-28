@@ -12,7 +12,7 @@ export function debounce(fn, ms = 300) {
 }
 
 export function throttle(fn, ms = 300) {
-  let last = 0;
+  let last = -Infinity;
   return (...args) => {
     const now = Date.now();
     if (now - last >= ms) {
