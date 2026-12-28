@@ -123,14 +123,15 @@ jobs:
           submodules: recursive
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
-      # -Werror=format: a printf-style format that does not match its argument
-      # fails this build, which compiles every native app with the real LVGL.
-      # The format-truncation warnings the apps still have stay warnings.
+      # EAPPS_FORMAT_ERRORS: a printf-style format that does not match its
+      # argument fails this build, which compiles every native app with the
+      # real LVGL. LVGL's own sources are not held to it.
       - name: Build with ASAN/UBSAN
         run: |
           cmake -B build \
             -DBUILD_TESTING=ON \
-            -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -Werror=format -Wno-error=format-truncation"
+            -DEAPPS_FORMAT_ERRORS=ON \
+            -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
           cmake --build build --parallel
       - name: Run tests
         env:
