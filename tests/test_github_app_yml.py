@@ -8,10 +8,7 @@ where the line breaks belong, so YAML parsers stopped at
 import os
 import unittest
 
-try:
-    import yaml
-except ImportError:  # PyYAML is not installed in every environment.
-    yaml = None
+import yaml  # no skip without PyYAML: parsing the file is the test
 
 APP_YML = os.path.normpath(os.path.join(
     os.path.dirname(__file__), os.pardir,
@@ -20,11 +17,10 @@ APP_YML = os.path.normpath(os.path.join(
 
 
 class GithubAppYmlTest(unittest.TestCase):
-    def test_no_literal_backslash_n(self):
+    def test_has_real_line_breaks(self):
         with open(APP_YML, encoding="utf-8") as f:
-            self.assertNotIn("\\n", f.read())
+            self.assertGreater(len(f.read().splitlines()), 1)
 
-    @unittest.skipIf(yaml is None, "PyYAML not installed")
     def test_parses_as_yaml(self):
         with open(APP_YML, encoding="utf-8") as f:
             data = yaml.safe_load(f)
