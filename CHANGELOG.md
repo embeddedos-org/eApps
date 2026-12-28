@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- The eChess web app no longer lets a king be left in check and captured. Moves were offered by
+  how the pieces move, with no test of the mover's own king, and the game never looked for check,
+  so after 1.f3 e5 2.g4 Qh4# the status still read "White to move", White could play on and
+  Black could take the king. A move that leaves the mover's king in check is now refused, and the
+  status bar shows check, checkmate and stalemate. Castling and en passant are still not offered.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
