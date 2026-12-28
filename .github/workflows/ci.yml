@@ -79,8 +79,9 @@ jobs:
       - name: Install the wheels and start every tool
         run: |
           python3 -m pip install "$RUNNER_TEMP"/wheels/*.whl
+          # Not --version: that prints an old number (#397).
           for project in cli-tools/*/pyproject.toml; do
-            "eos-$(basename "$(dirname "$project")")" --version
+            "eos-$(basename "$(dirname "$project")")" --help
           done
 
   build:
