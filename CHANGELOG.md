@@ -3,6 +3,14 @@
 ## [Unreleased]
 
 ### Fixed
+- Logging in to eDB with a password longer than 72 bytes is refused instead of failing with a
+  server error. bcrypt only reads the first 72 bytes of a password: bcrypt 5 (allowed by
+  `bcrypt>=4.1.0`) raises `ValueError` past that, so `/auth/login` answered 500, while bcrypt 4
+  dropped the rest silently, so two passwords that differ only after byte 72 were the same
+  password. New and changed passwords over 72 bytes in UTF-8 (an 8-character minimum and
+  128-character maximum still apply; 25 CJK characters already pass 72 bytes) are now refused
+  with a clear message on every bcrypt version, and login compares the first 72 bytes, as
+  bcrypt 4 did, so accounts created under bcrypt 4 with longer passwords can still log in.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
