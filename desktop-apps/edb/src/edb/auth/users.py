@@ -170,12 +170,24 @@ class UserManager:
         self._engine.commit()
         return cursor.rowcount > 0
 
+    # bcrypt only reads the first 72 bytes of a password. bcrypt 4 silently dropped
+    # the rest and bcrypt 5 raises, so the limit is enforced here for both.
+    _BCRYPT_MAX_BYTES = 72
+
     def _hash_password(self, password: str) -> str:
+        encoded = password.encode("utf-8")
+        if len(encoded) > self._BCRYPT_MAX_BYTES:
+            raise ValueError(
+                f"Password cannot be longer than {self._BCRYPT_MAX_BYTES} bytes in UTF-8"
+            )
         salt = bcrypt.gensalt()
-        return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
+        return bcrypt.hashpw(encoded, salt).decode("utf-8")
 
     def _verify_password(self, password: str, password_hash: str) -> bool:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+        # Compare the first 72 bytes, as bcrypt 4 did when the hash was made, so a
+        # long password neither raises (bcrypt 5) nor locks out an older account.
+        encoded = password.encode("utf-8")[: self._BCRYPT_MAX_BYTES]
+        return bcrypt.checkpw(encoded, password_hash.encode("utf-8"))
 
     def _row_to_user(self, row: Any) -> User:
         return User(
