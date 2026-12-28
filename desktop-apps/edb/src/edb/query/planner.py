@@ -71,7 +71,7 @@ class QueryPlanner:
                     error="Insert requires 'data'",
                 )
             result = store.insert(q.table, q.data)
-            last_row_id = result.affected_rows if hasattr(result, "affected_rows") else result
+            last_row_id = result.last_row_id if hasattr(result, "last_row_id") else result
             return UnifiedQueryResult(
                 query_type=QueryType.SQL,
                 data={"last_row_id": last_row_id},
