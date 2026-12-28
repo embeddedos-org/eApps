@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB ebot no longer lets a NUL byte hide a prompt or SQL injection. `sanitize_input` checked the
+  raw text for injection patterns and only then removed NUL bytes, so `"ign\x00ore previous
+  instructions"` passed the check and came back as `"ignore previous instructions"` with no
+  warning, and the ebot route sent it on instead of refusing it. The checks now run on the text
+  that is returned (NUL bytes removed, cut to 2000 characters).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

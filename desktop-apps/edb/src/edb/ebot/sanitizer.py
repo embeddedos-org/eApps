@@ -22,13 +22,17 @@ class PromptSanitizer:
         """
         warnings: list[str] = []
 
-        if self._validator.check_prompt_injection(text):
+        # Check the text that is passed on, not the raw input: a NUL byte
+        # inside a keyword ("ign\x00ore") would otherwise hide the pattern
+        # and then be stripped, leaving the injection in the result.
+        sanitized = self._validator.sanitize_string(text, max_length=2000)
+
+        if self._validator.check_prompt_injection(sanitized):
             warnings.append("Potential prompt injection detected")
 
-        if self._validator.check_sql_injection(text):
+        if self._validator.check_sql_injection(sanitized):
             warnings.append("Potential SQL injection in natural language query")
 
-        sanitized = self._validator.sanitize_string(text, max_length=2000)
         return sanitized, warnings
 
     def validate_translation(
