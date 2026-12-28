@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- A finished Short or Long Break no longer counts as a session in the eTimer web app. The timer
+  added one to "Sessions today" whenever any period ran out, so a 5-minute break counted the same
+  as a 25-minute focus period. Only a finished focus period counts now.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

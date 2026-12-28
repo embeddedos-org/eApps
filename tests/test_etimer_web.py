@@ -1,5 +1,6 @@
 """
-eTimer web app: the timer works in a browser that has no Notification API.
+eTimer web app: the timer works in a browser that has no Notification API, and
+only a finished focus period counts as a session.
 
 The inline script in web-apps/etimer/index.html is run in Node with a
 minimal DOM stub and fake timers. Skipped when Node.js is not installed.
@@ -18,7 +19,7 @@ NODE = shutil.which("node")
 HARNESS = r"""
 const vm = require('vm');
 const fs = require('fs');
-const [htmlPath, withNotification] = process.argv.slice(1);  // node -e: argv[0] is node
+const [htmlPath, withNotification, timerMode = 'short'] = process.argv.slice(1);  // node -e: argv[0] is node
 const html = fs.readFileSync(htmlPath, 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -69,10 +70,11 @@ try {
   const ctx = vm.createContext(sandbox);
   vm.runInContext(script, ctx);
   out.loaded = true;
-  // Short break: 5 minutes. Run it to the end and one tick past.
-  vm.runInContext("setMode('short')", ctx);
+  // Run the chosen period to the end and one tick past.
+  const mins = { pomodoro: 25, short: 5, long: 15 }[timerMode];
+  vm.runInContext(`setMode('${timerMode}')`, ctx);
   listeners.timerStart.click.forEach(fn => fn());
-  for (let i = 0; i <= 5 * 60; i++) tick();
+  for (let i = 0; i <= mins * 60; i++) tick();
   out.display = el('timerDisplay').textContent;
   out.sessions = el('sessionCount').textContent;
   out.button = el('timerStart').textContent;
@@ -85,10 +87,13 @@ process.stdout.write(JSON.stringify(out));
 """
 
 
-def run(mode):
-    """mode: "0" no Notification API, "1" working API, "2" API that throws."""
+def run(mode, timer_mode="short"):
+    """mode: "0" no Notification API, "1" working API, "2" API that throws.
+
+    timer_mode: the period run to completion: "pomodoro", "short" or "long".
+    """
     proc = subprocess.run(
-        [NODE, "-e", HARNESS, str(HTML), mode],
+        [NODE, "-e", HARNESS, str(HTML), mode, timer_mode],
         check=False,
         capture_output=True,
         text=True,
@@ -104,7 +109,7 @@ def test_etimer_runs_without_notification_api():
     assert "error" not in got, got.get("error")
     # A finished break resets to its full length, ready for the next one.
     assert got["display"] == "05:00"
-    assert got["sessions"] == 1
+    assert got["sessions"] == 0  # a break is not a session
     assert got["button"] == "Start"
     assert got["running"] == 0
 
@@ -131,6 +136,25 @@ def test_etimer_resets_when_constructing_a_notification_throws():
     got = run("2")
     assert "error" not in got, got.get("error")
     assert got["display"] == "05:00", got
-    assert got["sessions"] == 1
+    assert got["sessions"] == 0  # a break is not a session
+    assert got["button"] == "Start"
+    assert got["running"] == 0
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+@pytest.mark.parametrize(
+    "timer_mode, display, label, sessions",
+    [
+        ("pomodoro", "25:00", "Focus complete!", 1),
+        ("short", "05:00", "Short Break complete!", 0),
+        ("long", "15:00", "Long Break complete!", 0),
+    ],
+)
+def test_etimer_counts_only_finished_focus_periods(timer_mode, display, label, sessions):
+    got = run("1", timer_mode)
+    assert "error" not in got, got.get("error")
+    assert got["display"] == display
+    assert got["notified"] == [label]
+    assert got["sessions"] == sessions
     assert got["button"] == "Start"
     assert got["running"] == 0
