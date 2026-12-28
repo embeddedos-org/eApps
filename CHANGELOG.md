@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB's query parser reports a query whose `type` or `action` is not a string (a number, a list,
+  an object) as a parse error. It called `.lower()` on the value, so such a query, sent to the
+  API or produced by the ebot translator, failed with `AttributeError: 'int' object has no
+  attribute 'lower'` instead of `QueryParseError`. A null `type` or `action` is treated as missing,
+  as an absent one already was.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
