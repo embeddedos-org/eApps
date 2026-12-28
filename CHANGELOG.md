@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The eTimer web app can show its "complete" notification in Firefox and Safari. It asked for
+  notification permission as the page loaded, and those browsers ignore a permission request
+  that is not made from a user action, so the permission was never granted and no notification
+  was ever shown. The request is now made when Start is pressed.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
