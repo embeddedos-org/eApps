@@ -8,6 +8,7 @@ set(TEST_SOURCES
     test_registry
     test_game_engine
     test_prefs
+    test_expr_parser_edge
 )
 
 foreach(test ${TEST_SOURCES})

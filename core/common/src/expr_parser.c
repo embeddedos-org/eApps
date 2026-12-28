@@ -84,8 +84,12 @@ static double parse_primary(parser_t *p) {
     if (isalpha((unsigned char)c)) {
         char name[16];
         int ni = 0;
-        while (isalpha((unsigned char)p->str[p->pos]) && ni < 15) {
-            name[ni++] = p->str[p->pos++];
+        /* Read the whole name even past what fits in the buffer, so a long
+         * unknown name is reported as an unknown function and none of its
+         * letters are left behind to be parsed as more input. */
+        while (isalpha((unsigned char)p->str[p->pos])) {
+            if (ni < 15) name[ni++] = p->str[p->pos];
+            p->pos++;
         }
         name[ni] = '\0';
 
