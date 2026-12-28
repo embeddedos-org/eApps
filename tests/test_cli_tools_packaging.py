@@ -65,7 +65,7 @@ class TestCliToolsPackaging(unittest.TestCase):
                     )
 
     def test_license_is_an_spdx_string(self):
-        """setuptools stops reading `license = {text = ...}` on 2027-02-18."""
+        """setuptools deprecated `license = {text = ...}`, with a deadline of 2027-02-18."""
         for path in self.projects:
             with self.subTest(tool=path.parent.name):
                 data = self._load(path)

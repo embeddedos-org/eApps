@@ -9,8 +9,9 @@
   `<tool>.cli:main` while `cli.py` sits at the top of the tool's folder with no `<tool>/` package.
   The backend is now `setuptools.build_meta`, and `[tool.setuptools]` installs the folder as the
   `<tool>` package, so the scripts resolve without moving any file. They no longer install `rich`,
-  which none of them uses. CI builds, installs and starts all 14 tools on every pull request. The
-  licence is written as a string, because setuptools stops reading the old form in February 2027.
+  which none of them uses. CI builds, installs and starts all 14 tools on pull requests into `main`
+  or `master`. The licence is written as a string, because setuptools has deprecated the old form,
+  with a deadline of 18 February 2027.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
