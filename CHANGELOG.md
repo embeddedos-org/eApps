@@ -5,7 +5,7 @@
 ### Fixed
 - A click with the pen or eraser in the ePaint web app leaves a dot. Pressing only started a path
   and nothing was stroked until the pointer moved, so a click without a move left no mark. A
-  release on the spot where the press began now paints a dot of the brush size (in Chrome, 16
+  release within one pixel of where the press began now paints a dot of the brush size (in Chrome, 16
   inked pixels at size 4 where there were 0). It is a filled circle because Chrome paints nothing
   for a zero-length line, even with round caps.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the

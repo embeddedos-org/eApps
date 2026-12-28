@@ -271,6 +271,15 @@ CASES = {
         [["down", [30, 40]], ["resize", 800, 500], ["up", [30, 40]]],
         ["dot #ff0000 box=28,38,4x4"],
     ),
+    # A hand that is not perfectly still moves a fraction of a pixel.
+    "a click that wobbles less than a pixel leaves a dot": (
+        [["down", [30, 40]], ["move", [30.5, 40.5]], ["up", [30.5, 40.5]]],
+        ["stroke #ff0000 box=30,40,1x1", "dot #ff0000 box=28,38,4x4"],
+    ),
+    "a short stroke gets no dot": (
+        [["down", [30, 40]], ["move", [32, 40]], ["up", [32, 40]]],
+        ["stroke #ff0000 box=30,40,2x1"],
+    ),
     "a click with a shape tool draws nothing": (
         [["tool", "rect"], ["down", [30, 40]], ["up", [30, 40]]],
         [],
