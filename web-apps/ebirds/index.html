@@ -24,7 +24,7 @@ canvas{border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);display:block}
 </div>
 <script>
 const C=document.getElementById('c'),ctx=C.getContext('2d');
-const W=320,H=480,PIPE_W=52,GAP=130,GRAVITY=0.35,FLAP=-7,PIPE_SPEED=2.2;
+const W=320,H=480,PIPE_W=52,GAP=130,GRAVITY=0.35,FLAP=-7,PIPE_SPEED=2.2,GROUND=30;
 let bird,pipes,score,best=0,state,frameId;
 function init(){
   bird={x:80,y:H/2,vy:0,r:14};
@@ -47,7 +47,7 @@ function loop(){
 function update(){
   if(state!=='play')return;
   bird.vy+=GRAVITY;bird.y+=bird.vy;
-  if(bird.y+bird.r>H||bird.y-bird.r<0){state='dead';if(score>best)best=score;return;}
+  if(bird.y+bird.r>H-GROUND||bird.y-bird.r<0){state='dead';if(score>best)best=score;return;}
   pipes.forEach(p=>{p.x-=PIPE_SPEED;});
   if(!pipes.length||pipes[pipes.length-1].x<W-180)addPipe();
   pipes=pipes.filter(p=>p.x>-PIPE_W);
@@ -61,8 +61,8 @@ function draw(){
   const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#bfdbfe');grad.addColorStop(1,'#dbeafe');
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
   // Ground
-  ctx.fillStyle='#86efac';ctx.fillRect(0,H-30,W,30);
-  ctx.fillStyle='#4ade80';ctx.fillRect(0,H-30,W,6);
+  ctx.fillStyle='#86efac';ctx.fillRect(0,H-GROUND,W,GROUND);
+  ctx.fillStyle='#4ade80';ctx.fillRect(0,H-GROUND,W,6);
   // Pipes
   pipes.forEach(p=>{
     ctx.fillStyle='#16a34a';
