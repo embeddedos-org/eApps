@@ -8,7 +8,7 @@
   stopped with `error TS5057: Cannot find a tsconfig.json file` and there was nothing for VS Code
   to load. Each folder now has a `tsconfig.json` that compiles `src/` to `out/` as CommonJS
   (ES2020, strict). Packaging an extension now compiles it first, because `out/` is not in git, and
-  leaves the TypeScript sources out. CI compiles all 14 on every pull request.
+  leaves the TypeScript sources out and adds the repository's `LICENSE`. CI compiles all 14 on every pull request.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

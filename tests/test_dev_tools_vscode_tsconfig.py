@@ -22,6 +22,12 @@ TOOLS = {
     "eslice", "essh", "etimer", "etools", "eviewer", "ezip",
 }
 
+PREPUBLISH = (
+    "npm run compile && "
+    "node -e \"require('fs').copyFileSync('../../../LICENSE','LICENSE')\""
+)
+IGNORED = ["src/**", "tsconfig.json", "package-lock.json", ".gitignore", "**/*.map"]
+
 
 class TestVscodeTsconfig(unittest.TestCase):
     def test_extensions_found(self):
@@ -54,20 +60,24 @@ class TestVscodeTsconfig(unittest.TestCase):
                 self.assertTrue(source.is_file(), f"{main} would need {source}")
                 self.assertEqual(options["module"].lower(), "commonjs")
 
-    def test_packaging_compiles_first(self):
-        """out/ is not in git, so `vsce package` has to build it."""
+    def test_packaging_compiles_and_adds_the_license(self):
+        """out/ is not in git, so `vsce package` has to build it. The license is the repository's."""
+        self.assertTrue((REPO / "LICENSE").is_file())
         for ext in EXTENSIONS:
             with self.subTest(extension=ext.parent.name):
                 package = json.loads((ext / "package.json").read_text(encoding="utf-8"))
-                self.assertEqual(package["scripts"].get("vscode:prepublish"), "npm run compile")
+                self.assertEqual(package["scripts"].get("vscode:prepublish"), PREPUBLISH)
+                self.assertEqual(package.get("license"), "SEE LICENSE IN LICENSE")
 
     def test_sources_are_not_packaged(self):
         for ext in EXTENSIONS:
             with self.subTest(extension=ext.parent.name):
-                ignored = (ext / ".vscodeignore").read_text(encoding="utf-8").splitlines()
-                self.assertIn("src/**", ignored)
-                self.assertIn("tsconfig.json", ignored)
-                self.assertFalse([line for line in ignored if line.startswith("out")])
+                path = ext / ".vscodeignore"
+                self.assertTrue(path.is_file(), f"{path} missing")
+                lines = path.read_text(encoding="utf-8").splitlines()
+                ignored = [line for line in lines if line and not line.startswith("#")]
+                # The whole list: another pattern could leave out/extension.js out.
+                self.assertEqual(ignored, IGNORED)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
   "description": "Code Notes & Snippets for VS Code",
   "version": "3.0.1",
   "publisher": "embeddedos",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -21,7 +22,7 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run compile && node -e \"require('fs').copyFileSync('../../../LICENSE','LICENSE')\"",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./"
   },
