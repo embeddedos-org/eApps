@@ -8,7 +8,7 @@ version = "3.0.1"
 description = "VPN connection manager - EoS CLI Tool"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.9"
-dependencies = ["click>=8.1", "rich>=13.0"]
+dependencies = ["click>=8.1"]
 
 [project.scripts]
 eos-evpn = "evpn.cli:main"

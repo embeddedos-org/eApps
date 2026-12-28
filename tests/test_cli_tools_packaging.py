@@ -7,9 +7,9 @@ console script pointed at "<tool>.cli:main" while cli.py sits at the top of the
 tool's folder with no <tool>/ package, so even a successful build would have
 installed a script that could not import its module.
 
-These tests read the metadata only; they do not build a wheel, so they need no
-network and no third-party packages. Building and installing was checked by
-hand (see the pull request). Python 3.11+ is needed for tomllib.
+These tests read the metadata only, so they need no network and no third-party
+packages. The build-cli-tools job in ci.yml builds and installs every tool.
+Python 3.11+ is needed for tomllib.
 """
 import ast
 import importlib.util
@@ -18,6 +18,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 CLI_TOOLS = REPO / "cli-tools"
+
+# Every Python tool. A new one is added here, so that none escapes these checks.
+TOOLS = {
+    "ecleaner", "efiles", "eftp", "eguard", "epdf", "eremote", "eserial", "eslice",
+    "essh", "etunnel", "evnc", "evpn", "ewifi", "ezip",
+}
 
 try:
     import tomllib
@@ -45,7 +51,7 @@ class TestCliToolsPackaging(unittest.TestCase):
             return tomllib.load(fh)
 
     def test_python_tools_found(self):
-        self.assertEqual(len(self.projects), 14)
+        self.assertEqual({p.parent.name for p in self.projects}, TOOLS)
 
     def test_build_backend_is_importable(self):
         for path in self.projects:
