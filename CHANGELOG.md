@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- eDB's `InputValidator.validate_table_name` (and `validate_column_name`) no longer accepts a name
+  with a trailing newline. The pattern ended in `$`, which in Python also matches just before a
+  final `\n`, so `"users\n"` was reported as a valid table name. The whole name must now match.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
