@@ -125,7 +125,8 @@ async function loadApps(){
 function listCategories(listed){
   const known=new Set(listed.map(c=>c.id));
   const extra=[...new Set(allApps.map(a=>a.category))].filter(id=>!known.has(id)).map(id=>({id}));
-  const ordered=[...listed].sort((a,b)=>a.order-b.order);
+  const at=c=>c.order??Number.MAX_SAFE_INTEGER;  // one without a number goes last
+  const ordered=[...listed].sort((a,b)=>at(a)-at(b));
   return [...ordered,...extra].map(({id,name,icon})=>({
     id,label:name||id,icon:/^[\w-]+$/.test(icon||'')?ICON_BY_NAME[icon]||'📦':icon||'📦',tests:CATEGORY_TESTS[id]||''}));
 }

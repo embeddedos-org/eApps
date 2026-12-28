@@ -112,6 +112,21 @@ def test_the_order_of_the_json_array_does_not_matter():
     assert render(catalogue, ["all"])["page"] == before
 
 
+def test_a_category_without_an_order_goes_last():
+    """The page also has to work with a catalogue that CI has not checked."""
+    app = {"name": "Probe", "description": "d", "platform": ["web"]}
+    orders = {"a": 3, "b": None, "c": 1, "d": 2}
+    catalogue = {
+        "categories": [
+            {"id": i, "name": i.upper(), "icon": "puzzle", **({"order": n} if n else {})}
+            for i, n in orders.items()
+        ],
+        "apps": [dict(app, id=i, category=i) for i in orders],
+    }
+    page = render(catalogue, ["all"])["page"]
+    assert re.findall(r'category-name">([^<]*)<', page) == ["C", "D", "A", "B"]
+
+
 def test_the_page_starts_with_health_and_the_native_apps():
     page = render(json.loads(CATALOGUE.read_text(encoding="utf-8")), ["all"])["page"]
     assert re.findall(r'category-name">([^<]*)<', page)[:2] == ["Health", "Embedded / Native"]
@@ -121,7 +136,10 @@ def test_every_category_has_an_icon_and_no_icon_name_is_printed():
     app = {"name": "Probe", "description": "d", "platform": ["web"]}
     icons = {"a": "puzzle", "b": "no-such-icon", "c": "\u2601\ufe0f", "d": None}
     catalogue = {
-        "categories": [{"id": i, "name": i.upper(), "icon": icon} for i, icon in icons.items()],
+        "categories": [
+            {"id": i, "name": i.upper(), "icon": icon, "order": n}
+            for n, (i, icon) in enumerate(icons.items())
+        ],
         "apps": [dict(app, id=i, category=i) for i in icons],
     }
     result = render(catalogue, ["all"])

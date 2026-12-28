@@ -1,5 +1,10 @@
-"""Generate the expanded apps.json with 8 categories and all platform variants."""
-import json, datetime
+"""Generate the expanded apps.json with 8 categories and all platform variants.
+
+This script is out of date (#83): data/apps.json is now edited by hand and has
+4 categories and 10 apps that are missing here. The script therefore stops when
+data/apps.json holds an app or a category that it would drop.
+"""
+import json, datetime, os, sys
 
 base = "https://github.com/embeddedos-org/eApps/releases/download"
 repo = "https://github.com/embeddedos-org/eApps"
@@ -339,6 +344,14 @@ for oid, oname, odesc, oplat, otags in os_images:
 # WRITE
 # ═══════════════════════════════════════════════════════════
 data["meta"]["total_apps"] = len(apps)
+if os.path.exists("data/apps.json"):
+    with open("data/apps.json", encoding="utf-8") as f:
+        current = json.load(f)
+    lost = [f"{kind}: {', '.join(missing)}" for kind in ("categories", "apps")
+            if (missing := sorted({x["id"] for x in current[kind]} - {x["id"] for x in data[kind]}))]
+    if lost:
+        sys.exit("Not written: data/apps.json has entries that this script does not know (#83).\n"
+                 + "\n".join(lost))
 with open("data/apps.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
 

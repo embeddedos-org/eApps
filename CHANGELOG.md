@@ -13,6 +13,8 @@
   the catalogue's names: Health Suite is now Health, Native LVGL Apps is Embedded / Native, IDE
   Extensions is IDE & Dev Tools, Android Apps is Android & TV, iOS Apps is iOS & iPadOS, Desktop
   Apps is Desktop, Cloud Services is Cloud & Services, and OS Images is OS & VM Images.
+- `scripts/generate_apps_json.py` no longer overwrites a catalogue that holds more than it knows. It
+  is out of date (#83), so a run dropped 4 categories and 10 apps from `data/apps.json`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
