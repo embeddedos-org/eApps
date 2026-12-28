@@ -64,6 +64,15 @@ class TestCliToolsPackaging(unittest.TestCase):
                         importlib.util.find_spec(backend.partition(":")[0]), backend
                     )
 
+    def test_license_is_an_spdx_string(self):
+        """setuptools stops reading `license = {text = ...}` on 2027-02-18."""
+        for path in self.projects:
+            with self.subTest(tool=path.parent.name):
+                data = self._load(path)
+                self.assertIsInstance(data["project"]["license"], str)
+                # The first setuptools that reads the string
+                self.assertEqual(data["build-system"]["requires"], ["setuptools>=77.0"])
+
     def test_console_scripts_resolve_to_main(self):
         for path in self.projects:
             tool_dir = path.parent
