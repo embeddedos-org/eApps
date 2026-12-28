@@ -23,11 +23,20 @@ int eapps_clipboard_set(const char *text) {
 }
 
 void eapps_sysinfo_hostname(char *buf, int buf_len) {
-    gethostname(buf, (size_t)buf_len);
+    if (!buf || buf_len <= 0) return;
+    /* POSIX leaves a truncated name unterminated, and some libcs fail
+     * instead of truncating. */
+    if (gethostname(buf, (size_t)buf_len) != 0) buf[0] = '\0';
+    buf[buf_len - 1] = '\0';
 }
 
 void eapps_sysinfo_os(char *buf, int buf_len) {
+    /* This file is also the build for macOS (core/platform/CMakeLists.txt). */
+#ifdef __APPLE__
+    snprintf(buf, (size_t)buf_len, "macOS");
+#else
     snprintf(buf, (size_t)buf_len, "Linux");
+#endif
 }
 
 int eapps_sysinfo_cpu_count(void) {

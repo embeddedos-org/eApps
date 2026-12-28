@@ -19,6 +19,11 @@ foreach(test ${TEST_SOURCES})
     add_test(NAME ${test} COMMAND ${test})
 endforeach()
 
+# core/platform on the host it is built for (system info, tick, keep-awake)
+add_executable(test_platform test_platform.c)
+target_link_libraries(test_platform PRIVATE eapps_platform)
+add_test(NAME test_platform COMMAND test_platform)
+
 # eRemote and eWiFi are connectivity apps: the top-level CMakeLists.txt only
 # adds apps/eremote and apps/ewifi when EAPPS_BUILD_CONNECTIVITY is ON, so their
 # tests can only be built then. Otherwise the linker is handed the bare names
