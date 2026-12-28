@@ -23,7 +23,8 @@ static void eclock_timer_cb(lv_timer_t *t) {
         uint32_t m = ctx.sw_ms / 60000;
         uint32_t s = (ctx.sw_ms % 60000) / 1000;
         uint32_t ms = ctx.sw_ms % 1000;
-        lv_label_set_text_fmt(ctx.label_sw, "%02lu:%02lu.%03lu", m, s, ms);
+        lv_label_set_text_fmt(ctx.label_sw, "%02lu:%02lu.%03lu",
+                              (unsigned long)m, (unsigned long)s, (unsigned long)ms);
     }
 }
 

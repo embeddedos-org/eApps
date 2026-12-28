@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- The native eTimer countdown and eClock stopwatch labels no longer pass a 32-bit `uint32_t` to a
+  `%lu` conversion. That is undefined behaviour wherever `unsigned long` is 64 bits (64-bit Linux
+  and macOS), so nothing guarantees the digits shown. The
+  values are now converted to `unsigned long` first, and the native-app syntax check compiles
+  every app with `-Werror=format` against an LVGL stub that carries LVGL's own format attribute.
+  The CI native and sanitizer builds, which use the real LVGL, now also fail on such a mismatch in
+  this project's own code (`-DEAPPS_FORMAT_ERRORS=ON`).
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

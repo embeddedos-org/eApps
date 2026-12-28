@@ -17,6 +17,7 @@ option(EAPPS_BUILD_SECURITY     "Build security apps (evpn, evirustower, eguard)
 option(EAPPS_BUILD_WEB          "Build web apps (eweb, echat)"                             ON)
 option(EAPPS_BUILD_SUITE        "Build the suite launcher"                                 ON)
 option(EAPPS_BUILD_STANDALONE   "Build standalone executables per app"                    OFF)
+option(EAPPS_FORMAT_ERRORS      "Fail on printf formats that do not match (not in LVGL)"   OFF)
 
 # --- Platform detection ---
 if(CMAKE_TOOLCHAIN_FILE MATCHES "eos\\.cmake$")
@@ -76,6 +77,12 @@ endif()
 
 if(WIN32 AND TARGET lvgl)
     target_compile_definitions(lvgl PUBLIC LV_ATTRIBUTE_EXTERN_DATA=)
+endif()
+
+# After LVGL on purpose: the option is for this project's code, not for LVGL's
+# sources. The format-truncation warnings the apps still have stay warnings.
+if(EAPPS_FORMAT_ERRORS AND NOT MSVC)
+    add_compile_options(-Werror=format -Wno-error=format-truncation)
 endif()
 
 # --- Core libraries ---

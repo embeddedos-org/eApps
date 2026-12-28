@@ -157,6 +157,9 @@ static inline lv_obj_t* lv_canvas_create(lv_obj_t*p){(void)p;return 0;}
 static inline lv_obj_t* lv_textarea_create(lv_obj_t*p){(void)p;return 0;}
 static inline lv_obj_t* lv_obj_get_child(lv_obj_t*p,int i){(void)p;(void)i;return 0;}
 static inline void lv_label_set_text(lv_obj_t*o,const char*t){(void)o;(void)t;}
+/* Real LVGL declares this with LV_FORMAT_ATTRIBUTE(2, 3); keep the stub
+   equally strict so -Werror=format below catches mismatched specifiers. */
+__attribute__((format(printf, 2, 3)))
 static inline void lv_label_set_text_fmt(lv_obj_t*o,const char*f,...){(void)o;(void)f;}
 static inline const char* lv_textarea_get_text(lv_obj_t*o){(void)o;return "";}
 static inline void lv_textarea_set_placeholder_text(lv_obj_t*o,const char*t){(void)o;(void)t;}
@@ -243,7 +246,7 @@ typedef struct {
             # that never resolved, so every app in this class failed with
             # "fatal error: lvgl.h: No such file or directory" and the failure
             # was reported as the app's own syntax error.
-            ["gcc", "-fsyntax-only", "-std=c11", "-Wall",
+            ["gcc", "-fsyntax-only", "-std=c11", "-Wall", "-Werror=format",
              f"-I{stub_dir}",
              f"-I{os.path.join(stub_dir, 'lvgl')}",
              f"-I{os.path.join(APPS_DIR, app_id)}",

@@ -25,7 +25,7 @@ static void etimer_tick(lv_timer_t *t) {
     ctx.remaining_ms -= 1000;
     uint32_t m = ctx.remaining_ms / 60000;
     uint32_t s = (ctx.remaining_ms % 60000) / 1000;
-    lv_label_set_text_fmt(ctx.lbl_time, "%02lu:%02lu", m, s);
+    lv_label_set_text_fmt(ctx.lbl_time, "%02lu:%02lu", (unsigned long)m, (unsigned long)s);
 }
 static void etimer_btn_cb(lv_event_t *e) {
     (void)e;
