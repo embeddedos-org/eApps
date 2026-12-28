@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- Deleting a note listed above the open one no longer makes eNote's Save overwrite a different
+  note. `deleteNote()` removed the note but left `activeIdx` pointing at the old position, which
+  now held the next note down, so Save wrote the edit over that note (with notes A, B, C, opening
+  B, deleting A and saving left B twice and C gone). The index now moves up with the open note.
+  Saving an existing note also keeps the time it was created, which Save used to drop.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
