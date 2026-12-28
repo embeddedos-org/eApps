@@ -17,6 +17,10 @@ export class EosAuth {
     });
     if (!res.ok) throw new Error(`Login failed: ${res.status}`);
     const data = await res.json();
+    // Storing a missing token would save the string "undefined" and look logged in.
+    if (typeof data?.token !== 'string' || data.token === '') {
+      throw new Error('Login failed: no token in response');
+    }
     this.setToken(data.token);
     return data;
   }
