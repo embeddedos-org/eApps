@@ -1,5 +1,10 @@
-"""Generate the expanded apps.json with 8 categories and all platform variants."""
-import json, datetime
+"""Generate the expanded apps.json with 8 categories and all platform variants.
+
+This script is out of date (#83): data/apps.json is now edited by hand and has
+4 categories and 10 apps that are missing here. The script therefore stops when
+data/apps.json holds an app or a category that it would drop.
+"""
+import json, datetime, os, sys
 
 base = "https://github.com/embeddedos-org/eApps/releases/download"
 repo = "https://github.com/embeddedos-org/eApps"
@@ -12,14 +17,14 @@ data = {
         "hubUrl": "https://embeddedos-org.github.io/eApps/"
     },
     "categories": [
-        {"id": "browser-ext", "name": "Browser Extensions", "icon": "\U0001f310", "description": "Chrome, Firefox, Safari, Edge, Opera, Brave browser extensions"},
-        {"id": "ide-ext", "name": "IDE & Dev Tools", "icon": "\U0001f6e0\ufe0f", "description": "VS Code, JetBrains, Obsidian, Sublime, Vim/Neovim extensions"},
-        {"id": "mobile-android", "name": "Android & TV", "icon": "\U0001f4f1", "description": "Android Phone, Tablet, Android TV, Wear OS apps"},
-        {"id": "mobile-ios", "name": "iOS & iPadOS", "icon": "\U0001f34e", "description": "iPhone, iPad, Apple Watch, Apple TV apps"},
-        {"id": "desktop", "name": "Desktop", "icon": "\U0001f5a5\ufe0f", "description": "Windows, macOS, Linux, EoS — x86_64, ARM64, Apple Silicon"},
-        {"id": "native", "name": "Embedded / Native", "icon": "\u2699\ufe0f", "description": "C + LVGL apps for EoS and embedded platforms"},
-        {"id": "service", "name": "Cloud & Services", "icon": "\u2601\ufe0f", "description": "Firebase, Docker, APIs, backend services"},
-        {"id": "os-images", "name": "OS & VM Images", "icon": "\U0001f4bf", "description": "EoS ISO, VirtualBox OVA, VMware VMDK, QEMU qcow2"},
+        {"id": "browser-ext", "order": 3, "name": "Browser Extensions", "icon": "\U0001f310", "description": "Chrome, Firefox, Safari, Edge, Opera, Brave browser extensions"},
+        {"id": "ide-ext", "order": 4, "name": "IDE & Dev Tools", "icon": "\U0001f6e0\ufe0f", "description": "VS Code, JetBrains, Obsidian, Sublime, Vim/Neovim extensions"},
+        {"id": "mobile-android", "order": 5, "name": "Android & TV", "icon": "\U0001f4f1", "description": "Android Phone, Tablet, Android TV, Wear OS apps"},
+        {"id": "mobile-ios", "order": 6, "name": "iOS & iPadOS", "icon": "\U0001f34e", "description": "iPhone, iPad, Apple Watch, Apple TV apps"},
+        {"id": "desktop", "order": 7, "name": "Desktop", "icon": "\U0001f5a5\ufe0f", "description": "Windows, macOS, Linux, EoS — x86_64, ARM64, Apple Silicon"},
+        {"id": "native", "order": 2, "name": "Embedded / Native", "icon": "\u2699\ufe0f", "description": "C + LVGL apps for EoS and embedded platforms"},
+        {"id": "service", "order": 8, "name": "Cloud & Services", "icon": "\u2601\ufe0f", "description": "Firebase, Docker, APIs, backend services"},
+        {"id": "os-images", "order": 9, "name": "OS & VM Images", "icon": "\U0001f4bf", "description": "EoS ISO, VirtualBox OVA, VMware VMDK, QEMU qcow2"},
     ],
     "apps": []
 }
@@ -339,6 +344,14 @@ for oid, oname, odesc, oplat, otags in os_images:
 # WRITE
 # ═══════════════════════════════════════════════════════════
 data["meta"]["total_apps"] = len(apps)
+if os.path.exists("data/apps.json"):
+    with open("data/apps.json", encoding="utf-8") as f:
+        current = json.load(f)
+    lost = [f"{kind}: {', '.join(missing)}" for kind in ("categories", "apps")
+            if (missing := sorted({x["id"] for x in current[kind]} - {x["id"] for x in data[kind]}))]
+    if lost:
+        sys.exit("Not written: data/apps.json has entries that this script does not know (#83).\n"
+                 + "\n".join(lost))
 with open("data/apps.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
 

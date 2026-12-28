@@ -3,6 +3,18 @@
 ## [Unreleased]
 
 ### Fixed
+- The marketplace page shows all 124 apps in the catalogue, not 90. It drew a section only for
+  the categories it had a heading for, and `data/apps.json` also files 30 apps under
+  `extensions` and 4 under `mobile`, so those were left off the page, even under "All Apps (124)",
+  and had no filter. The category names, icons and order now come from the catalogue's own list
+  instead of three copies in the page, and a category missing from that list still gets a section
+  and a filter after the others. The order is a new `order` number on each category, required and
+  unique in `scripts/validate_apps.py`; it keeps the order the page had. Eight headings change to
+  the catalogue's names: Health Suite is now Health, Native LVGL Apps is Embedded / Native, IDE
+  Extensions is IDE & Dev Tools, Android Apps is Android & TV, iOS Apps is iOS & iPadOS, Desktop
+  Apps is Desktop, Cloud Services is Cloud & Services, and OS Images is OS & VM Images.
+- `scripts/generate_apps_json.py` no longer overwrites a catalogue that holds more than it knows. It
+  is out of date (#83), so a run dropped 4 categories and 10 apps from `data/apps.json`.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

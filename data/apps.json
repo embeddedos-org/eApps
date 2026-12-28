@@ -10,69 +10,81 @@
  "categories": [
   {
    "id": "browser-ext",
+   "order": 3,
    "name": "Browser Extensions",
    "icon": "\ud83c\udf10",
    "description": "Chrome, Firefox, Safari, Edge, Opera, Brave browser extensions"
   },
   {
    "id": "ide-ext",
+   "order": 4,
    "name": "IDE & Dev Tools",
    "icon": "\ud83d\udee0\ufe0f",
    "description": "VS Code, JetBrains, Obsidian, Sublime, Vim/Neovim extensions"
   },
   {
    "id": "mobile-android",
+   "order": 5,
    "name": "Android & TV",
    "icon": "\ud83d\udcf1",
    "description": "Android Phone, Tablet, Android TV, Wear OS apps"
   },
   {
    "id": "mobile-ios",
+   "order": 6,
    "name": "iOS & iPadOS",
    "icon": "\ud83c\udf4e",
    "description": "iPhone, iPad, Apple Watch, Apple TV apps"
   },
   {
    "id": "desktop",
+   "order": 7,
    "name": "Desktop",
    "icon": "\ud83d\udda5\ufe0f",
    "description": "Windows, macOS, Linux, EoS \u2014 x86_64, ARM64, Apple Silicon"
   },
   {
    "id": "native",
+   "order": 2,
    "name": "Embedded / Native",
    "icon": "\u2699\ufe0f",
    "description": "C + LVGL apps for EoS and embedded platforms"
   },
   {
    "id": "service",
+   "order": 8,
    "name": "Cloud & Services",
    "icon": "\u2601\ufe0f",
    "description": "Firebase, Docker, APIs, backend services"
   },
   {
    "id": "os-images",
+   "order": 9,
    "name": "OS & VM Images",
    "icon": "\ud83d\udcbf",
    "description": "EoS ISO, VirtualBox OVA, VMware VMDK, QEMU qcow2"
   },
   {
    "id": "health",
+   "order": 1,
    "name": "Health",
    "icon": "\u2764\ufe0f"
   },
   {
    "id": "extensions",
+   "order": 10,
    "name": "Extensions",
    "icon": "puzzle"
   },
   {
    "id": "mobile",
+   "order": 11,
    "name": "Mobile Apps",
    "icon": "smartphone"
   },
   {
    "id": "web",
+   "order": 12,
    "name": "Web Apps",
    "icon": "globe"
   }

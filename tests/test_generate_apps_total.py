@@ -50,6 +50,24 @@ class TestGeneratorMetaTotalApps(unittest.TestCase):
                         "generator exited 0 but wrote no data/apps.json")
         return produced
 
+    def test_a_catalogue_with_more_in_it_is_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "data" / "apps.json"
+            target.parent.mkdir()
+            before = (REPO / "data" / "apps.json").read_bytes()
+            target.write_bytes(before)
+            result = subprocess.run([sys.executable, str(GENERATOR)],
+                                    capture_output=True, text=True, cwd=tmp)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("categories: extensions, health, mobile, web", result.stderr)
+            self.assertEqual(target.read_bytes(), before)
+
+    def test_its_own_output_can_be_generated_again(self):
+        produced = self._generate()
+        result = subprocess.run([sys.executable, str(GENERATOR)],
+                                capture_output=True, text=True, cwd=str(produced.parent.parent))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_generated_json_has_total_apps(self):
         produced = self._generate()
         data = json.loads(produced.read_text(encoding="utf-8"))
