@@ -60,7 +60,7 @@ jobs:
         run: python3 -m pytest tests/test_tetris_web.py -v
       - name: ePaint web-app regression tests
         run: python3 -m pytest tests/test_epaint_web.py -v
-      - name: test_echess_web regression tests
+      - name: eChess web-app regression tests
         run: python3 -m pytest tests/test_echess_web.py -v
   build:
     name: Native (${{ matrix.os }})

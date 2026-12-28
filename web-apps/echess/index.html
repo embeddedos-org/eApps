@@ -63,7 +63,6 @@ function newGame(){
   render();
 }
 function isOwn(idx){return board[idx]&&board[idx][0]===turn;}
-function isEnemy(idx){return board[idx]&&board[idx][0]!==(turn==='w'?'b':'w');}
 function getPseudo(idx){
   const p=board[idx];if(!p)return[];
   const type=p[1],color=p[0];
