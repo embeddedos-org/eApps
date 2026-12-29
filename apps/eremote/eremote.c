@@ -313,6 +313,7 @@ static void add_device_cb(lv_event_t *e)
     s_devices[s_device_count].temperature = 24;
     s_device_count++;
     show_toast("Device added");
+    rebuild_remote_panel();
 }
 
 /* ---- UI Builder Helpers ---- */
