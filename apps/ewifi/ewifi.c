@@ -247,7 +247,7 @@ static void build_security_tab(lv_obj_t *body) {
     lv_obj_set_style_text_color(net_name, hc(risk_color(assess.risk)), 0);
     lv_obj_set_style_text_font(net_name, &lv_font_montserrat_14, 0);
 
-    static const char *risk_names[] = {"CRITICAL","HIGH","MEDIUM","LOW","SECURE"};
+    static const char *risk_names[] = {"SECURE","LOW","MEDIUM","HIGH","CRITICAL"};
     lv_obj_t *risk_lbl = lv_label_create(hdr_card);
     char risk_txt[32];
     snprintf(risk_txt, 32, "Risk Level: %s", risk_names[assess.risk]);
