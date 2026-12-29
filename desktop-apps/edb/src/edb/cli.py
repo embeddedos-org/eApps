@@ -136,6 +136,14 @@ def _cmd_shell(args: argparse.Namespace) -> None:
 
 
 def _cmd_backup(args: argparse.Namespace) -> None:
+    import os
+    import sys
+
+    # Opening a missing file would create an empty database and back that up.
+    if not os.path.isfile(args.db):
+        print(f"Error: database not found: {args.db}", file=sys.stderr)
+        sys.exit(1)
+
     from edb.core.database import Database
     db = Database(args.db)
     db.engine.backup(args.dest)
