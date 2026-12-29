@@ -14,7 +14,9 @@
   that long now ends the request with an error. So does an answer that stops before its end; the
   part that had arrived was shown as the whole reply. An answer that is complete but too long for
   eBot (8 KB from the server, 2047 characters in the history) is still shown as far as it fits, and
-  now ends with a note that it was cut off.
+  now ends with a note that it was cut off. A list of models or tools that does not fit is an error
+  instead of a shorter list. The end of an answer sent in chunks (`Transfer-Encoding: chunked`) is
+  recognised as well.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

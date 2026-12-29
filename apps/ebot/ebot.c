@@ -122,21 +122,57 @@ static int ebot_send_all(int fd, const char *data, size_t len, uint32_t timeout_
     return 0;
 }
 
-/* The Content-Length in the response headers, which end at `end`; -1 when
- * there is none. */
-static long ebot_content_length(const char *response, const char *end) {
-    static const char name[] = "content-length:";
+/* Whether `text` starts with `prefix` (lower case) in any case. */
+static bool ebot_starts_with(const char *text, const char *prefix) {
+    while (*prefix && tolower((unsigned char)*text) == *prefix) text++, prefix++;
+    return !*prefix;
+}
+
+/* What follows `name` ("content-length:") in the response headers, which end
+ * at `end`; NULL when there is no such header. */
+static const char *ebot_header(const char *response, const char *end, const char *name) {
     const char *line = strstr(response, "\r\n");
     for (; line && line < end; line = strstr(line + 2, "\r\n")) {
-        const char *p = line + 2;
-        size_t i = 0;
-        while (name[i] && tolower((unsigned char)p[i]) == name[i]) i++;
-        if (name[i]) continue;
-        char *stop;
-        long length = strtol(p + i, &stop, 10);
-        return stop != p + i && length >= 0 ? length : -1;
+        if (!ebot_starts_with(line + 2, name)) continue;
+        const char *value = line + 2 + strlen(name);
+        while (*value == ' ' || *value == '\t') value++;
+        return value;
     }
-    return -1;
+    return NULL;
+}
+
+/* The Content-Length in the response headers; -1 when there is none. */
+static long ebot_content_length(const char *response, const char *end) {
+    const char *value = ebot_header(response, end, "content-length:");
+    if (!value) return -1;
+    char *stop;
+    long length = strtol(value, &stop, 10);
+    return stop != value && length >= 0 ? length : -1;
+}
+
+/* Walk a body sent with "Transfer-Encoding: chunked": <size in hex> CRLF
+ * <data> CRLF, up to a chunk of size 0. True when that last chunk is there.
+ * `out` (may be NULL, or `body` itself) gets the data that has arrived. */
+static bool ebot_chunks(const char *body, size_t len, char *out) {
+    size_t at = 0, done = 0;
+    bool last = false;
+    while (at < len && isxdigit((unsigned char)body[at])) {
+        const char *eol = strstr(body + at, "\r\n");
+        if (!eol) break;
+        unsigned long size = strtoul(body + at, NULL, 16);
+        if (size == 0) {
+            last = true;
+            break;
+        }
+        size_t start = (size_t)(eol + 2 - body), here = len - start;
+        if (size < here) here = size;
+        if (out) memmove(out + done, body + start, here);
+        done += here;
+        if (here < size) break;
+        at = start + here + 2;
+    }
+    if (out) out[done] = '\0';
+    return last;
 }
 
 /* 0 with the body in `response`, 1 when only the start of it fits there, or
@@ -191,41 +227,47 @@ static int ebot_http_request(ebot_state_t *s, const char *method,
         return -1;
     }
 
-    /* The response ends after Content-Length bytes, or without that header
-     * when the server closes the connection. One that stops earlier (time
-     * limit, reset, early close) is an error, not a short answer. */
+    /* The response ends with the last chunk, or after Content-Length bytes, or
+     * without either header when the server closes the connection. One that
+     * stops earlier (time limit, reset, early close) is an error, not a short
+     * answer. */
     int total = 0, n = 0;
-    bool in_headers = true;
+    size_t head = 0;  /* length of the headers, once they are all here */
+    bool chunked = false, last_chunk = false;
     long expected = -1;
     response[0] = '\0';
-    while (total < max_len - 1 && (expected < 0 || total < expected)) {
+    while (total < max_len - 1 && !last_chunk && (expected < 0 || total < expected)) {
         n = ebot_transfer(fd, false, response + total, max_len - 1 - total, s->timeout_ms);
         if (n <= 0) break;
         total += n;
         response[total] = '\0';
-        const char *end = in_headers ? strstr(response, "\r\n\r\n") : NULL;
+        const char *end = head ? NULL : strstr(response, "\r\n\r\n");
         if (end) {
-            in_headers = false;
-            long length = ebot_content_length(response, end);
+            head = (size_t)(end + 4 - response);
+            const char *coding = ebot_header(response, end, "transfer-encoding:");
+            chunked = coding && ebot_starts_with(coding, "chunked");
+            long length = chunked ? -1 : ebot_content_length(response, end);
             if (length > max_len) length = max_len;  /* more than fits here */
-            if (length >= 0) expected = (long)(end + 4 - response) + length;
+            if (length >= 0) expected = (long)head + length;
         }
+        if (chunked) last_chunk = ebot_chunks(response + head, (size_t)total - head, NULL);
     }
     bool full = total == max_len - 1;
     bool cut = full && expected >= 0 && total < expected;
-    if (full && expected < 0) {  /* no length: is there more, or is it the end? */
+    if (full && expected < 0 && !last_chunk) {  /* is there more, or is it the end? */
         char more;
         n = ebot_transfer(fd, false, &more, 1, s->timeout_ms);
         cut = n > 0;
     }
     CLOSE_SOCKET(fd);
-    if (!cut && (in_headers || (expected >= 0 ? total < expected : n != 0))) {
+    bool complete = head && (chunked ? last_chunk : expected >= 0 ? total >= expected : n == 0);
+    if (!cut && !complete) {
         s->connected = false;
         return -1;
     }
 
-    char *json = strstr(response, "\r\n\r\n");
-    if (json) { json += 4; memmove(response, json, strlen(json) + 1); }
+    if (chunked) ebot_chunks(response + head, (size_t)total - head, response + head);
+    if (head) memmove(response, response + head, strlen(response + head) + 1);
     return cut ? 1 : 0;
 }
 
@@ -409,6 +451,8 @@ int ebot_complete(ebot_state_t *state, const char *prompt) {
     return rc < 0 ? -1 : 0;
 }
 
+/* The three functions below fail when the answer does not fit (rc 1): a part of
+ * a list must not pass for the whole list. What `state` had before is kept. */
 int ebot_fetch_status(ebot_state_t *state) {
     if (!state) return -1;
     char *response = (char *)malloc(EBOT_RESPONSE_BUF);
@@ -416,7 +460,7 @@ int ebot_fetch_status(ebot_state_t *state) {
 
     int rc = ebot_http_request(state, "GET", "/v1/status", NULL,
                                response, EBOT_RESPONSE_BUF);
-    if (rc >= 0) {
+    if (rc == 0) {
         char val[64];
         if (json_get_string(response, "total_requests", val, sizeof(val)))
             state->total_requests = (uint32_t)atoi(val);
@@ -425,7 +469,7 @@ int ebot_fetch_status(ebot_state_t *state) {
     }
 
     free(response);
-    return rc < 0 ? -1 : 0;
+    return rc == 0 ? 0 : -1;
 }
 
 int ebot_fetch_models(ebot_state_t *state) {
@@ -435,7 +479,7 @@ int ebot_fetch_models(ebot_state_t *state) {
 
     int rc = ebot_http_request(state, "GET", "/v1/models", NULL,
                                response, EBOT_RESPONSE_BUF);
-    if (rc >= 0) {
+    if (rc == 0) {
         state->model_count = 0;
         const char *p = strstr(response, "\"name\""); /* p + 1 then finds the next */
         while (p && state->model_count < EBOT_MAX_MODELS) {
@@ -463,7 +507,7 @@ int ebot_fetch_models(ebot_state_t *state) {
     }
 
     free(response);
-    return rc < 0 ? -1 : 0;
+    return rc == 0 ? 0 : -1;
 }
 
 int ebot_fetch_tools(ebot_state_t *state) {
@@ -473,7 +517,7 @@ int ebot_fetch_tools(ebot_state_t *state) {
 
     int rc = ebot_http_request(state, "GET", "/v1/tools", NULL,
                                response, EBOT_RESPONSE_BUF);
-    if (rc >= 0) {
+    if (rc == 0) {
         state->tool_count = 0;
         const char *p = strstr(response, "\"name\""); /* p + 1 then finds the next */
         while (p && state->tool_count < EBOT_MAX_TOOLS) {
@@ -501,7 +545,7 @@ int ebot_fetch_tools(ebot_state_t *state) {
     }
 
     free(response);
-    return rc < 0 ? -1 : 0;
+    return rc == 0 ? 0 : -1;
 }
 
 int ebot_reset_session(ebot_state_t *state) {
@@ -561,7 +605,10 @@ static void ebot_cli_interactive(ebot_state_t *state) {
             continue;
         }
         if (strcmp(input, "models") == 0) {
-            ebot_fetch_models(state);
+            if (ebot_fetch_models(state) != 0) {
+                printf("\033[31merror>\033[0m Could not fetch the models\n");
+                continue;
+            }
             for (int i = 0; i < state->model_count; i++) {
                 printf("  %s%s (%s, %s)\n",
                        state->models[i].active ? "* " : "  ",
@@ -572,7 +619,10 @@ static void ebot_cli_interactive(ebot_state_t *state) {
             continue;
         }
         if (strcmp(input, "tools") == 0) {
-            ebot_fetch_tools(state);
+            if (ebot_fetch_tools(state) != 0) {
+                printf("\033[31merror>\033[0m Could not fetch the tools\n");
+                continue;
+            }
             for (int i = 0; i < state->tool_count; i++) {
                 printf("  %s — %s [%s]\n",
                        state->tools[i].name,
@@ -582,7 +632,10 @@ static void ebot_cli_interactive(ebot_state_t *state) {
             continue;
         }
         if (strcmp(input, "status") == 0) {
-            ebot_fetch_status(state);
+            if (ebot_fetch_status(state) != 0) {
+                printf("\033[31merror>\033[0m Could not fetch the status\n");
+                continue;
+            }
             printf("  Requests: %u  Tokens: %u  Connected: %s\n",
                    state->total_requests, state->total_tokens,
                    state->connected ? "yes" : "no");
@@ -811,7 +864,11 @@ static void ebot_gui_reset_cb(lv_event_t *e) {
 
 static void ebot_gui_tools_cb(lv_event_t *e) {
     (void)e;
-    ebot_fetch_tools(&g_ebot);
+    if (ebot_fetch_tools(&g_ebot) != 0) {
+        ebot_add_message(&g_ebot, EBOT_MSG_ERROR, "Could not fetch the tools.");
+        ebot_gui_refresh_chat();
+        return;
+    }
     char buf[EBOT_MAX_MSG_LEN] = "Available tools:\n";
     for (int i = 0; i < g_ebot.tool_count; i++) {
         char line[320];
@@ -825,7 +882,11 @@ static void ebot_gui_tools_cb(lv_event_t *e) {
 
 static void ebot_gui_models_cb(lv_event_t *e) {
     (void)e;
-    ebot_fetch_models(&g_ebot);
+    if (ebot_fetch_models(&g_ebot) != 0) {
+        ebot_add_message(&g_ebot, EBOT_MSG_ERROR, "Could not fetch the models.");
+        ebot_gui_refresh_chat();
+        return;
+    }
     if (g_model_dropdown) {
         char opts[1024] = "";
         for (int i = 0; i < g_ebot.model_count; i++) {

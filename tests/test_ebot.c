@@ -187,6 +187,56 @@ static void test_tools_listed_once(void) {
     }
 }
 
+/* An answer with `count` entries under "name", as the server lists models and
+ * tools. NULL when out of memory. */
+static char *list_of(int count) {
+    char *body = malloc((size_t)count * 300 + 32);
+    if (!body)
+        return NULL;
+    int n = sprintf(body, "{\"list\":[");
+    for (int i = 0; i < count; i++)
+        n += sprintf(body + n, "%s{\"name\":\"entry-%d\",\"about\":\"%0250d\"}", i ? "," : "", i, 0);
+    strcpy(body + n, "]}");
+    return body;
+}
+
+/* 30 entries fit in the 32 slots, but not in the 8 KB response buffer. */
+static void test_a_list_that_does_not_fit_is_an_error(void) {
+    static const struct { int count, rc, listed; } cases[] = {{12, 0, 12}, {30, -1, 1}};
+    TEST_SUITE("a list that does not fit is an error, not a shorter list");
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        for (int tools = 0; tools < 2; tools++) {
+            char *body = list_of(cases[i].count);
+            uint16_t port = 0;
+            pid_t pid = body ? serve_once(body, &port) : -1;
+            free(body);
+            ASSERT_TRUE(pid > 0, "loopback server started");
+            if (pid <= 0)
+                continue;
+            static ebot_state_t s;
+            ebot_state_init(&s, "127.0.0.1", port);
+            s.model_count = s.tool_count = 1;  /* from an earlier answer */
+            int rc = tools ? ebot_fetch_tools(&s) : ebot_fetch_models(&s);
+            reap(pid);
+            ASSERT_EQ(rc, cases[i].rc, tools ? "fetch_tools" : "fetch_models");
+            ASSERT_EQ(tools ? s.tool_count : s.model_count, cases[i].listed,
+                      "the whole list, or the one from before");
+        }
+    }
+    char *body = list_of(30);
+    uint16_t port = 0;
+    pid_t pid = body ? serve_once(body, &port) : -1;
+    free(body);
+    ASSERT_TRUE(pid > 0, "loopback server started");
+    if (pid > 0) {
+        static ebot_state_t s;
+        ebot_state_init(&s, "127.0.0.1", port);
+        int rc = ebot_fetch_status(&s);
+        reap(pid);
+        ASSERT_EQ(rc, -1, "fetch_status");
+    }
+}
+
 /* Listen on 127.0.0.1 and fork a child that accepts one connection and never
  * reads from it. With `reset` the child ends the connection with a TCP reset;
  * otherwise it keeps it open until it is killed. Returns the child's pid, or
@@ -385,6 +435,8 @@ static pid_t serve_response(const char *response, enum after after, uint16_t *po
         pause();
 }
 
+#define CHUNKED "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
+
 static void test_only_a_complete_answer_counts(void) {
     static const struct { const char *name, *response; enum after after; int rc; } cases[] = {
         {"half an answer, then silence",
@@ -400,6 +452,22 @@ static void test_only_a_complete_answer_counts(void) {
          "HTTP/1.1 200 OK\r\ncontent-length:  17\r\n\r\n{\"response\":\"ok\"}", STAY_OPEN, 0},
         {"an answer without a length, then a close",
          "HTTP/1.1 200 OK\r\n\r\n{\"response\":\"ok\"}", CLOSE, 0},
+        {"an answer in one chunk, on a connection that stays open",
+         CHUNKED "11\r\n{\"response\":\"ok\"}\r\n0\r\n\r\n", STAY_OPEN, 0},
+        {"an answer whose chunks split the text",
+         CHUNKED "E;note=x\r\n{\"response\":\"o\r\n3\r\nk\"}\r\n0\r\n\r\n", CLOSE, 0},
+        {"chunks count, not the length beside them",
+         "HTTP/1.1 200 OK\r\nContent-Length: 5\r\ntransfer-encoding:Chunked\r\n\r\n"
+         "11\r\n{\"response\":\"ok\"}\r\n0\r\n\r\n", CLOSE, 0},
+        {"chunks that stop after a complete text, then a close",
+         CHUNKED "14\r\n{\"response\":\"Do not\"\r\n", CLOSE, -1},
+        {"chunks that stop inside a chunk, then a close",
+         CHUNKED "40\r\n{\"response\":\"Do not\"", CLOSE, -1},
+        {"chunks that stop, then silence",
+         CHUNKED "14\r\n{\"response\":\"Do not\"\r\n", STAY_OPEN, -1},
+        {"a chunk size that is not a number", CHUNKED "zz\r\nDo not\r\n0\r\n\r\n", CLOSE, -1},
+        {"a chunk size that is far too large",
+         CHUNKED "ffffffffffffffffffff\r\nDo not\r\n0\r\n\r\n", CLOSE, -1},
     };
     TEST_SUITE("only a complete answer counts");
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
@@ -422,18 +490,22 @@ static void test_only_a_complete_answer_counts(void) {
     }
 }
 
+enum framing { TO_THE_CLOSE, WITH_LENGTH, IN_CHUNKS };
+
 /* Send "hi" and return the reply in the history. The server answers with
- * `len` times 'b' under "response", with or without a Content-Length. */
-static const char *reply_of_length(size_t len, int with_length, int *rc) {
+ * `len` times 'b' under "response". */
+static const char *reply_of_length(size_t len, enum framing framing, int *rc) {
     static ebot_state_t s;
     char *response = malloc(len + 256);
     if (!response)
         return "";
-    int n = with_length
+    int n = framing == WITH_LENGTH
         ? sprintf(response, "HTTP/1.1 200 OK\r\nContent-Length: %zu\r\n\r\n{\"response\":\"", len + 15)
+        : framing == IN_CHUNKS
+        ? sprintf(response, CHUNKED "%zx\r\n{\"response\":\"", len + 15)
         : sprintf(response, "HTTP/1.1 200 OK\r\n\r\n{\"response\":\"");
     memset(response + n, 'b', len);
-    strcpy(response + n + len, "\"}");
+    strcpy(response + n + len, framing == IN_CHUNKS ? "\"}\r\n0\r\n\r\n" : "\"}");
     uint16_t port = 0;
     pid_t pid = serve_response(response, CLOSE, &port);
     free(response);
@@ -455,9 +527,9 @@ static void test_a_long_answer_says_that_it_is_cut_off(void) {
     static const char note[] = "b [cut off: the answer is too long]";
     TEST_SUITE("an answer that is too long says that it is cut off");
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
-        for (int with_length = 0; with_length < 2; with_length++) {
+        for (enum framing framing = TO_THE_CLOSE; framing <= IN_CHUNKS; framing++) {
             int rc = -1;
-            const char *text = reply_of_length(cases[i].len, with_length, &rc);
+            const char *text = reply_of_length(cases[i].len, framing, &rc);
             size_t len = strlen(text);
             ASSERT_EQ(rc, 0, "the start of the answer is kept");
             if (cases[i].cut) {
@@ -475,6 +547,7 @@ static void test_a_long_answer_says_that_it_is_cut_off(void) {
 int main(void) {
     test_models_listed_once();
     test_tools_listed_once();
+    test_a_list_that_does_not_fit_is_an_error();
     test_long_text_sent_intact();
     test_reset_is_reported();
     test_silent_server_times_out();
