@@ -591,9 +591,13 @@ static void rebuild_remote_panel(void)
 
     /* Device cards */
     build_device_row(body);
+    /* New children go to the end of the body, below the navigation bar, so
+     * put both parts back in their place after the status line. */
+    lv_obj_move_to_index(s_device_row, 1);
 
     /* Remote panel (scrollable) */
     s_remote_panel = lv_obj_create(body);
+    lv_obj_move_to_index(s_remote_panel, 2);
     lv_obj_set_size(s_remote_panel, LV_PCT(100), LV_SIZE_CONTENT);
     lv_obj_set_flex_grow(s_remote_panel, 1);
     lv_obj_set_style_bg_opa(s_remote_panel, LV_OPA_TRANSP, 0);
