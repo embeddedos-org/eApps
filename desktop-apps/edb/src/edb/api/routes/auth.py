@@ -125,6 +125,12 @@ def change_password(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Wrong current password",
         )
+    state.audit.log(
+        event_type="auth",
+        action="password_changed",
+        user_id=user.get("sub"),
+        username=user.get("username"),
+    )
     return {"message": "Password changed successfully"}
 
 
