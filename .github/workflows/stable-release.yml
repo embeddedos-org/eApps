@@ -576,7 +576,7 @@ jobs:
   # ══════════════════════════════════════════════════════════════════
   summary:
     name: Release Summary
-    needs: [release]
+    needs: [validate-ci, validate-cross, validate-platforms, validate-eosim, build-linux, build-windows, build-macos, build-eos-cross, build-wasm, release]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -586,11 +586,15 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| Gate | Status |" >> "$GITHUB_STEP_SUMMARY"
           echo "|------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| CI Validation | ✅ Passed |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Cross-compile | ✅ Passed |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Platform builds | ✅ Passed |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| EoSim simulation | ✅ Passed |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Artifact builds | ✅ Passed |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| CI Validation | ${{ needs.validate-ci.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Cross-compile | ${{ needs.validate-cross.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Platform builds | ${{ needs.validate-platforms.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| EoSim simulation | ${{ needs.validate-eosim.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Build Linux | ${{ needs.build-linux.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Build Windows | ${{ needs.build-windows.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Build macOS | ${{ needs.build-macos.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Build EoS | ${{ needs.build-eos-cross.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Build WASM | ${{ needs.build-wasm.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Release creation | ${{ needs.release.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "### Artifacts" >> "$GITHUB_STEP_SUMMARY"
