@@ -261,6 +261,11 @@ void eremote_dispatch_cmd(eremote_device_t *dev, eremote_cmd_id_t cmd,
         return;
     }
 
+    if (dev->conn & EREMOTE_CONN_IR) {
+        snprintf(fb, len, "[%s/%s] No IR code for cmd=%d", md, tp, cmd);
+        return;
+    }
+
     snprintf(fb, len, "[%s] No transport cmd=%d", md, cmd);
 }
 
