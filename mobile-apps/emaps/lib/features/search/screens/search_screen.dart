@@ -68,7 +68,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Future<void> _performSearch(String query) async {
     final results = await GeocodingService.searchPlaces(query);
-    if (mounted) {
+    // Skip the answer to a query the user has since changed.
+    if (mounted && query == _searchController.text) {
       setState(() {
         _results = results;
         _isLoading = false;
