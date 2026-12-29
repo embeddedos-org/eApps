@@ -753,7 +753,20 @@ static bool eremote_init(lv_obj_t *parent)
  * lifecycle block below is kept: the real implementation defined none of it.
  */
 
-static void eremote_deinit(void) { }
+/* The objects belong to the parent screen, which the caller clears. Forget them,
+ * or the next init would delete them a second time. */
+static void eremote_deinit(void)
+{
+    s_root = NULL;
+    s_device_row = NULL;
+    s_remote_panel = NULL;
+    s_status_lbl = NULL;
+    s_vol_lbl = NULL;
+    s_ch_lbl = NULL;
+    s_power_btn = NULL;
+    s_temp_lbl = NULL;
+    s_nav_bar = NULL;
+}
 static void eremote_on_show(void) { }
 static void eremote_on_hide(void) { }
 const eapps_app_info_t eremote_info = {
