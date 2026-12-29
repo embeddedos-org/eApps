@@ -41,7 +41,8 @@
 
 /* Capacities - chosen, not recovered from ebot.c. */
 #define EBOT_MAX_MESSAGES  64
-#define EBOT_MAX_MSG_LEN   2048
+#define EBOT_MAX_MSG_LEN   2048             /* per message in the history; a longer one is
+                                             * sent whole but kept cut off */
 #define EBOT_MAX_MODELS    32
 #define EBOT_MAX_TOOLS     32
 #define EBOT_RESPONSE_BUF  8192

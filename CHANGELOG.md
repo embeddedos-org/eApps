@@ -3,6 +3,20 @@
 ## [Unreleased]
 
 ### Fixed
+- eBot no longer reads past its request buffer when a message is long. The HTTP headers and the
+  JSON body were formatted into one 8192-byte buffer, and `send()` was given snprintf's would-be
+  length rather than what fit, so a message of about 8000 characters sent stack memory after the
+  truncated request. The headers are now formatted alone and the body is sent from the caller's
+  memory. The body is no longer limited to 8191 bytes either, so a long message reaches the
+  server whole instead of cut off, and a request that cannot be sent completely now fails.
+- eBot no longer waits forever for a server that stops reading or never answers. The 30-second
+  `timeout_ms` of its state was set but not used; a send or a receive that makes no progress for
+  that long now ends the request with an error. So does an answer that stops before its end; the
+  part that had arrived was shown as the whole reply. An answer that is complete but too long for
+  eBot (8 KB from the server, 2047 characters in the history) is still shown as far as it fits, and
+  now ends with a note that it was cut off. A list of models or tools that does not fit is an error
+  instead of a shorter list. The end of an answer sent in chunks (`Transfer-Encoding: chunked`) is
+  recognised as well.
 - A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
   on the canvas, which never sees a button released elsewhere on the page or outside the window, so
   `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
