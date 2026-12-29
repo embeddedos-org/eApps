@@ -159,6 +159,9 @@ function run(steps) {
     if (kind === 'tool') vm.runInContext(`tool=${JSON.stringify(a)}`, ctx);
     else if (kind === 'down') fire('canvas', 'mousedown', ev(a));
     else if (kind === 'move') fire('canvas', 'mousemove', ev(a));
+    // The finger that left is in changedTouches only.
+    else if (kind === 'touch') fire('canvas', 'touchstart', { touches: [ev(a)], changedTouches: [ev(a)], preventDefault: noop });
+    else if (kind === 'touch-end') fire('canvas', 'touchend', { touches: [], changedTouches: [ev(a)], preventDefault: noop });
     // A mouseup on the canvas bubbles up to the window. One released off the
     // canvas (elsewhere on the page, or outside the browser window) reaches
     // the window but never the canvas.
@@ -286,6 +289,23 @@ CASES = {
     "a short stroke gets no dot": (
         [["down", [30, 40]], ["move", [32, 40]], ["up", [32, 40]]],
         ["stroke #ff0000 box=30,40,2x1"],
+    ),
+    # Off the canvas there are no move events, so only the release shows the drag.
+    "a quick drag off the canvas is not a click": (
+        [["down", [599, 40]], ["up-off-canvas", [700, 40]]],
+        [],
+    ),
+    "a click at the edge released a pixel off the canvas leaves a dot": (
+        [["down", [599.5, 40]], ["up-off-canvas", [600.2, 40]]],
+        ["dot #ff0000 box=597.5,38,4x4"],
+    ),
+    "a tap leaves a dot": (
+        [["touch", [30, 40]], ["touch-end", [30, 40]]],
+        ["dot #ff0000 box=28,38,4x4"],
+    ),
+    "a touch that ends away from its start leaves no dot": (
+        [["touch", [599, 40]], ["touch-end", [700, 40]]],
+        [],
     ),
     "a click with a shape tool draws nothing": (
         [["tool", "rect"], ["down", [30, 40]], ["up", [30, 40]]],
