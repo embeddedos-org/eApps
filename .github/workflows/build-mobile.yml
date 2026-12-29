@@ -162,6 +162,14 @@ jobs:
           # xcrun altool --upload-app -f dist/*.ipa --type ios \
           #   --apiKey "$APP_STORE_KEY_ID" --apiIssuer "$APP_STORE_ISSUER"
 
+      # There is no .ipa when no signing certificate is configured.
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-${{ needs.parse.outputs.app_id }}
+          path: dist/*.ipa
+          if-no-files-found: ignore
+
   release:
     needs: [parse, build-android, build-ios]
     if: startsWith(github.ref, 'refs/tags/')
