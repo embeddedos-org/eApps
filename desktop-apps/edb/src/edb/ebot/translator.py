@@ -41,7 +41,7 @@ class NLQueryTranslator:
         text_lower = text.lower().strip()
 
         # "list tables/collections/keys" → metadata queries (must be checked before generic pattern)
-        if "list tables" in text_lower or "show tables" in text_lower:
+        if re.search(r"\b(?:list|show)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?tables\b", text_lower):
             return TranslationResult(
                 original_text=text,
                 translated_query={
@@ -53,7 +53,9 @@ class NLQueryTranslator:
                 explanation="List all tables",
             )
 
-        if "list collections" in text_lower:
+        if re.search(
+            r"\b(?:list|show)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?collections\b", text_lower
+        ):
             return TranslationResult(
                 original_text=text,
                 translated_query={
@@ -65,7 +67,7 @@ class NLQueryTranslator:
                 explanation="List all document collections",
             )
 
-        if "list keys" in text_lower:
+        if re.search(r"\b(?:list|show)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?keys\b", text_lower):
             return TranslationResult(
                 original_text=text,
                 translated_query={"type": "kv", "action": "list"},
@@ -75,7 +77,7 @@ class NLQueryTranslator:
 
         # "show all/list <table>" → SELECT
         match = re.match(
-            r"(?:show|list|get|display|find)\s+(?:all\s+)?(?:from\s+)?(\w+)",
+            r"(?:show|list|get|display|find)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?(?:from\s+)?(\w+)",
             text_lower,
         )
         if match:
