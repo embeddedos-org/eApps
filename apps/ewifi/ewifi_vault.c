@@ -350,6 +350,8 @@ ewifi_ac_state_t ewifi_ac_tick(ewifi_auto_connect_t *ac, const ewifi_vault_t *va
 bool ewifi_ac_reconnect(ewifi_auto_connect_t *ac, const ewifi_vault_t *vault)
 {
     if (!ac->auto_reconnect) return false;
+    /* ewifi_ac_tick() cannot connect in these cases, so keep the link. */
+    if (!ac->enabled || !vault || !vault->unlocked) return false;
     ewifi_ac_disconnect();
     ac->state = EWIFI_AC_RECONNECTING;
     ac->retry_count = 0;
