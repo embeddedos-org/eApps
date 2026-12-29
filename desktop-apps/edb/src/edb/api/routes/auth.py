@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from edb.api.dependencies import AppState, get_app_state, get_current_user
 from edb.auth.models import (
     LoginRequest,
+    PasswordChangeRequest,
     TokenPair,
     UserCreate,
     UserResponse,
@@ -112,13 +113,13 @@ def get_me(
 
 @router.post("/password")
 def change_password(
-    body: dict[str, str],
+    body: PasswordChangeRequest,
     user: Annotated[dict[str, Any], Depends(get_current_user)],
     state: Annotated[AppState, Depends(get_app_state)],
 ):
     """Change the current user's password."""
     result = state.user_manager.change_password(
-        user["sub"], body["current_password"], body["new_password"]
+        user["sub"], body.current_password, body.new_password
     )
     if not result:
         raise HTTPException(
