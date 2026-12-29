@@ -172,7 +172,9 @@ function draw(e){if(!drawing)return;e.preventDefault();const p=getPos(e);applySt
 // perfectly still, so a move of up to 1 pixel is still a click.
 // A filled circle, not a zero-length round-capped line: Chrome draws nothing for that.
 function endDraw(){if(drawing&&(tool==='pen'||tool==='eraser')&&Math.hypot(lastX-startX,lastY-startY)<=1){applyStyle();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(startX,startY,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}drawing=false;}
-canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);canvas.addEventListener('mouseup',endDraw);
+// The button can be released anywhere, not only over the canvas: listen on the window, or a
+// drag that ends off the canvas leaves `drawing` set and the stroke follows the bare pointer.
+canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);window.addEventListener('mouseup',endDraw);
 canvas.addEventListener('touchstart',startDraw,{passive:false});canvas.addEventListener('touchmove',draw,{passive:false});canvas.addEventListener('touchend',endDraw);
 document.querySelectorAll('.tool-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tool-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.tool;}));
 // `saved` has to go too: a Clear pressed while the window is collapsed to nothing
