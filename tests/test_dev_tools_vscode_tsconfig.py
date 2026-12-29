@@ -7,7 +7,7 @@ so `npm run compile` stopped with TS5057 and the extension had nothing to load.
 These tests check the configuration without running tsc, so they need no Node
 and no network: the tsconfig parses, and compiling src/ into outDir produces
 the file package.json names as "main". The compile-vscode-extensions job in
-ci.yml runs tsc on every extension.
+ci.yml runs the packaging script, which includes tsc, on every extension.
 """
 import json
 import unittest
@@ -68,6 +68,13 @@ class TestVscodeTsconfig(unittest.TestCase):
                 package = json.loads((ext / "package.json").read_text(encoding="utf-8"))
                 self.assertEqual(package["scripts"].get("vscode:prepublish"), PREPUBLISH)
                 self.assertEqual(package.get("license"), "SEE LICENSE IN LICENSE")
+
+    def test_compiler_version_is_fixed(self):
+        """Without a lock file, a range would let a new TypeScript release fail the CI job."""
+        for ext in EXTENSIONS:
+            with self.subTest(extension=ext.parent.name):
+                package = json.loads((ext / "package.json").read_text(encoding="utf-8"))
+                self.assertRegex(package["devDependencies"]["typescript"], r"^\d+\.\d+\.\d+$")
 
     def test_sources_are_not_packaged(self):
         for ext in EXTENSIONS:

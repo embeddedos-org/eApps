@@ -71,10 +71,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Compile every extension
+      - name: Compile every extension and copy its license, as packaging does
         run: |
           for extension in dev-tools/*/vscode; do
-            (cd "$extension" && npm install --no-audit --no-fund && npm run compile && test -f out/extension.js)
+            (cd "$extension" && npm install --no-audit --no-fund && npm run vscode:prepublish &&
+              test -f out/extension.js && cmp LICENSE ../../../LICENSE)
           done
 
   build:
