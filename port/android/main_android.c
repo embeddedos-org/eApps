@@ -24,6 +24,7 @@ extern void lv_port_indev_android_init(void);
 extern void lv_port_indev_android_deinit(void);
 extern void lv_port_indev_android_process_event(AInputEvent *event);
 extern void eapps_suite_init(void);
+extern uint32_t eapps_tick_get_ms(void);
 
 static void handle_cmd(struct android_app *app, int32_t cmd)
 {
@@ -58,6 +59,7 @@ void android_main(struct android_app *app)
     app->onInputEvent = handle_input;
 
     lv_init();
+    lv_tick_set_cb(eapps_tick_get_ms);
     LOGI("LVGL initialized");
 
     lv_port_disp_android_init();

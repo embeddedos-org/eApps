@@ -1,9 +1,6 @@
 #ifndef LV_CONF_H
 #define LV_CONF_H
 
-/* eapps_tick_get_ms() below is declared with uint32_t. */
-#include <stdint.h>
-
 #define LV_COLOR_DEPTH          16
 #define LV_COLOR_16_SWAP        0
 
@@ -16,10 +13,7 @@
 #define LV_LOG_LEVEL            LV_LOG_LEVEL_WARN
 #define LV_LOG_PRINTF           1
 
-#define LV_TICK_CUSTOM          1
-#define LV_TICK_CUSTOM_INCLUDE  <stdint.h>
-extern uint32_t eapps_tick_get_ms(void);
-#define LV_TICK_CUSTOM_SYS_TIME_EXPR (eapps_tick_get_ms())
+/* LVGL 9 has no LV_TICK_CUSTOM. Each port calls lv_tick_set_cb() instead. */
 
 #define LV_USE_ASSERT_NULL          1
 #define LV_USE_ASSERT_MALLOC        1

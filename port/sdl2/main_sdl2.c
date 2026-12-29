@@ -20,6 +20,7 @@ extern void lv_port_indev_sdl2_deinit(void);
 extern int eos_backend_sdl2_register(void);
 
 extern void eapps_suite_init(void);
+extern uint32_t eapps_tick_get_ms(void);
 
 static volatile bool s_running = true;
 
@@ -35,6 +36,7 @@ int main(int argc, char *argv[])
 
     printf("[SDL2] Initializing LVGL...\n");
     lv_init();
+    lv_tick_set_cb(eapps_tick_get_ms);
 
     printf("[SDL2] Initializing display port (800x480)...\n");
     lv_port_disp_sdl2_init();

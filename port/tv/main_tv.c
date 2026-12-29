@@ -13,6 +13,7 @@ extern void lv_port_disp_tv_deinit(void);
 extern void lv_port_indev_tv_init(void);
 extern void lv_port_indev_tv_deinit(void);
 extern void eapps_suite_init(void);
+extern uint32_t eapps_tick_get_ms(void);
 
 /**
  * Initialize the eApps TV port.
@@ -20,6 +21,7 @@ extern void eapps_suite_init(void);
 void eapps_tv_init(void)
 {
     lv_init();
+    lv_tick_set_cb(eapps_tick_get_ms);
     lv_port_disp_tv_init();
     lv_port_indev_tv_init();
     eapps_suite_init();
