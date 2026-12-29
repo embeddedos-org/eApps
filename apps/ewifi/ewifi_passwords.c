@@ -177,6 +177,10 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
     char line[256];
     int count = 0;
     while (fgets(line, sizeof(line), fp) && count < max) {
+        /* TYPE is the last field. A wired connection may have "wireless" in
+         * its name, so look at the type only. */
+        const char *type = strrchr(line, ':');
+        if (!type || strncmp(type, ":802-11-wireless", 16) != 0) continue;
         trim(line);
         /* Format: SSID:802-11-wireless */
         if (!strstr(line, "wireless")) continue;
