@@ -62,7 +62,8 @@ def create_app(config: EDBConfig | None = None) -> FastAPI:
     app.include_router(kv.router, prefix="/kv", tags=["Key-Value"])
     app.include_router(graph.router, prefix="/graph", tags=["Graph"])
     app.include_router(admin.router, prefix="/admin", tags=["Admin"])
-    app.include_router(ebot.router, prefix="/ebot", tags=["ebot AI"])
+    if config.ebot_enabled:
+        app.include_router(ebot.router, prefix="/ebot", tags=["ebot AI"])
 
     @app.get("/health", tags=["Health"])
     def health_check() -> dict[str, str]:

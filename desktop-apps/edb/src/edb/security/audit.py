@@ -19,8 +19,9 @@ AUDIT_TABLE = "_edb_audit_log"
 class AuditLogger:
     """Append-only audit log with hash chain verification."""
 
-    def __init__(self, engine: StorageEngine) -> None:
+    def __init__(self, engine: StorageEngine, enabled: bool = True) -> None:
         self._engine = engine
+        self._enabled = enabled
         self._ensure_table()
 
     def _ensure_table(self) -> None:
@@ -49,7 +50,9 @@ class AuditLogger:
         details: dict[str, Any] | None = None,
         ip_address: str | None = None,
     ) -> int:
-        """Log an audit event. Returns the entry ID."""
+        """Log an audit event. Returns the entry ID, or 0 when logging is disabled."""
+        if not self._enabled:
+            return 0
         timestamp = datetime.now(UTC).isoformat()
         details_json = json.dumps(details) if details else None
         prev_hash = self._get_last_hash()
