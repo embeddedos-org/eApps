@@ -160,7 +160,7 @@ def insert_into_table(
     """Insert a row into a table."""
     try:
         insert_result = state.database.sql.insert(table_name, request.data)
-        last_row_id = insert_result.affected_rows if hasattr(insert_result, 'affected_rows') else insert_result
+        last_row_id = insert_result.last_row_id if hasattr(insert_result, 'last_row_id') else insert_result
         state.audit.log(
             event_type="query",
             action="sql_insert",
