@@ -134,7 +134,7 @@ function renderFilters(){
   });
 }
 function renderAll(){
-  const q=searchQuery.toLowerCase();
+  const q=searchQuery.trim().toLowerCase();
   const filtered=allApps.filter(app=>{
     const matchCat=activeCategory==='all'||app.category===activeCategory;
     const matchQ=!q||app.name.toLowerCase().includes(q)||app.description.toLowerCase().includes(q)||(app.platform||[]).some(p=>p.toLowerCase().includes(q));
