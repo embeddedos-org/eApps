@@ -18,6 +18,7 @@ class _DatingScreenState extends ConsumerState<DatingScreen> {
   List<MatchProfile> _profiles = [];
   int _currentIndex = 0;
   bool _loading = true;
+  bool _swiping = false;
 
   @override
   void initState() {
@@ -29,22 +30,28 @@ class _DatingScreenState extends ConsumerState<DatingScreen> {
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
     final profiles = await ref.read(datingServiceProvider).getProfiles(user.uid);
+    if (!mounted) return;
     setState(() { _profiles = profiles; _loading = false; });
   }
 
   Future<void> _swipe(bool right) async {
-    if (_currentIndex >= _profiles.length) return;
+    if (_swiping || _currentIndex >= _profiles.length) return;
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
     final target = _profiles[_currentIndex];
-    if (right) {
-      await ref.read(datingServiceProvider).swipeRight(user.uid, target.uid);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Liked ${target.displayName}!'), backgroundColor: AppColors.success));
-    } else {
-      await ref.read(datingServiceProvider).swipeLeft(user.uid, target.uid);
+    setState(() => _swiping = true);
+    try {
+      if (right) {
+        await ref.read(datingServiceProvider).swipeRight(user.uid, target.uid);
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Liked ${target.displayName}!'), backgroundColor: AppColors.success));
+      } else {
+        await ref.read(datingServiceProvider).swipeLeft(user.uid, target.uid);
+      }
+      if (mounted) setState(() => _currentIndex++);
+    } finally {
+      if (mounted) setState(() => _swiping = false);
     }
-    setState(() => _currentIndex++);
   }
 
   @override
@@ -97,11 +104,11 @@ class _DatingScreenState extends ConsumerState<DatingScreen> {
                     padding: const EdgeInsets.only(bottom: 32),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       FloatingActionButton(heroTag: 'dislike', backgroundColor: Colors.white,
-                        onPressed: () => _swipe(false),
+                        onPressed: _swiping ? null : () => _swipe(false),
                         child: const Icon(Icons.close, color: AppColors.error, size: 32)),
                       const SizedBox(width: 32),
                       FloatingActionButton(heroTag: 'like', backgroundColor: AppColors.eSocialColor,
-                        onPressed: () => _swipe(true),
+                        onPressed: _swiping ? null : () => _swipe(true),
                         child: const Icon(Icons.favorite, color: Colors.white, size: 32)),
                     ]),
                   ),
