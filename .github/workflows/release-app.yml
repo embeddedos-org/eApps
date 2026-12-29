@@ -104,7 +104,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # A tag checkout is detached and cannot be pushed; the last step pushes
+      # the catalogue to master.
       - uses: actions/checkout@v7
+        with:
+          ref: master
 
       - name: Update apps.json version
         run: |
@@ -129,4 +133,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/apps.json
           git diff --cached --quiet || git commit -m "chore: update ${{ needs.parse-tag.outputs.app_id }} to v${{ needs.parse-tag.outputs.version }}"
-          git push
+          git push origin HEAD:master
