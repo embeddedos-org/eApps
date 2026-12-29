@@ -1,5 +1,25 @@
 enable_testing()
 
+# Every tests/regression/test_*.c is built and run, so a new test needs no edit
+# here. Each links all the app libraries this configuration builds.
+file(GLOB REGRESSION_TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regression/test_*.c)
+file(GLOB REGRESSION_APPS RELATIVE ${CMAKE_SOURCE_DIR}/apps ${CMAKE_SOURCE_DIR}/apps/*)
+foreach(source ${REGRESSION_TESTS})
+    get_filename_component(test ${source} NAME_WE)
+    add_executable(${test} ${source})
+    target_include_directories(${test} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(${test} PRIVATE eapps_common eapps_ui eapps_storage)
+    foreach(app ${REGRESSION_APPS})
+        if(TARGET ${app} AND NOT app STREQUAL "suite")
+            target_link_libraries(${test} PRIVATE ${app})
+        endif()
+    endforeach()
+    if(NOT MSVC)
+        target_link_libraries(${test} PRIVATE m)
+    endif()
+    add_test(NAME ${test} COMMAND ${test})
+endforeach()
+
 set(TEST_SOURCES
     test_expr_parser
     test_math_utils
