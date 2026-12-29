@@ -36,29 +36,12 @@ Bring EoS tools directly into your development workflow across VS Code, JetBrain
 ```
 dev-tools/
 ├── README.md
-├── shared/                        # Shared dev tool code
-│   ├── protocol/                  # Common IPC/LSP protocol
-│   ├── icons/                     # Shared icon assets
-│   └── test-utils/                # Shared test utilities
-├── ebot/
-│   ├── vscode/                    # VS Code extension
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   └── src/
-│   │       ├── extension.ts
-│   │       ├── sidebar-provider.ts
-│   │       └── inline-completion.ts
-│   ├── jetbrains/                 # JetBrains plugin
-│   │   ├── build.gradle.kts
-│   │   ├── plugin.xml
-│   │   └── src/main/kotlin/
-│   └── vim/                       # Vim/Neovim plugin
-│       ├── plugin/ebot.vim
-│       └── lua/ebot/init.lua
 └── [tool]/
-    ├── vscode/
-    ├── jetbrains/
-    └── vim/
+    ├── vscode/                    # VS Code extension
+    │   ├── package.json
+    │   └── src/extension.ts
+    └── jetbrains/                 # JetBrains plugin (descriptor only)
+        └── plugin.xml
 ```
 
 ## 🚀 Quick Start
@@ -68,15 +51,11 @@ dev-tools/
 cd dev-tools/ebot/vscode
 npm install && npm run compile
 # Press F5 in VS Code to launch Extension Development Host
-
-# JetBrains plugin development
-cd dev-tools/ebot/jetbrains
-./gradlew buildPlugin
-# Install via IDE → Settings → Plugins → Install from Disk
-
-# Vim plugin (Neovim with lazy.nvim)
-# Add to init.lua: { dir = "path/to/dev-tools/ebot/vim" }
 ```
+
+The JetBrains plugins cannot be built yet: only `plugin.xml` is in the repository,
+without a Gradle build or sources. The Vim/Neovim plugins are planned and have no
+files yet.
 
 ## 📤 Distribution
 
