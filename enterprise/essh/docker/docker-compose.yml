@@ -9,6 +9,8 @@ services:
     environment:
       - NODE_ENV=production
       - EOS_LICENSE_KEY=${EOS_LICENSE_KEY}
+      - SSO_ENABLED=${SSO_ENABLED:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
     volumes:
       - essh_data:/app/data
     networks:
