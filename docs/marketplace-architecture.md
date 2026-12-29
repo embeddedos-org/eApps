@@ -35,11 +35,11 @@ graph TD
         MOB["📱 Mobile Apps<br/><code>mobile-apps/</code>"]
         SVC["☁️ Service Apps<br/><code>service-apps/</code>"]
         NAT["⚙️ Native/Embedded<br/><code>apps/</code>"]
-        WEB["🌐 Web Apps<br/><code>browser/</code>"]
+        WEB["🌐 Web Apps<br/><code>web-apps/</code>"]
     end
 
     subgraph Shared["Shared Code"]
-        SHR["🔗 shared/<br/>js · flutter · libs · python"]
+        SHR["🔗 shared/<br/>js"]
     end
 
     EXT --> SHR
@@ -111,8 +111,7 @@ eApps/
 │   └── apps.json                 # Single source of truth for ALL listings
 │
 ├── extensions/                   # Browser & editor extensions (from eOffice)
-│   ├── browser/chrome/
-│   ├── browser/firefox/
+│   ├── browser/
 │   ├── safari/
 │   ├── vscode/
 │   ├── jetbrains/
@@ -125,8 +124,7 @@ eApps/
 │
 ├── desktop-apps/                 # Desktop applications
 │   ├── eoffice/                  # Electron (from eOffice/desktop)
-│   ├── eostudio/                 # Python/Tk (from EoStudio)
-│   ├── eosim/                    # Python/QEMU simulator (from EoSim)
+│   ├── edb/                      # Python multi-model database
 │   └── ebrowser/                 # C/SDL2 (from eBrowser)
 │
 ├── mobile-apps/                  # Mobile applications
@@ -136,15 +134,11 @@ eApps/
 │   ├── etravel/
 │   └── ewallet/
 │
-├── service-apps/                 # Backend services
-│   ├── backend/                  # Firebase backend (from eServiceApps)
-│   └── eoffice-server/           # Node.js server (from eOffice)
+├── service-apps/                 # Small Flutter + Firebase configuration project
+├── web-apps/                     # Web apps (HTML/JS)
 │
 ├── shared/                       # Reusable code across platforms
-│   ├── js/                       # JavaScript utilities
-│   ├── flutter/                  # Dart packages
-│   ├── libs/                     # C libraries
-│   └── python/                   # Python packages
+│   └── js/                       # JavaScript utilities
 │
 ├── apps/                         # Native LVGL apps (original eApps)
 │   ├── efiles/ echat/ emusic/ evideo/ ...
@@ -184,10 +178,10 @@ eApps/
 
 | Original Repo | Merged Into | Category |
 |---|---|---|
-| [eOffice](https://github.com/embeddedos-org/eOffice) | `extensions/`, `desktop-apps/eoffice/`, `service-apps/eoffice-server/` | Extensions, Desktop, Service, Web |
-| [EoStudio](https://github.com/embeddedos-org/EoStudio) | `desktop-apps/eostudio/` | Desktop |
-| [EoSim](https://github.com/embeddedos-org/EoSim) | `desktop-apps/eosim/` | Desktop, Simulator |
-| [eServiceApps](https://github.com/embeddedos-org/eServiceApps) | `mobile-apps/`, `service-apps/backend/` | Mobile, Service |
+| [eOffice](https://github.com/embeddedos-org/eOffice) | `extensions/`, `desktop-apps/eoffice/` | Extensions, Desktop |
+| [EoStudio](https://github.com/embeddedos-org/EoStudio) | Moved back to its own repository | Desktop |
+| [EoSim](https://github.com/embeddedos-org/EoSim) | Moved back to its own repository | Desktop, Simulator |
+| [eServiceApps](https://github.com/embeddedos-org/eServiceApps) | `mobile-apps/` | Mobile |
 | [eBrowser](https://github.com/embeddedos-org/eBrowser) | `desktop-apps/ebrowser/` | Desktop |
 | eApps (original) | `apps/`, `core/`, `cmake/`, `port/` | Native/Embedded |
 
