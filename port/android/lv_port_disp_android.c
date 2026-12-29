@@ -8,6 +8,7 @@
 #include "lvgl.h"
 #include <android/native_window.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define ANDROID_DISP_HOR_RES 800
 #define ANDROID_DISP_VER_RES 480
@@ -31,16 +32,17 @@ static void disp_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px
         return;
     }
 
-    lv_color_t *src = (lv_color_t *)px_map;
+    /* px_map holds native pixels (RGB565), not lv_color_t, which is 3 bytes. */
+    const uint8_t *src = px_map;
+    size_t px_size = lv_color_format_get_size(LV_COLOR_FORMAT_NATIVE);
     int32_t w = lv_area_get_width(area);
     int32_t h = lv_area_get_height(area);
 
     for(int32_t y = 0; y < h; y++) {
-        lv_color_t *dst = (lv_color_t *)((uint8_t *)buffer.bits +
-                          (area->y1 + y) * buffer.stride * sizeof(lv_color_t));
-        dst += area->x1;
-        memcpy(dst, src, w * sizeof(lv_color_t));
-        src += w;
+        uint8_t *dst = (uint8_t *)buffer.bits +
+                       ((area->y1 + y) * buffer.stride + area->x1) * px_size;
+        memcpy(dst, src, w * px_size);
+        src += w * px_size;
     }
 
     ANativeWindow_unlockAndPost(s_window);
@@ -88,6 +90,6 @@ void lv_port_disp_android_set_window(ANativeWindow *window)
         ANativeWindow_setBuffersGeometry(s_window,
                                          ANDROID_DISP_HOR_RES,
                                          ANDROID_DISP_VER_RES,
-                                         WINDOW_FORMAT_RGBX_8888);
+                                         WINDOW_FORMAT_RGB_565);
     }
 }
