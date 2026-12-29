@@ -24,7 +24,6 @@ static lv_color_t hc(uint32_t hex)
 static eremote_device_t s_devices[MAX_DEVICES];
 static int              s_device_count = 0;
 static int              s_active_idx   = 0;
-static bool             s_media_playing = false;
 
 static lv_obj_t *s_root         = NULL;
 static lv_obj_t *s_device_row   = NULL;
@@ -223,8 +222,10 @@ static void numpad_cb(lv_event_t *e)
 static void media_play_cb(lv_event_t *e)
 {
     (void)e;
-    s_media_playing = !s_media_playing;
-    show_toast(s_media_playing ? "Play" : "Pause");
+    eremote_device_t *dev = active_device();
+    if (!dev) return;
+    dev->media_playing = !dev->media_playing;
+    show_toast(dev->media_playing ? "Play" : "Pause");
 }
 
 static void media_ff_cb(lv_event_t *e)    { (void)e; show_toast("Fast Forward"); }
@@ -720,7 +721,6 @@ static bool eremote_init(lv_obj_t *parent)
     eremote_schedules_init();
 
     load_default_devices();
-    s_media_playing = false;
     s_active_tab = TAB_REMOTE;
 
     s_root = eapps_scaffold_create(parent, "eRemote", false);
