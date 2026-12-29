@@ -78,6 +78,8 @@ function flag(e,r,c){e.preventDefault();if(gameOver||revealed[r][c])return;flagg
 function render(){
   const el=document.getElementById('board');
   el.style.gridTemplateColumns=`repeat(${COLS},28px)`;
+  // The cells are built again below: note which one has the focus, to give it back.
+  const at=document.activeElement?[...el.children].indexOf(document.activeElement):-1;
   el.innerHTML='';
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const btn=document.createElement('button');
@@ -91,6 +93,7 @@ function render(){
     btn.oncontextmenu=e=>flag(e,r,c);
     el.appendChild(btn);
   }
+  if(at>=0&&el.children[at])el.children[at].focus();
 }
 newGame(9,9,10,null);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});

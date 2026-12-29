@@ -129,10 +129,17 @@ let tasks=JSON.parse(localStorage.getItem('eos_tasks')||'[]'),filter='all';
 const PRIORITY_COLORS={high:'#ef4444',medium:'#f59e0b',low:'#22c55e'};
 function renderTasks(){
   const list=document.getElementById('taskList');
+  // The rows are built again below: note which control has the focus, to give it back.
+  const controls=()=>[...document.querySelectorAll('#taskList input,#taskList button')];
+  let at=document.activeElement?controls().indexOf(document.activeElement):-1;
   const filtered=tasks.filter(t=>filter==='all'||(filter==='active'&&!t.done)||(filter==='done'&&t.done));
   list.innerHTML=filtered.length?filtered.map((t,i)=>`<li class="task-item ${t.done?'done':''}"><input type="checkbox" aria-label="Toggle task" ${t.done?'checked':''} onchange="toggleTask(${tasks.indexOf(t)})"><span class="task-text">${t.text}</span><span class="priority-dot" style="background:${PRIORITY_COLORS[t.priority]||'#94a3b8'}"></span><button class="task-del" onclick="deleteTask(${tasks.indexOf(t)})">✕</button></li>`).join(''):'<li class="empty-state">No tasks here!</li>';
   const done=tasks.filter(t=>t.done).length;
   document.getElementById('taskStats').textContent=`${done}/${tasks.length} completed`;
+  if(at<0)return;
+  // Each row has two controls, so step back by two: a tick box never hands over to a delete button.
+  const now=controls();while(at>=now.length)at-=2;
+  if(now[at])now[at].focus();
 }
 function toggleTask(i){tasks[i].done=!tasks[i].done;localStorage.setItem('eos_tasks',JSON.stringify(tasks));renderTasks();}
 function deleteTask(i){tasks.splice(i,1);localStorage.setItem('eos_tasks',JSON.stringify(tasks));renderTasks();}
