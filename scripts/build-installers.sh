@@ -76,4 +76,10 @@ echo ""
 echo "═══════════════════════════════════════════"
 echo "  Installers created in: $BUILD_DIR"
 echo "═══════════════════════════════════════════"
-ls -lh *.deb *.rpm *.dmg *.exe 2>/dev/null || echo "(no installer files found)"
+shopt -s nullglob
+installers=(*.deb *.rpm *.dmg *.exe)
+if [ "${#installers[@]}" -gt 0 ]; then
+    ls -lh "${installers[@]}"
+else
+    echo "(no installer files found)"
+fi
