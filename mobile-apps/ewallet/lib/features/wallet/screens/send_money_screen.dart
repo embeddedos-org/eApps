@@ -282,6 +282,13 @@ class _SendMoneyScreenState extends ConsumerState<SendMoneyScreen> {
         ),
       );
       context.pop();
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Transfer failed. Please try again.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
   }
 
