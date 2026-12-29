@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   etunnel:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-etunnel
     restart: unless-stopped
     ports:

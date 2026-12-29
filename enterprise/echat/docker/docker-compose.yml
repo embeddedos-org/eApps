@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   echat:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-echat
     restart: unless-stopped
     ports:
