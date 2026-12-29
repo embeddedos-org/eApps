@@ -8,7 +8,8 @@
   stopped with `error TS5057: Cannot find a tsconfig.json file` and there was nothing for VS Code
   to load. Each folder now has a `tsconfig.json` that compiles `src/` to `out/` as CommonJS
   (ES2020, strict). Packaging an extension now compiles it first, because `out/` is not in git, and
-  leaves the TypeScript sources out and adds the repository's `LICENSE`. CI compiles all 14 on every pull request.
+  leaves the TypeScript sources out and adds the repository's `LICENSE`. CI does this for all 14 on
+  pull requests to `master`.
 - A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
   on the canvas, which never sees a button released elsewhere on the page or outside the window, so
   `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
