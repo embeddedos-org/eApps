@@ -9,9 +9,9 @@ All endpoints except `/auth/register`, `/auth/login`, and `/health` require a `B
 ## Health
 
 ### `GET /health`
-Returns server health status.
+Returns server health status and the installed eDB version.
 
-**Response:** `{"status": "healthy", "version": "0.1.0"}`
+**Response:** `{"status": "healthy", "version": "<installed version>"}`
 
 ---
 
