@@ -100,7 +100,7 @@ eApps is the unified marketplace, monorepo, and automated app store for the EoS 
 | **Browser Extensions** | `browser-extensions/` | 20 | WebExtensions Manifest V3 | `.zip` `.crx` `.xpi` |
 | **Dev Tools** | `dev-tools/` | 14 | VS Code TS, JetBrains Kotlin, Vim | `.vsix` `.jar` |
 | **CLI Tools** | `cli-tools/` | 22 | Node.js, Python | npm, pip, Homebrew |
-| **Enterprise** | `enterprise/` | 16 | Docker, Helm, MSI, MDM | Docker images, Helm charts, `.msi` |
+| **Enterprise** | `enterprise/` | 12 | Docker, Helm | Docker images, Helm charts |
 
 ## 1.4 Design Philosophy
 
@@ -173,9 +173,9 @@ cd desktop-apps/eoffice && npm install && npm start
 
 ### Desktop (Python)
 
-```bash
-cd desktop-apps/eostudio && pip install -e . && python -m eostudio
-```
+EoStudio and EoSim have their own repositories:
+[embeddedos-org/EoStudio](https://github.com/embeddedos-org/EoStudio) and
+[embeddedos-org/EoSim](https://github.com/embeddedos-org/EoSim).
 
 ### Mobile (Flutter)
 
@@ -422,8 +422,7 @@ cmake --build build
 cd build && ctest --output-on-failure
 
 # Build specific app
-cmake -B build -DBUILD_APP=ecalculator
-cmake --build build
+cmake --build build --target ecal
 
 # Build for WASM
 cmake -B build-wasm \
@@ -523,19 +522,13 @@ npm run package    # Create installers
 
 ## 6.4 EoStudio (Python)
 
-```bash
-cd desktop-apps/eostudio
-pip install -e .
-python -m eostudio
-```
+EoStudio is built from its own repository,
+[embeddedos-org/EoStudio](https://github.com/embeddedos-org/EoStudio).
 
 ## 6.5 EoSim (Python + QEMU)
 
-```bash
-cd desktop-apps/eosim
-pip install -e .
-python -m eosim
-```
+EoSim is built from its own repository,
+[embeddedos-org/EoSim](https://github.com/embeddedos-org/EoSim).
 
 ## 6.6 eBrowser (C/SDL2)
 
@@ -726,32 +719,25 @@ The `dev-tools/` directory contains 14 IDE extensions for VS Code, JetBrains IDE
 ## 10.2 VS Code Extensions
 
 ```
-dev-tools/vscode-eos/
+dev-tools/<tool>/vscode/
 ├── package.json               # Extension manifest
-├── src/
-│   ├── extension.ts           # Entry point
-│   ├── commands.ts            # Command implementations
-│   ├── providers/             # Language features
-│   └── views/                 # Custom panels
-├── syntaxes/                  # TextMate grammars
-└── tsconfig.json
+└── src/
+    └── extension.ts           # Entry point
 ```
 
 ### Building VS Code Extensions
 
 ```bash
-cd dev-tools/vscode-eos
+cd dev-tools/ebot/vscode
 npm install
 npm run compile
-npm run package     # Creates .vsix
 ```
 
 ## 10.3 JetBrains Plugins
 
-```bash
-cd dev-tools/jetbrains-eos
-./gradlew buildPlugin    # Creates .jar / .zip
-```
+Each tool has a plugin descriptor, `dev-tools/<tool>/jetbrains/plugin.xml`. The
+plugin sources and Gradle build are not in the repository yet, so the plugins
+cannot be built.
 
 ---
 
@@ -763,28 +749,17 @@ The `cli-tools/` directory contains 22 command-line tools built with Node.js and
 
 ## 11.2 Node.js CLI Tools
 
-```bash
-cd cli-tools/eos-cli
-npm install
-npm link    # Install globally
-eos-cli --help
-```
+Eight tools (`ebot`, `ecal`, `echat`, `econverter`, `erunner`, `etimer`, `etools`,
+`etrack`) have a `package.json`. Their entry scripts are not in the repository
+yet, so they cannot be run.
 
 ## 11.3 Python CLI Tools
 
 ```bash
-cd cli-tools/eos-deploy
-pip install -e .
-eos-deploy --help
+cd cli-tools/efiles
+pip install click
+python cli.py --help
 ```
-
-## 11.4 Distribution
-
-| Package Manager | Install Command |
-|---|---|
-| npm | `npm install -g @embeddedos/eos-cli` |
-| pip | `pip install eos-deploy` |
-| Homebrew | `brew install embeddedos/tap/eos-cli` |
 
 ---
 
@@ -792,50 +767,25 @@ eos-deploy --help
 
 ## 12.1 Overview
 
-The `enterprise/` directory contains 16 enterprise deployment configurations using Docker, Helm, MSI, and MDM profiles.
+The `enterprise/` directory contains 12 enterprise deployment templates using Docker and Helm. They are templates only: the server code they run is not in this repository, and the Helm charts have no chart templates yet.
 
 ## 12.2 Docker Deployments
 
 ```bash
-# Build Docker image
-cd enterprise/eosim-server
-docker build -t embeddedos/eosim-server .
+# Build Docker image (needs the server's package.json and server.js here)
+cd enterprise/ebot
+docker build -f docker/Dockerfile -t embeddedos/ebot .
 
 # Run
-docker run -p 8080:8080 embeddedos/eosim-server
-
-# Docker Compose
-docker-compose up -d
+docker run -p 8080:8080 embeddedos/ebot
 ```
 
 ## 12.3 Helm Charts
 
 ```bash
-cd enterprise/helm/eosim
-helm install eosim .
-helm upgrade eosim .
-```
-
-## 12.4 Windows MSI
-
-```bash
-cd enterprise/windows
-# Build MSI using WiX or Advanced Installer
-msbuild eostudio.wixproj
-```
-
-## 12.5 MDM Profiles
-
-Mobile Device Management profiles for enterprise deployment of mobile apps:
-
-```xml
-<!-- enterprise/mdm/eos-apps.mobileconfig -->
-<dict>
-    <key>PayloadType</key>
-    <string>com.apple.appinstall.managed</string>
-    <key>ManifestURL</key>
-    <string>https://enterprise.embeddedos.org/manifest.plist</string>
-</dict>
+cd enterprise/ebot/helm
+helm install eos-ebot . -f values.yaml
+helm upgrade eos-ebot . -f values.yaml
 ```
 
 ---
@@ -1245,12 +1195,6 @@ cd build && ctest --output-on-failure
 
 # Flutter tests
 cd mobile-apps/eserviceapps && flutter test
-
-# EoStudio tests
-cd desktop-apps/eostudio && python -m pytest tests/ -v
-
-# EoSim tests
-cd desktop-apps/eosim && python -m pytest tests/ -v
 ```
 
 ## 20.2 Merge Validation
