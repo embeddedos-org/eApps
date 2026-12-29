@@ -27,6 +27,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'eTrack', subtitle: 'Track all your deliveries from any carrier'),
   ];
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   Future<void> _complete() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.onboardingCompleteKey, true);
