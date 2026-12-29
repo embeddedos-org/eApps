@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from datetime import UTC, datetime
 from typing import Any
 
@@ -22,6 +23,7 @@ class AuditLogger:
     def __init__(self, engine: StorageEngine) -> None:
         self._engine = engine
         self._ensure_table()
+        self._lock = threading.Lock()
 
     def _ensure_table(self) -> None:
         self._engine.execute(f"""
@@ -40,7 +42,7 @@ class AuditLogger:
         """)
         self._engine.commit()
 
-    def log(
+    def _append(
         self,
         event_type: str,
         action: str,
@@ -67,6 +69,23 @@ class AuditLogger:
         )
         self._engine.commit()
         return cursor.lastrowid or 0
+
+    def log(
+        self,
+        event_type: str,
+        action: str,
+        user_id: str | None = None,
+        username: str | None = None,
+        details: dict[str, Any] | None = None,
+        ip_address: str | None = None,
+    ) -> int:
+        """Log an audit event. Returns the entry ID.
+
+        Each entry stores the hash of the one before it, so reading the last
+        hash and inserting the new entry must not overlap with another thread.
+        """
+        with self._lock:
+            return self._append(event_type, action, user_id, username, details, ip_address)
 
     def get_logs(
         self,
