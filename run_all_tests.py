@@ -4,9 +4,8 @@
 """Run the repository's test suites and report what each one did.
 
 Suites:
-  pytest  - every Python test under tests/ (including tests/functional,
-            tests/performance and tests/simulation), with the interpreter
-            running this script.
+  pytest  - every Python test under tests/, with the interpreter running
+            this script.
   ctest   - the native C tests: configure with CMake (BUILD_TESTING=ON) into
             build-run-all-tests/, build, and run ctest.
 
