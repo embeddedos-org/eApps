@@ -83,7 +83,7 @@ jobs:
 
   create-release:
     needs: [parse-tag, build-desktop, build-mobile, build-extension]
-    if: always() && !cancelled()
+    if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
