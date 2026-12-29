@@ -230,7 +230,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ElevatedButton(onPressed: () {
           Navigator.pop(ctx);
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Password reset email sent!'), backgroundColor: AppColors.success,
+            content: Text('Password reset is not available yet'),
             behavior: SnackBarBehavior.floating));
         }, child: const Text('Send')),
       ],
