@@ -66,7 +66,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nightly-report-${{ matrix.os }}
-          path: nightly-report.xml
+          path: build/nightly-report.xml
 
   # ── Sanitizer run ─────────────────────────────────────────────────
   sanitizers:
