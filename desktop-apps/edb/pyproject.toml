@@ -51,10 +51,10 @@ ebot = [
 edb = "edb.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/your-org/edb"
-Documentation = "https://github.com/your-org/edb/tree/main/docs"
-Repository = "https://github.com/your-org/edb"
-Issues = "https://github.com/your-org/edb/issues"
+Homepage = "https://github.com/embeddedos-org/eApps/tree/master/desktop-apps/edb"
+Documentation = "https://github.com/embeddedos-org/eApps/tree/master/desktop-apps/edb/docs"
+Repository = "https://github.com/embeddedos-org/eApps"
+Issues = "https://github.com/embeddedos-org/eApps/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
