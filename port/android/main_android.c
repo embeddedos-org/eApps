@@ -46,6 +46,9 @@ static void handle_cmd(struct android_app *app, int32_t cmd)
 static int32_t handle_input(struct android_app *app, AInputEvent *event)
 {
     (void)app;
+    /* Leave keys such as Back and volume to Android's default handling. */
+    if(AInputEvent_getType(event) != AINPUT_EVENT_TYPE_MOTION) return 0;
+
     lv_port_indev_android_process_event(event);
     return 1;
 }
