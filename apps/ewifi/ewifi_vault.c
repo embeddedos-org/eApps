@@ -658,12 +658,11 @@ bool ewifi_switch_to_fastest(ewifi_auto_connect_t *ac,
     for (int i = 0; i < count; i++) {
         if (!rankings[i].is_safe) continue;
 
-        /* Check if we have credentials for this network */
-        const char *pass = "";
-        if (vault) {
-            int vidx = ewifi_vault_find(vault, rankings[i].ssid);
-            if (vidx >= 0) pass = vault->entries[vidx].password;
-        }
+        /* Only networks in the vault are known; do not drop the current link
+         * for one that cannot be joined. */
+        int vidx = vault ? ewifi_vault_find(vault, rankings[i].ssid) : -1;
+        if (vidx < 0) continue;
+        const char *pass = vault->entries[vidx].password;
 
         /* Already connected to this one? Skip */
         if (strcmp(ac->connected_ssid, rankings[i].ssid) == 0)
