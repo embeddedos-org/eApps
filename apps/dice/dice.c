@@ -42,7 +42,7 @@ static bool dice_init(lv_obj_t *parent) {
     lv_label_set_text(ctx.lbl_result, "-");
     ctx.lbl_history = lv_label_create(parent);
     lv_obj_align(ctx.lbl_history, LV_ALIGN_CENTER, 0, 90);
-    lv_label_set_text(ctx.lbl_history, "History: —");
+    lv_label_set_text(ctx.lbl_history, "History: -");
     return true;
 
 }
