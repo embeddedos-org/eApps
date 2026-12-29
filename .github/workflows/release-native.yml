@@ -30,7 +30,7 @@ jobs:
             platform: windows-x64
             ext: zip
           - os: macos-latest
-            platform: macos-x64
+            platform: macos-arm64
             ext: tar.gz
 
     steps:
@@ -100,7 +100,7 @@ jobs:
             platform: windows-x64
             ext: zip
           - os: macos-latest
-            platform: macos-x64
+            platform: macos-arm64
             ext: tar.gz
 
     steps:
@@ -337,7 +337,7 @@ jobs:
             ### Desktop (Suite + Standalone Apps)
             - 🐧 Linux x64
             - 🪟 Windows x64
-            - 🍎 macOS x64
+            - 🍎 macOS arm64 (Apple Silicon)
 
             ### EoS Embedded (Cross-compiled)
             - ARM64 (aarch64)
