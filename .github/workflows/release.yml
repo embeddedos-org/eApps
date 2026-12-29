@@ -91,9 +91,8 @@ jobs:
           version: "3.1.51"
       - name: Build WASM
         run: |
-          emcmake cmake -B build-wasm -DCMAKE_BUILD_TYPE=Release 2>/dev/null || \
-          cmake -B build-wasm -DCMAKE_BUILD_TYPE=Release
-          cmake --build build-wasm || true
+          emcmake cmake -B build-wasm -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-wasm
           mkdir -p staging
           find build-wasm -name "*.js" -o -name "*.wasm" -o -name "*.html" | xargs -I{} cp {} staging/ 2>/dev/null || true
           find build-wasm -name "*.a" -exec cp {} staging/ \; 2>/dev/null || true
