@@ -136,11 +136,14 @@ class TransactionHistoryScreen extends ConsumerWidget {
     return grouped;
   }
 
-  void _showSearch(BuildContext context, WidgetRef ref) {
-    showSearch(
+  Future<void> _showSearch(BuildContext context, WidgetRef ref) async {
+    final txn = await showSearch<TransactionModel?>(
       context: context,
       delegate: _TransactionSearchDelegate(ref),
     );
+    if (txn != null && context.mounted) {
+      context.push('/transaction/${txn.id}', extra: txn);
+    }
   }
 }
 
