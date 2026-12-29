@@ -37,7 +37,7 @@ class AppState:
         )
         self.user_manager = UserManager(self.database.engine)
         self.rbac = RBACManager()
-        self.audit = AuditLogger(self.database.engine)
+        self.audit = AuditLogger(self.database.engine, enabled=self.config.audit_enabled)
         self.encryption = EncryptionManager(self.config.encryption_key)
         self.validator = InputValidator()
 
