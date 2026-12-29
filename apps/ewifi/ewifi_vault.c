@@ -670,6 +670,8 @@ bool ewifi_switch_to_fastest(ewifi_auto_connect_t *ac,
             return true;
 
         ewifi_ac_disconnect();
+        /* Off the old network now, so a later pass may join it again. */
+        ac->connected_ssid[0] = '\0';
         ac->state = EWIFI_AC_CONNECTING;
 
         if (ewifi_ac_connect(rankings[i].ssid, pass)) {
