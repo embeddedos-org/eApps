@@ -221,6 +221,7 @@ bool eremote_learn_store(eremote_device_t *dev)
 {
     if (g_learn_state != LEARN_DONE) return false;
     if (dev->learned_count >= MAX_LEARNED) return false;
+    dev->learned_cmd[dev->learned_count] = g_learn_cmd;
     dev->learned[dev->learned_count++] = g_learn_buf;
     g_learn_state = LEARN_IDLE;
     return true;
@@ -243,6 +244,15 @@ void eremote_dispatch_cmd(eremote_device_t *dev, eremote_cmd_id_t cmd,
     const char *md = (dev->op_mode == EREMOTE_MODE_HUB) ? "Hub" : "Direct";
 
     if (dev->conn & EREMOTE_CONN_IR) {
+        /* A code the user taught wins over the database, the latest one first. */
+        for (int i = dev->learned_count - 1; i >= 0; i--) {
+            if (dev->learned_cmd[i] != cmd) continue;
+            char desc[128];
+            eremote_ir_dispatch(&dev->learned[i], desc, sizeof(desc));
+            snprintf(fb, len, "[%s/%s] %s", md, tp, desc);
+            return;
+        }
+
         const eremote_ir_db_entry_t *db =
             eremote_ir_db_find(dev->brand, dev->type);
         if (db && (int)cmd < db->code_count) {
