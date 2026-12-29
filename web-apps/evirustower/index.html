@@ -125,7 +125,17 @@ function draw(){
   // Bullets
   bullets.forEach(b=>{ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill();});
 }
-function gameLoop(){update();draw();requestAnimationFrame(gameLoop);}
+// update() is one step of 1/60 s; run that many steps per second whatever the display's refresh rate.
+const STEP=1000/60;
+let lastTime=null,acc=0;
+function gameLoop(now){
+  if(now!==undefined){
+    // Run the steps due by now (to the nearest step); a long gap, such as a hidden tab, counts as 100 ms.
+    if(lastTime!==null){acc+=Math.min(now-lastTime,100);while(acc>=STEP/2){update();acc-=STEP;}}
+    lastTime=now;
+  }
+  draw();requestAnimationFrame(gameLoop);
+}
 C.addEventListener('click',e=>{
   if(selectedType==='start'){startWave();return;}
   const r=C.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
