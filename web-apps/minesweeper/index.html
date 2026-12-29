@@ -87,6 +87,8 @@ function render(){
       if(board[r][c]===-1){btn.textContent='💣';btn.classList.add('mine');}
       else if(board[r][c]>0){btn.textContent=board[r][c];btn.classList.add('n'+board[r][c]);}
     }else if(flagged[r][c]){btn.textContent='🚩';btn.classList.add('flagged');}
+    const state=!revealed[r][c]?(flagged[r][c]?'flagged':'covered'):board[r][c]===-1?'mine':board[r][c]>0?`${board[r][c]} nearby`:'empty';
+    btn.ariaLabel=`Row ${r+1}, column ${c+1}, ${state}`;
     btn.onclick=()=>{if(!gameOver)reveal(r,c);};
     btn.oncontextmenu=e=>flag(e,r,c);
     el.appendChild(btn);
