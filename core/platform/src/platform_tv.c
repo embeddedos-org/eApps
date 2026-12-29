@@ -9,7 +9,8 @@
 #include <time.h>
 #include <stdint.h>
 
-#ifdef _SC_NPROCESSORS_ONLN
+/* unistd.h defines _SC_NPROCESSORS_ONLN, so it has to come before the check. */
+#if defined(__unix__) || defined(__APPLE__)
 #include <unistd.h>
 #endif
 
