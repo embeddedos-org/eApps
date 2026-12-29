@@ -32,18 +32,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _send() async {
-    if (_controller.text.trim().isEmpty) return;
+    final content = _controller.text.trim();
+    if (content.isEmpty) return;
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
-    await ref
-        .read(chatServiceProvider)
-        .sendMessage(
-          chatId: widget.chatId,
-          senderId: user.uid,
-          senderName: user.displayName,
-          content: _controller.text.trim(),
-        );
     _controller.clear();
+    try {
+      await ref
+          .read(chatServiceProvider)
+          .sendMessage(
+            chatId: widget.chatId,
+            senderId: user.uid,
+            senderName: user.displayName,
+            content: content,
+          );
+    } catch (e) {
+      if (!mounted) return;
+      if (_controller.text.isEmpty) _controller.text = content;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
   }
 
   @override
