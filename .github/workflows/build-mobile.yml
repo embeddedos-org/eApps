@@ -64,22 +64,22 @@ jobs:
           channel: stable
 
       - name: Install dependencies
-        working-directory: service-apps
+        working-directory: mobile-apps/${{ needs.parse.outputs.app_id }}
         run: flutter pub get
 
       - name: Run tests
-        working-directory: service-apps
+        working-directory: mobile-apps/${{ needs.parse.outputs.app_id }}
         run: flutter test --coverage || true
 
       - name: Build APK (release)
-        working-directory: service-apps
+        working-directory: mobile-apps/${{ needs.parse.outputs.app_id }}
         run: |
           flutter build apk --release \
             --build-name=${{ needs.parse.outputs.version }} \
             --build-number=$(date +%Y%m%d%H)
 
       - name: Build App Bundle (AAB)
-        working-directory: service-apps
+        working-directory: mobile-apps/${{ needs.parse.outputs.app_id }}
         run: |
           flutter build appbundle --release \
             --build-name=${{ needs.parse.outputs.version }} \
@@ -98,7 +98,7 @@ jobs:
             -keystore keystore.jks \
             -storepass "$ANDROID_STORE_PASSWORD" \
             -keypass "$ANDROID_KEY_PASSWORD" \
-            service-apps/build/app/outputs/flutter-apk/app-release.apk \
+            mobile-apps/${{ needs.parse.outputs.app_id }}/build/app/outputs/flutter-apk/app-release.apk \
             "$ANDROID_KEY_ALIAS"
 
       - name: Rename artifacts
@@ -106,9 +106,9 @@ jobs:
           APP_ID="${{ needs.parse.outputs.app_id }}"
           VERSION="${{ needs.parse.outputs.version }}"
           mkdir -p dist
-          cp service-apps/build/app/outputs/flutter-apk/app-release.apk \
+          cp mobile-apps/${{ needs.parse.outputs.app_id }}/build/app/outputs/flutter-apk/app-release.apk \
             dist/${APP_ID}-${VERSION}.apk
-          cp service-apps/build/app/outputs/bundle/release/app-release.aab \
+          cp mobile-apps/${{ needs.parse.outputs.app_id }}/build/app/outputs/bundle/release/app-release.aab \
             dist/${APP_ID}-${VERSION}.aab
 
       - name: Upload Android artifacts
@@ -129,11 +129,11 @@ jobs:
           channel: stable
 
       - name: Install dependencies
-        working-directory: service-apps
+        working-directory: mobile-apps/${{ needs.parse.outputs.app_id }}
         run: flutter pub get
 
       - name: Build iOS (no codesign for CI)
-        working-directory: service-apps
+        working-directory: mobile-apps/${{ needs.parse.outputs.app_id }}
         run: |
           flutter build ios --release --no-codesign \
             --build-name=${{ needs.parse.outputs.version }} \
@@ -148,10 +148,10 @@ jobs:
           APP_ID="${{ needs.parse.outputs.app_id }}"
           VERSION="${{ needs.parse.outputs.version }}"
           mkdir -p dist
-          cd service-apps/build/ios/iphoneos
+          cd mobile-apps/${APP_ID}/build/ios/iphoneos
           mkdir Payload
           cp -r Runner.app Payload/
-          zip -r ../../../../dist/${APP_ID}-${VERSION}.ipa Payload
+          zip -r ../../../../../dist/${APP_ID}-${VERSION}.ipa Payload
 
       - name: Upload to TestFlight
         if: env.APP_STORE_CONNECT_KEY != ''
@@ -190,7 +190,7 @@ jobs:
 
             ### iOS
             - Available via TestFlight (invite link in app description)
-            - Or build from source: `cd service-apps && flutter run`
+            - Or build from source: `cd mobile-apps/${{ needs.parse.outputs.app_id }} && flutter run`
           files: dist/*
 
       - name: Update apps.json
