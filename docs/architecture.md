@@ -38,7 +38,7 @@
 - **LVGL heap:** 64KB (configurable via `LV_MEM_SIZE` in `lv_conf.h`)
 - **App static data:** ~1–5KB per app
 - **Game objects:** 128 max × ~40 bytes = ~5KB
-- **Canvas strokes:** 256 max × ~1KB = ~256KB (ePaint only)
+- **Canvas strokes:** 256 max × ~2KB = ~516KB (ePaint only; over the embedded target below)
 - **Total RAM target:** < 512KB for embedded; unlimited for desktop/web
 
 ## Build Targets
