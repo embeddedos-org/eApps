@@ -153,8 +153,8 @@ Time-based automation:
 | Tab | Status |
 |-----|--------|
 | Remote | Active |
-| Scenes | Functional |
-| Schedule | Functional |
+| Scenes | Stub: shows its name; the built-in scenes are not listed yet |
+| Schedule | Stub: shows its name; the built-in schedules are not listed yet |
 | Settings | Stub |
 
 ## Architecture
