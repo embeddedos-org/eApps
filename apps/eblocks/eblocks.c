@@ -15,7 +15,7 @@ static bool eblocks_init(lv_obj_t *parent) {
     lv_label_set_text(ctx.lbl_title, "eBlocks");
     ctx.lbl_status = lv_label_create(parent);
     lv_obj_align(ctx.lbl_status, LV_ALIGN_CENTER, 0, 0);
-    lv_label_set_text(ctx.lbl_status, "Block puzzle game\nv2.0.0 — Ready");
+    lv_label_set_text(ctx.lbl_status, "Block puzzle game\nv2.0.0 - Ready");
     lv_obj_t *btn = lv_btn_create(parent);
     lv_obj_align(btn, LV_ALIGN_BOTTOM_MID, 0, -16);
     lv_obj_t *lbl = lv_label_create(btn);

@@ -26,7 +26,6 @@ static lv_obj_t*s_nta=NULL;static lv_obj_t*s_lta=NULL;static lv_obj_t*s_dlbl=NUL
 static const char*cn(car_t c){switch(c){case C_FEDEX:return "FedEx";case C_UPS:return "UPS";case C_DHL:return "DHL";case C_AMZ:return "Amazon";default:return "Other";}}
 static const char*ci(car_t c){switch(c){case C_FEDEX:return LV_SYMBOL_TRASH;case C_UPS:return LV_SYMBOL_HOME;case C_DHL:return LV_SYMBOL_CHARGE;case C_AMZ:return LV_SYMBOL_LIST;   /* LVGL has no cart symbol */default:return LV_SYMBOL_GPS;}}
 static const char*se(st_t s){switch(s){case S_PEND:return "Pending";case S_IN:return "In Transit";case S_OUT:return "Out for Delivery";case S_DELV:return "Delivered";default:return "Failed";}}
-static const char*sl(st_t s){switch(s){case S_PEND:return "🕓";case S_IN:return "🚚";case S_OUT:return "🏠";case S_DELV:return "✅";default:return "❌";}}
 static uint32_t sc(st_t s){switch(s){case S_PEND:return 0xFFB300;case S_IN:return 0x1E88E5;case S_OUT:return 0x8E24AA;case S_DELV:return 0x43A047;default:return 0xE53935;}}
 
 static void clr(void){if(s_vw){lv_obj_del(s_vw);s_vw=NULL;}s_nta=NULL;s_lta=NULL;s_dlbl=NULL;}
@@ -63,8 +62,7 @@ static void show_list(void){clr();const eapps_palette_t*p=eapps_theme_get_palett
         lv_obj_set_flex_flow(r,LV_FLEX_FLOW_ROW);lv_obj_set_flex_align(r,LV_FLEX_ALIGN_SPACE_BETWEEN,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_CENTER);
         char b[128];snprintf(b,128,"%s %s",ci(it->car),it->lbl[0]?it->lbl:cn(it->car));
         lv_obj_t*n=lv_label_create(r);lv_label_set_text(n,b);lv_obj_set_style_text_font(n,&lv_font_montserrat_12,0);lv_obj_set_style_text_color(n,hx(p->on_surface),0);
-        snprintf(b,128,"%s %s",se(it->st),sl(it->st));
-        lv_obj_t*s2=lv_label_create(r);lv_label_set_text(s2,b);lv_obj_set_style_text_color(s2,hx(sc(it->st)),0);lv_obj_set_style_text_font(s2,&lv_font_montserrat_12,0);
+        lv_obj_t*s2=lv_label_create(r);lv_label_set_text(s2,se(it->st));lv_obj_set_style_text_color(s2,hx(sc(it->st)),0);lv_obj_set_style_text_font(s2,&lv_font_montserrat_12,0);
         lv_obj_t*n2=lv_label_create(c);lv_label_set_text(n2,it->num);lv_obj_set_style_text_color(n2,hx(p->border),0);lv_obj_set_style_text_font(n2,&lv_font_montserrat_12,0);
     }
 }
