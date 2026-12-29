@@ -20,6 +20,7 @@
 
 extern void lv_port_disp_android_init(void);
 extern void lv_port_disp_android_deinit(void);
+extern void lv_port_disp_android_set_window(ANativeWindow *window);
 extern void lv_port_indev_android_init(void);
 extern void lv_port_indev_android_deinit(void);
 extern void lv_port_indev_android_process_event(AInputEvent *event);
@@ -27,12 +28,15 @@ extern void eapps_suite_init(void);
 
 static void handle_cmd(struct android_app *app, int32_t cmd)
 {
-    (void)app;
     switch(cmd) {
         case APP_CMD_INIT_WINDOW:
+            lv_port_disp_android_set_window(app->window);
+            /* The new window is empty, so draw the whole screen again. */
+            lv_obj_invalidate(lv_screen_active());
             LOGI("Window initialized");
             break;
         case APP_CMD_TERM_WINDOW:
+            lv_port_disp_android_set_window(NULL);
             LOGI("Window terminated");
             break;
         case APP_CMD_DESTROY:
