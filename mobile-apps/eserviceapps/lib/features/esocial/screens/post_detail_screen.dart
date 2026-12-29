@@ -58,10 +58,14 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     PostCard(
                       post: p,
                       currentUserId: currentUserId,
-                      onLike: () {
+                      onLike: () async {
                         if (currentUserId.isNotEmpty) {
-                          ref.read(socialServiceProvider).toggleLike(p.id, currentUserId);
-                          ref.invalidate(postDetailProvider(widget.postId));
+                          // The provider outlives this page, so refresh it
+                          // even if the page was closed in the meantime.
+                          final container =
+                              ProviderScope.containerOf(context, listen: false);
+                          await ref.read(socialServiceProvider).toggleLike(p.id, currentUserId);
+                          container.invalidate(postDetailProvider(widget.postId));
                         }
                       },
                       onComment: () {},
