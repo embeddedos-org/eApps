@@ -7,7 +7,8 @@ set(CMAKE_SYSTEM_NAME iOS)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Minimum iOS deployment target")
 set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Target architecture")
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O2 -Wall -Wextra" CACHE STRING "C flags for iOS" FORCE)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wall -Wextra" CACHE STRING "CXX flags for iOS" FORCE)
+# This file is read more than once, so it must not append to a cached value.
+set(CMAKE_C_FLAGS_INIT "-O2 -Wall -Wextra")
+set(CMAKE_CXX_FLAGS_INIT "-O2 -Wall -Wextra")
 
 add_compile_definitions(EAPPS_PLATFORM_IOS=1)
