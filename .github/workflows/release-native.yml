@@ -55,7 +55,7 @@ jobs:
       - name: Package Suite (Unix)
         if: runner.os != 'Windows'
         run: |
-          VERSION="${{ github.ref_name }}"
+          VERSION="${{ inputs.tag }}"
           PKG="eapps-suite-${VERSION}-${{ matrix.platform }}"
           mkdir -p ${PKG}/bin
           cp build/apps/suite/eapps_suite ${PKG}/bin/ 2>/dev/null || true
@@ -70,7 +70,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $VERSION = "${{ github.ref_name }}"
+          $VERSION = "${{ inputs.tag }}"
           $PKG = "eapps-suite-${VERSION}-${{ matrix.platform }}"
           New-Item -ItemType Directory -Force "${PKG}/bin"
           Get-ChildItem -Path build/apps -Recurse -Filter "*.exe" | Copy-Item -Destination "${PKG}/bin/" -ErrorAction SilentlyContinue
@@ -124,7 +124,7 @@ jobs:
       - name: Package Individual Apps (Unix)
         if: runner.os != 'Windows'
         run: |
-          VERSION="${{ github.ref_name }}"
+          VERSION="${{ inputs.tag }}"
           mkdir -p individual
           find build/apps -name "*_standalone" -type f -executable | while read f; do
             APP=$(basename "$f" | sed 's/_standalone$//')
@@ -138,7 +138,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $VERSION = "${{ github.ref_name }}"
+          $VERSION = "${{ inputs.tag }}"
           New-Item -ItemType Directory -Force individual
           Get-ChildItem -Path build/apps -Recurse -Filter "*_standalone.exe" | ForEach-Object {
             $app = $_.BaseName -replace '_standalone$', ''
@@ -188,7 +188,7 @@ jobs:
         run: cmake --build build -j$(nproc)
       - name: Package
         run: |
-          VERSION="${{ github.ref_name }}"
+          VERSION="${{ inputs.tag }}"
           PKG="eapps-${VERSION}-${{ matrix.platform }}"
           mkdir -p ${PKG}/lib ${PKG}/bin
           find build -name "*.a" -type f | while read f; do
@@ -224,7 +224,7 @@ jobs:
         run: cmake --build build-web -j$(nproc)
       - name: Package
         run: |
-          VERSION="${{ github.ref_name }}"
+          VERSION="${{ inputs.tag }}"
           PKG="eapps-${VERSION}-wasm"
           mkdir -p ${PKG}
           find build-web -name "*.wasm" -o -name "*.js" -o -name "*.html" | while read f; do
