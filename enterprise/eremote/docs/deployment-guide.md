@@ -8,13 +8,14 @@
 ## Docker Deployment
 ```bash
 cd enterprise/eremote/docker
+docker network create eos-enterprise   # once per host; all services share it
 docker-compose up -d
 ```
 
 ## Kubernetes Deployment
 ```bash
 cd enterprise/eremote/helm
-helm install eos-eremote . -f values.yaml -n eos-enterprise
+helm install eos-eremote . -f values.yaml -n eos-enterprise --create-namespace
 ```
 
 ## Configuration

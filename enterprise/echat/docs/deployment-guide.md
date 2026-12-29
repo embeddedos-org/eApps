@@ -8,13 +8,14 @@
 ## Docker Deployment
 ```bash
 cd enterprise/echat/docker
+docker network create eos-enterprise   # once per host; all services share it
 docker-compose up -d
 ```
 
 ## Kubernetes Deployment
 ```bash
 cd enterprise/echat/helm
-helm install eos-echat . -f values.yaml -n eos-enterprise
+helm install eos-echat . -f values.yaml -n eos-enterprise --create-namespace
 ```
 
 ## Configuration
