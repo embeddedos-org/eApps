@@ -77,7 +77,7 @@ class StoriesScreen extends ConsumerWidget {
                     AppDateUtils.timeAgo(author.createdAt),
                     style: const TextStyle(fontSize: 11),
                   ),
-                  onTap: () => _viewStory(context, ref, entry.value.first),
+                  onTap: () => _viewStories(context, ref, entry.value),
                 ),
               );
             }).toList(),
@@ -89,75 +89,29 @@ class StoriesScreen extends ConsumerWidget {
     );
   }
 
-  void _viewStory(BuildContext context, WidgetRef ref, StoryModel story) {
+  void _viewStories(
+    BuildContext context,
+    WidgetRef ref,
+    List<StoryModel> stories,
+  ) {
     final userId = ref.read(currentUserProvider).value?.uid;
-    if (userId != null)
-      ref.read(storyServiceProvider).markViewed(story.id, userId);
+    final service = ref.read(storyServiceProvider);
+    void markViewed(int index) {
+      if (userId != null) service.markViewed(stories[index].id, userId);
+    }
+
+    markViewed(0);
     showDialog(
       context: context,
       builder: (ctx) => Dialog.fullscreen(
         child: Stack(
           children: [
-            Container(
-              color: AppColors.eSocialColor.withOpacity(0.9),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        story.authorName,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      if (story.type == StoryType.text)
-                        Text(
-                          story.caption,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                          ),
-                          textAlign: TextAlign.center,
-                        )
-                      else if (story.mediaUrl.isNotEmpty)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            story.mediaUrl,
-                            height: 300,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                              Icons.broken_image,
-                              size: 64,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ),
-                      if (story.caption.isNotEmpty &&
-                          story.type != StoryType.text) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          story.caption,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 16,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      Text(
-                        '${story.viewedBy.length} views',
-                        style: const TextStyle(color: Colors.white54),
-                      ),
-                    ],
-                  ),
-                ),
+            PageView.builder(
+              itemCount: stories.length,
+              onPageChanged: markViewed,
+              itemBuilder: (_, index) => _StoryPage(
+                story: stories[index],
+                position: '${index + 1} of ${stories.length}',
               ),
             ),
             Positioned(
@@ -209,6 +163,79 @@ class StoriesScreen extends ConsumerWidget {
             child: const Text('Post'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StoryPage extends StatelessWidget {
+  final StoryModel story;
+  final String position;
+
+  const _StoryPage({required this.story, required this.position});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.eSocialColor.withOpacity(0.9),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                story.authorName,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 24),
+              if (story.type == StoryType.text)
+                Text(
+                  story.caption,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                  ),
+                  textAlign: TextAlign.center,
+                )
+              else if (story.mediaUrl.isNotEmpty)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    story.mediaUrl,
+                    height: 300,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.broken_image,
+                      size: 64,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+              if (story.caption.isNotEmpty &&
+                  story.type != StoryType.text) ...[
+                const SizedBox(height: 16),
+                Text(
+                  story.caption,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              const SizedBox(height: 16),
+              Text(
+                '$position · ${story.viewedBy.length} views',
+                style: const TextStyle(color: Colors.white54),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
