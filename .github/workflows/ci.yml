@@ -134,6 +134,23 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
         run: ctest --test-dir build --output-on-failure
 
+  # Runs every test in tests/regression, so a new test needs no edit here.
+  regression-tests:
+    name: Regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install pytest
+        run: python3 -m pip install pytest pyyaml
+      - name: Run tests/regression
+        run: python3 -m pytest tests/regression -v
+
   js-ts-lane:
     name: JS/TS lane (web-apps + browser-extensions + desktop-apps)
     runs-on: ubuntu-latest
