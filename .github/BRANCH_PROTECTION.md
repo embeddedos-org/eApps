@@ -5,7 +5,7 @@ These settings must be configured via the GitHub UI or API (Settings → Branche
 
 ## Protected Branches
 
-Apply these rules to: `main`, `master`, `develop`
+Apply these rules to: `master`
 
 ## Required Settings
 
@@ -19,10 +19,9 @@ Apply these rules to: `main`, `master`, `develop`
 - ✅ Require status checks to pass before merging
 - ✅ Require branches to be up to date before merging
 - Required checks:
-  - `Linux (GCC)` — CI build and test
-  - `Windows (MSVC)` — CI build and test
-  - `macOS (Clang)` — CI build and test
-  - `Lint (cppcheck)` — Static analysis
+  - `Native (ubuntu-latest)` — CI build and test
+  - `Native (windows-latest)` — CI build and test
+  - `Native (macos-latest)` — CI build and test
   - `Analyze (C/C++)` — CodeQL SAST
 
 ### Commit Signing (Optional but Recommended)
@@ -44,12 +43,21 @@ Apply these rules to: `main`, `master`, `develop`
 ## Setup via GitHub CLI
 
 ```bash
-gh api repos/embeddedos-org/eApps/branches/main/protection \
-  --method PUT \
-  --field required_status_checks='{"strict":true,"contexts":["Linux (GCC)","Windows (MSVC)","macOS (Clang)","Lint (cppcheck)","Analyze (C/C++)"]}' \
-  --field enforce_admins=true \
-  --field required_pull_request_reviews='{"required_approving_review_count":1,"dismiss_stale_reviews":true,"require_code_owner_reviews":true}' \
-  --field restrictions=null \
-  --field allow_force_pushes=false \
-  --field allow_deletions=false
+gh api repos/embeddedos-org/eApps/branches/master/protection --method PUT --input - <<'JSON'
+{
+  "required_status_checks": {
+    "strict": true,
+    "contexts": ["Native (ubuntu-latest)", "Native (windows-latest)", "Native (macos-latest)", "Analyze (C/C++)"]
+  },
+  "enforce_admins": true,
+  "required_pull_request_reviews": {
+    "required_approving_review_count": 1,
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": true
+  },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
 ```
