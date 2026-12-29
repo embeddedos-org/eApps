@@ -1,6 +1,6 @@
 """
-ePaint web app: resizing the window keeps the picture, and a drag released
-off the canvas ends there.
+ePaint web app: resizing the window keeps the picture, a click with the pen or
+eraser leaves a dot, and a drag released off the canvas ends there.
 
 The inline script in web-apps/epaint/index.html is run in Node with a minimal
 DOM stub. The canvas stub models the bitmap as the marks on it, each with the
@@ -12,7 +12,10 @@ box it occupies, and follows the four canvas rules these tests rely on:
 * getImageData() copies the marks inside the requested rectangle;
 * putImageData() replaces its destination rectangle and clips to the canvas, so
   a picture put back at the wrong origin, or content left outside the
-  destination, is visible to a test.
+  destination, is visible to a test;
+* stroke() of a path whose segments are all zero-length draws nothing (Chrome
+  paints no dot for it, even with round caps), and fill() of an arc paints a
+  disc of that size.
 
 Strokes are drawn with the page's own mouse handlers and resizes fire the
 page's own resize listener, so a missing listener fails these tests too. A
@@ -97,8 +100,15 @@ function run(steps) {
       }
       // A lineTo() on an empty path only starts a subpath; it draws nothing.
       for (let i = 1; i < path.length; i++) {
+        if (path[i][0] === path[i - 1][0] && path[i][1] === path[i - 1][1]) continue;
         const [x1, y1] = path[i - 1], [x2, y2] = path[i];
         add(`stroke ${this.strokeStyle}`, box(x1, y1, x2 - x1, y2 - y1));
+      }
+    },
+    fill() {
+      if (circle) {
+        add(`dot ${this.fillStyle}`,
+            box(circle.x - circle.r, circle.y - circle.r, 2 * circle.r, 2 * circle.r));
       }
     },
     strokeRect(x, y, w, h) { add(`rect ${this.strokeStyle}`, box(x, y, w, h)); },
@@ -149,6 +159,9 @@ function run(steps) {
     if (kind === 'tool') vm.runInContext(`tool=${JSON.stringify(a)}`, ctx);
     else if (kind === 'down') fire('canvas', 'mousedown', ev(a));
     else if (kind === 'move') fire('canvas', 'mousemove', ev(a));
+    // The finger that left is in changedTouches only.
+    else if (kind === 'touch') fire('canvas', 'touchstart', { touches: [ev(a)], changedTouches: [ev(a)], preventDefault: noop });
+    else if (kind === 'touch-end') fire('canvas', 'touchend', { touches: [], changedTouches: [ev(a)], preventDefault: noop });
     // A mouseup on the canvas bubbles up to the window. One released off the
     // canvas (elsewhere on the page, or outside the browser window) reaches
     // the window but never the canvas.
@@ -255,6 +268,50 @@ CASES = {
         [["drag", [10, 10], [50, 60]], ["resize", 0, 0], ["clear"], ["resize", 800, 500]],
         [],
     ),
+    # A click with no move leaves a dot of the brush size (4) on the spot.
+    "a pen click leaves a dot": (
+        [["down", [30, 40]], ["up", [30, 40]]],
+        ["dot #ff0000 box=28,38,4x4"],
+    ),
+    "an eraser click leaves a white dot": (
+        [["drag", [10, 10], [50, 60]], ["tool", "eraser"], ["down", [30, 40]], ["up", [30, 40]]],
+        ["stroke #ff0000 box=10,10,40x50", "dot white box=28,38,4x4"],
+    ),
+    "a click during a resize still leaves its dot": (
+        [["down", [30, 40]], ["resize", 800, 500], ["up", [30, 40]]],
+        ["dot #ff0000 box=28,38,4x4"],
+    ),
+    # A hand that is not perfectly still moves a fraction of a pixel.
+    "a click that wobbles less than a pixel leaves a dot": (
+        [["down", [30, 40]], ["move", [30.5, 40.5]], ["up", [30.5, 40.5]]],
+        ["stroke #ff0000 box=30,40,1x1", "dot #ff0000 box=28,38,4x4"],
+    ),
+    "a short stroke gets no dot": (
+        [["down", [30, 40]], ["move", [32, 40]], ["up", [32, 40]]],
+        ["stroke #ff0000 box=30,40,2x1"],
+    ),
+    # Off the canvas there are no move events, so only the release shows the drag.
+    "a quick drag off the canvas is not a click": (
+        [["down", [599, 40]], ["up-off-canvas", [700, 40]]],
+        [],
+    ),
+    "a click at the edge released a pixel off the canvas leaves a dot": (
+        [["down", [599.5, 40]], ["up-off-canvas", [600.2, 40]]],
+        ["dot #ff0000 box=597.5,38,4x4"],
+    ),
+    "a tap leaves a dot": (
+        [["touch", [30, 40]], ["touch-end", [30, 40]]],
+        ["dot #ff0000 box=28,38,4x4"],
+    ),
+    "a touch that ends away from its start leaves no dot": (
+        [["touch", [599, 40]], ["touch-end", [700, 40]]],
+        [],
+    ),
+    "a click with a shape tool draws nothing": (
+        [["tool", "rect"], ["down", [30, 40]], ["up", [30, 40]]],
+        [],
+    ),
+    "a release with no press draws nothing": ([["up", [30, 40]]], []),
     # A drag released off the canvas has ended: moving the pointer back over the
     # canvas with no button held must not go on drawing.
     "a pen stroke released off the canvas stops there": (

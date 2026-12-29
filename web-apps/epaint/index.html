@@ -168,7 +168,11 @@ function draw(e){if(!drawing)return;e.preventDefault();const p=getPos(e);applySt
   if(tool==='pen'||tool==='eraser'){ctx.lineTo(p.x,p.y);ctx.stroke();}
   else{ctx.putImageData(snapshot,0,0);drawShape(p.x,p.y);}
   lastX=p.x;lastY=p.y;}
-function endDraw(){drawing=false;}
+// A click strokes nothing, so paint a dot of the brush size on the spot. A hand is not
+// perfectly still, so a release up to 1 pixel from the press is still a click. Off the
+// canvas there are no move events, so look at where the release itself is.
+// A filled circle, not a zero-length round-capped line: Chrome draws nothing for that.
+function endDraw(e){const p=getPos(e.changedTouches?e.changedTouches[0]:e);if(drawing&&(tool==='pen'||tool==='eraser')&&Math.hypot(p.x-startX,p.y-startY)<=1){applyStyle();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(startX,startY,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}drawing=false;}
 // The button can be released anywhere, not only over the canvas: listen on the window, or a
 // drag that ends off the canvas leaves `drawing` set and the stroke follows the bare pointer.
 canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);window.addEventListener('mouseup',endDraw);

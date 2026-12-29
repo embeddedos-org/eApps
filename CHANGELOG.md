@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- A click with the pen or eraser in the ePaint web app leaves a dot. Pressing only started a path
+  and nothing was stroked until the pointer moved, so a click without a move left no mark. A
+  release within one pixel of where the press began now paints a dot of the brush size (in Chrome, 16
+  inked pixels at size 4 where there were 0). It is a filled circle because Chrome paints nothing
+  for a zero-length line, even with round caps.
 - A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
   on the canvas, which never sees a button released elsewhere on the page or outside the window, so
   `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
