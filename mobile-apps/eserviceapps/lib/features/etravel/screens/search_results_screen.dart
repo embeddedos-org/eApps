@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../providers/travel_provider.dart';
@@ -10,12 +11,14 @@ class SearchResultsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final extra = GoRouterState.of(context).extra;
+    final type = extra is BookingType ? extra : BookingType.train;
     final results = ref
         .read(travelServiceProvider)
         .searchTransport(
           origin: 'Current Location',
           destination: 'Destination',
-          type: BookingType.train,
+          type: type,
         );
 
     return Scaffold(
