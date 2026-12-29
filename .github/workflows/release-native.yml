@@ -59,7 +59,7 @@ jobs:
           PKG="eapps-suite-${VERSION}-${{ matrix.platform }}"
           mkdir -p ${PKG}/bin
           cp build/apps/suite/eapps_suite ${PKG}/bin/ 2>/dev/null || true
-          find build/apps -name "*_standalone" -type f -executable | while read f; do
+          find build/apps -name "*_standalone" -type f -perm -u+x | while read f; do
             cp "$f" ${PKG}/bin/
           done
           echo "eApps Suite ${VERSION} for ${{ matrix.platform }}" > ${PKG}/README.txt
@@ -126,7 +126,7 @@ jobs:
         run: |
           VERSION="${{ github.ref_name }}"
           mkdir -p individual
-          find build/apps -name "*_standalone" -type f -executable | while read f; do
+          find build/apps -name "*_standalone" -type f -perm -u+x | while read f; do
             APP=$(basename "$f" | sed 's/_standalone$//')
             PKG="eapps-${APP}-${VERSION}-${{ matrix.platform }}"
             mkdir -p ${PKG}
