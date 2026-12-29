@@ -1,55 +1,40 @@
-# ☁️ Service Apps
+# eServiceApps (EoSuite)
 
-Backend services, APIs, and cloud-connected applications merged from **eServiceApps** and **eOffice**.
+One Flutter app with social, ride, travel and delivery-tracking modules, backed by
+Firebase. The Dart package is named `eosuite`.
+
+> **Status:** the app does not build yet. Its screens import `lib/core/` (theme,
+> providers, router, shared widgets), which is not in this repository
+> ([#177](https://github.com/embeddedos-org/eApps/issues/177)).
 
 ## Contents
 
-| Service | Technology | Source |
-|---|---|---|
-| **eServiceApps Backend** | Firebase / Firestore | `backend/` |
-| **Auth Service** | Firebase Auth | `backend/auth/` |
-| **Wallet Service** | Firebase + Stripe | `backend/wallet/` |
-| **Notification Service** | Firebase Cloud Messaging | `backend/notifications/` |
-| **eOffice Server** | Node.js + Docker | `eoffice-server/` |
+| Path | What is there |
+|---|---|
+| `lib/main.dart`, `lib/app.dart` | Entry point and app shell |
+| `lib/features/esocial/` | Feed, comments, groups, stories, chat, dating |
+| `lib/features/eride/` | Ride booking, tracking, history, driver dashboard |
+| `lib/features/etravel/` | Transport search and bookings |
+| `lib/features/etrack/` | Parcel tracking |
+| `lib/features/` (others) | Admin, auth, home, notifications, onboarding, settings, wallet |
+| `test/` | Unit tests for the fare calculation and the post model |
+| `firebase.json`, `firestore.rules`, `firestore.indexes.json` | Firestore configuration |
+
+The product plan is in [ESERVICEAPPS-README.md](ESERVICEAPPS-README.md).
+
+## Run
+
+You need the Flutter SDK and a Firebase project configured for the app. Once
+`lib/core/` is available:
+
+```bash
+cd mobile-apps/eserviceapps
+flutter pub get
+flutter test
+flutter run
+```
 
 ## Origin
 
-| Folder | Merged From |
-|---|---|
-| `backend/` | [embeddedos-org/eServiceApps](https://github.com/embeddedos-org/eServiceApps) |
-| `eoffice-server/` | [embeddedos-org/eOffice → packages/server/](https://github.com/embeddedos-org/eOffice/tree/main/packages/server) |
-
-## Deploy
-
-```bash
-# Firebase backend
-cd backend && firebase deploy
-
-# eOffice Server (Docker)
-cd eoffice-server && docker-compose up -d
-```
-
-## Configuration
-
-- `firebase.json` — Firebase project configuration
-- `firestore.rules` — Firestore security rules
-- `firestore.indexes.json` — Firestore indexes
-- `docker-compose.yml` — Docker Compose for eOffice Server
-
-All service endpoints and versions registered in `data/apps.json` and listed on the **[EoS App Store](https://embeddedos-org.github.io/eApps/)**.
-
-## CI/CD
-
-- **Firebase backend:** Deploy via `firebase deploy`
-- **eOffice Server:** Docker build/push via CI
-- **Mobile apps:** See `.github/workflows/build-mobile.yml`
-
-```bash
-# Tag to release mobile apps
-git tag eride-v2.0.0 && git push origin eride-v2.0.0
-git tag esocial-v1.1.0 && git push origin esocial-v1.1.0
-```
-
-Builds produce:
-- `.apk` + `.aab` (Android — signed if `ANDROID_KEYSTORE` secret configured)
-- `.ipa` (iOS — uploaded to TestFlight if `IOS_CERTIFICATE` secret configured)
+Merged from [embeddedos-org/eServiceApps](https://github.com/embeddedos-org/eServiceApps).
+No workflow in this repository builds or releases this app.
