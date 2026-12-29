@@ -8,13 +8,14 @@
 ## Docker Deployment
 ```bash
 cd enterprise/essh/docker
+docker network create eos-enterprise   # once per host; all services share it
 docker-compose up -d
 ```
 
 ## Kubernetes Deployment
 ```bash
 cd enterprise/essh/helm
-helm install eos-essh . -f values.yaml -n eos-enterprise
+helm install eos-essh . -f values.yaml -n eos-enterprise --create-namespace
 ```
 
 ## Configuration
