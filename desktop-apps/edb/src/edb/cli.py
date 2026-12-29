@@ -71,12 +71,13 @@ def _cmd_serve(args: argparse.Namespace) -> None:
 
 def _cmd_init(args: argparse.Namespace) -> None:
     from edb.auth.users import UserManager
+    from edb.config import EDBConfig
     from edb.core.database import Database
     from edb.security.audit import AuditLogger
 
     print(f"📦 Initializing eDB database at: {args.db}")
     db = Database(args.db)
-    UserManager(db.engine).ensure_admin_exists()
+    UserManager(db.engine).ensure_admin_exists(EDBConfig().admin_password)
     AuditLogger(db.engine)
     db.close()
     print("✅ Database initialized successfully")
