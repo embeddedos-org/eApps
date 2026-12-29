@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Validate marketplace catalogue
         run: python3 scripts/validate_apps.py data/apps.json
+      - name: Suite links every built app
+        run: python3 -m unittest discover -s tests -p "test_suite_links_built_apps.py"
       - name: Validator unit tests (incl. AI-capability registry negatives)
         run: python3 -m unittest discover -s tests -p "test_app_metadata.py"
       # Named explicitly rather than widened to all of tests/: the rest of
