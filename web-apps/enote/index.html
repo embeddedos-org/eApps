@@ -125,7 +125,13 @@ function renderList(){
   const list=document.getElementById('notesList');
   list.innerHTML=notes.length?notes.map((n,i)=>`<div class="note-card ${i===activeIdx?'active':''}" onclick="loadNote(${i})"><div class="note-card-title">${n.title||'Untitled'}</div><div class="note-card-preview">${(n.body||'').slice(0,60)}</div><button class="note-del" onclick="event.stopPropagation();deleteNote(${i})">✕</button></div>`).join(''):'<div class="empty-state">No notes yet. Start writing!</div>';
 }
-function loadNote(i){activeIdx=i;document.getElementById('noteTitle').value=notes[i].title||'';document.getElementById('noteBody').value=notes[i].body||'';renderList();}
+// True when the text on the page is not saved and the user chooses to stay with it.
+function keepEditing(){
+  const t=document.getElementById('noteTitle').value.trim(),b=document.getElementById('noteBody').value,n=notes[activeIdx];
+  const unsaved=n?(t||'Untitled')!==(n.title||'Untitled')||b!==(n.body||''):!!(t||b);
+  return unsaved&&!confirm('Discard the unsaved changes to this note?');
+}
+function loadNote(i){if(keepEditing())return;activeIdx=i;document.getElementById('noteTitle').value=notes[i].title||'';document.getElementById('noteBody').value=notes[i].body||'';renderList();}
 function deleteNote(i){notes.splice(i,1);localStorage.setItem('eos_notes',JSON.stringify(notes));if(activeIdx===i){activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';}renderList();}
 document.getElementById('saveNote').addEventListener('click',()=>{
   const t=document.getElementById('noteTitle').value.trim()||'Untitled';
@@ -134,7 +140,7 @@ document.getElementById('saveNote').addEventListener('click',()=>{
   else{notes.unshift({title:t,body:b,created:Date.now()});activeIdx=0;}
   localStorage.setItem('eos_notes',JSON.stringify(notes));renderList();
 });
-document.getElementById('newNote').addEventListener('click',()=>{activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';renderList();});
+document.getElementById('newNote').addEventListener('click',()=>{if(keepEditing())return;activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';renderList();});
 renderList();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 </script>
