@@ -125,7 +125,11 @@ footer{padding:12px 20px;text-align:center;font-size:11px;color:#94a3b8;border-t
 <footer>EmbeddedOS — eTrack Tasks v1.7.0 • Works offline</footer>
 <script>
 
-let tasks=JSON.parse(localStorage.getItem('eos_tasks')||'[]'),filter='all';
+// Site storage can be blocked, when reading localStorage throws, or full, when setItem
+// throws. Keep the tasks in memory for this visit then rather than stop working.
+function loadTasks(){try{return JSON.parse(localStorage.getItem('eos_tasks')||'[]');}catch(e){return [];}}
+function storeTasks(){try{localStorage.setItem('eos_tasks',JSON.stringify(tasks));}catch(e){}}
+let tasks=loadTasks(),filter='all';
 const PRIORITY_COLORS={high:'#ef4444',medium:'#f59e0b',low:'#22c55e'};
 function renderTasks(){
   const list=document.getElementById('taskList');
@@ -134,12 +138,12 @@ function renderTasks(){
   const done=tasks.filter(t=>t.done).length;
   document.getElementById('taskStats').textContent=`${done}/${tasks.length} completed`;
 }
-function toggleTask(i){tasks[i].done=!tasks[i].done;localStorage.setItem('eos_tasks',JSON.stringify(tasks));renderTasks();}
-function deleteTask(i){tasks.splice(i,1);localStorage.setItem('eos_tasks',JSON.stringify(tasks));renderTasks();}
+function toggleTask(i){tasks[i].done=!tasks[i].done;storeTasks();renderTasks();}
+function deleteTask(i){tasks.splice(i,1);storeTasks();renderTasks();}
 document.getElementById('addTask').addEventListener('click',()=>{
   const text=document.getElementById('taskInput').value.trim();if(!text)return;
   tasks.unshift({text,priority:document.getElementById('taskPriority').value,done:false,created:Date.now()});
-  localStorage.setItem('eos_tasks',JSON.stringify(tasks));document.getElementById('taskInput').value='';renderTasks();
+  storeTasks();document.getElementById('taskInput').value='';renderTasks();
 });
 document.querySelectorAll('.filter-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;renderTasks();}));
 renderTasks();
