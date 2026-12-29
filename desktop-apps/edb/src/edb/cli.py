@@ -144,8 +144,14 @@ def _cmd_backup(args: argparse.Namespace) -> None:
 
 
 def _cmd_restore(args: argparse.Namespace) -> None:
+    import os
     import shutil
     shutil.copy2(args.source, args.db)
+    # A write-ahead log left by a crash belongs to the old database. SQLite would
+    # replay it over the restored file.
+    for suffix in ("-wal", "-shm"):
+        if os.path.exists(args.db + suffix):
+            os.remove(args.db + suffix)
     print(f"✅ Database restored from {args.source} to {args.db}")
 
 
