@@ -17,7 +17,7 @@ from edb.config import EDBConfig
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    config = EDBConfig()
+    config = app.state.config
     state = AppState(config)
     app.state.edb = state
 
@@ -39,6 +39,7 @@ def create_app(config: EDBConfig | None = None) -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    app.state.config = config
 
     app.add_middleware(
         CORSMiddleware,
