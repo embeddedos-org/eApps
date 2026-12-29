@@ -90,10 +90,11 @@ curl -X POST http://localhost:8000/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username": "alice", "password": "secure123", "role": "read_write"}'
 
-# Login and get tokens
+# Login and get tokens. The admin password is EDB_ADMIN_PASSWORD or, if that was
+# not set, the one logged when the admin user was first created.
 curl -X POST http://localhost:8000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "password": "admin1234"}'
+  -d '{"username": "admin", "password": "<admin-password>"}'
 
 # Use the access_token from login response
 TOKEN="<your-access-token>"
