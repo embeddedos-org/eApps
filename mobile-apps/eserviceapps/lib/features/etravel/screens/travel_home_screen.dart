@@ -100,24 +100,7 @@ class _SearchTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
-            readOnly: true,
-            decoration: const InputDecoration(
-              labelText: 'Date',
-              prefixIcon: Icon(
-                Icons.calendar_today,
-                color: AppColors.eTravelColor,
-              ),
-            ),
-            onTap: () async {
-              await showDatePicker(
-                context: context,
-                initialDate: DateTime.now(),
-                firstDate: DateTime.now(),
-                lastDate: DateTime.now().add(const Duration(days: 365)),
-              );
-            },
-          ),
+          const _DateField(),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () => context.push('/travel/search'),
@@ -151,6 +134,50 @@ class _SearchTab extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DateField extends StatefulWidget {
+  const _DateField();
+
+  @override
+  State<_DateField> createState() => _DateFieldState();
+}
+
+class _DateFieldState extends State<_DateField> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked == null || !mounted) return;
+    _controller.text = MaterialLocalizations.of(context).formatMediumDate(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      readOnly: true,
+      decoration: const InputDecoration(
+        labelText: 'Date',
+        prefixIcon: Icon(
+          Icons.calendar_today,
+          color: AppColors.eTravelColor,
+        ),
+      ),
+      onTap: _pickDate,
     );
   }
 }
