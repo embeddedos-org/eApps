@@ -4,8 +4,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/edb.git
-cd edb
+git clone https://github.com/embeddedos-org/eApps.git
+cd eApps/desktop-apps/edb
 
 # Create a virtual environment
 python -m venv .venv
