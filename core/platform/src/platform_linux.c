@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "eapps/platform.h"
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -10,16 +11,21 @@ int eapps_clipboard_get(char *buf, int buf_len) {
     if (!p) return -1;
     size_t n = fread(buf, 1, (size_t)(buf_len - 1), p);
     buf[n] = '\0';
-    pclose(p);
+    if (pclose(p) != 0 && n == 0) return -1;
     return (int)n;
 }
 
 int eapps_clipboard_set(const char *text) {
     FILE *p = popen("xclip -selection clipboard 2>/dev/null", "w");
     if (!p) return -1;
-    fputs(text, p);
-    pclose(p);
-    return 0;
+    /* If xclip is missing the pipe has no reader, and the write would raise
+     * SIGPIPE and end the app. */
+    struct sigaction ignore = { .sa_handler = SIG_IGN }, old;
+    sigaction(SIGPIPE, &ignore, &old);
+    bool ok = fputs(text, p) >= 0;
+    ok = pclose(p) == 0 && ok;
+    sigaction(SIGPIPE, &old, NULL);
+    return ok ? 0 : -1;
 }
 
 void eapps_sysinfo_hostname(char *buf, int buf_len) {
