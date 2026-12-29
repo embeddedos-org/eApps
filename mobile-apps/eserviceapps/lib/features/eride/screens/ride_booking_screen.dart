@@ -13,6 +13,9 @@ class RideBookingScreen extends ConsumerStatefulWidget {
   ConsumerState<RideBookingScreen> createState() => _RideBookingScreenState();
 }
 
+// Used for both the quote and the booking until the real distance is known.
+const _tripDistanceKm = 8.0;
+
 class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
   final _pickupController = TextEditingController();
   final _dropoffController = TextEditingController();
@@ -40,9 +43,8 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
     setState(() => _isBooking = true);
     try {
       final service = ref.read(rideServiceProvider);
-      final distance = 5.0 + (DateTime.now().millisecond % 10);
-      final fare = service.calculateFare(_selectedVehicle, distance);
-      final eta = service.estimateTime(distance);
+      final fare = service.calculateFare(_selectedVehicle, _tripDistanceKm);
+      final eta = service.estimateTime(_tripDistanceKm);
 
       final rideId = await service.requestRide(
         userId: user.uid,
@@ -54,7 +56,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
         dropoffLng: -122.4094,
         dropoffAddress: _dropoffController.text,
         fare: fare,
-        distance: distance,
+        distance: _tripDistanceKm,
         estimatedMinutes: eta,
       );
       if (mounted) context.go('/ride/track/$rideId');
@@ -70,7 +72,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
   @override
   Widget build(BuildContext context) {
     final service = ref.read(rideServiceProvider);
-    final estimatedFare = service.calculateFare(_selectedVehicle, 8.0);
+    final estimatedFare = service.calculateFare(_selectedVehicle, _tripDistanceKm);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Book a Ride')),
@@ -111,7 +113,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
                     Text(labels[type]!),
                   ],
                 ),
-                subtitle: Text('Est. ${AppDateUtils.formatCurrency(service.calculateFare(type, 8.0))}'),
+                subtitle: Text('Est. ${AppDateUtils.formatCurrency(service.calculateFare(type, _tripDistanceKm))}'),
               );
             }),
             const SizedBox(height: 16),
