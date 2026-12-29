@@ -80,9 +80,8 @@ The following components handle untrusted input or network data and receive prio
 
 ## Security Measures in Place
 
-- **Static Analysis**: cppcheck and clang-tidy run on every PR
+- **Sanitizers**: CI runs the unit tests with AddressSanitizer and UndefinedBehaviorSanitizer on every PR to `master`
 - **SAST**: GitHub CodeQL scans on push/PR to protected branches
-- **Dependency Monitoring**: Dependabot for GitHub Actions and git submodules
 - **Supply Chain**: OSSF Scorecard weekly analysis
 - **Branch Protection**: Required PR reviews, CI pass, and CODEOWNERS review
 
