@@ -36,6 +36,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Future<void> _loadRecentSearches() async {
     final prefs = await SharedPreferences.getInstance();
     final searches = prefs.getStringList(AppConstants.prefRecentSearches) ?? [];
+    if (!mounted) return;
     setState(() => _recentSearches = searches);
   }
 
@@ -250,6 +251,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   onPressed: () async {
                                     final prefs = await SharedPreferences.getInstance();
                                     await prefs.remove(AppConstants.prefRecentSearches);
+                                    if (!mounted) return;
                                     setState(() => _recentSearches = []);
                                   },
                                   child: const Text('Clear All'),
