@@ -120,7 +120,7 @@ class _SearchTab extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: () => context.push('/travel/search'),
+            onPressed: () => context.push('/travel/search', extra: type),
             icon: const Icon(Icons.search),
             label: const Text('Search'),
             style: FilledButton.styleFrom(
