@@ -52,4 +52,6 @@ class EDBConfig(BaseSettings):
         "env_file": ".env",
         "env_file_encoding": "utf-8",
         "case_sensitive": False,
+        # .env is often shared with other tools; skip the lines that are not eDB's.
+        "extra": "ignore",
     }
