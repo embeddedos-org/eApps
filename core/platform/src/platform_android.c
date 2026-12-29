@@ -7,16 +7,16 @@
 
 #if defined(__ANDROID__)
 
-#include <stdint.h>
-#include <string.h>
+#include "eapps/platform.h"
+#include <stdio.h>
 #include <time.h>
 #include <unistd.h>
 #include <sys/system_properties.h>
 
-int eapps_clipboard_get(char *buf, uint32_t buf_size)
+int eapps_clipboard_get(char *buf, int buf_len)
 {
     (void)buf;
-    (void)buf_size;
+    (void)buf_len;
     return -1;
 }
 
@@ -26,25 +26,19 @@ int eapps_clipboard_set(const char *text)
     return -1;
 }
 
-int eapps_sysinfo_hostname(char *buf, uint32_t buf_size)
+void eapps_sysinfo_hostname(char *buf, int buf_len)
 {
-    if(buf == NULL || buf_size == 0) return -1;
+    if(buf == NULL || buf_len <= 0) return;
 
     char model[128] = {0};
     __system_property_get("ro.product.model", model);
 
-    if(model[0] == '\0') {
-        strncpy(buf, "Android", buf_size - 1);
-    } else {
-        strncpy(buf, model, buf_size - 1);
-    }
-    buf[buf_size - 1] = '\0';
-    return 0;
+    snprintf(buf, (size_t)buf_len, "%s", model[0] == '\0' ? "Android" : model);
 }
 
-const char *eapps_sysinfo_os(void)
+void eapps_sysinfo_os(char *buf, int buf_len)
 {
-    return "Android";
+    snprintf(buf, (size_t)buf_len, "Android");
 }
 
 int eapps_sysinfo_cpu_count(void)
@@ -68,14 +62,12 @@ uint32_t eapps_tick_get_ms(void)
     return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 }
 
-int eapps_keepawake_enable(void)
+void eapps_keepawake_enable(void)
 {
-    return 0;
 }
 
-int eapps_keepawake_disable(void)
+void eapps_keepawake_disable(void)
 {
-    return 0;
 }
 
 int eapps_process_launch(const char *cmd)
