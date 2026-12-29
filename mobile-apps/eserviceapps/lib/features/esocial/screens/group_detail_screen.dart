@@ -30,18 +30,27 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
   }
 
   Future<void> _createPost() async {
-    if (_postController.text.trim().isEmpty) return;
+    final content = _postController.text.trim();
+    if (content.isEmpty) return;
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
-    await ref
-        .read(groupServiceProvider)
-        .createGroupPost(
-          groupId: widget.groupId,
-          authorId: user.uid,
-          authorName: user.displayName,
-          content: _postController.text.trim(),
-        );
     _postController.clear();
+    try {
+      await ref
+          .read(groupServiceProvider)
+          .createGroupPost(
+            groupId: widget.groupId,
+            authorId: user.uid,
+            authorName: user.displayName,
+            content: content,
+          );
+    } catch (e) {
+      if (!mounted) return;
+      if (_postController.text.isEmpty) _postController.text = content;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
   }
 
   @override

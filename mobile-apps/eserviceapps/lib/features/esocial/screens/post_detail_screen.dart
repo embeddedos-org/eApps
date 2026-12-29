@@ -25,18 +25,27 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Future<void> _addComment() async {
-    if (_commentController.text.trim().isEmpty) return;
+    final content = _commentController.text.trim();
+    if (content.isEmpty) return;
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
 
-    await ref.read(socialServiceProvider).addComment(
-          postId: widget.postId,
-          authorId: user.uid,
-          authorName: user.displayName,
-          authorPhotoUrl: user.photoUrl,
-          content: _commentController.text.trim(),
-        );
     _commentController.clear();
+    try {
+      await ref.read(socialServiceProvider).addComment(
+            postId: widget.postId,
+            authorId: user.uid,
+            authorName: user.displayName,
+            authorPhotoUrl: user.photoUrl,
+            content: content,
+          );
+    } catch (e) {
+      if (!mounted) return;
+      if (_commentController.text.isEmpty) _commentController.text = content;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
   }
 
   @override
