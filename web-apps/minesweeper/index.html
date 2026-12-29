@@ -12,11 +12,11 @@ header{background:#dc2626;color:white;width:100%;padding:14px 20px;display:flex;
 header h1{font-size:18px;font-weight:700}
 .hud{display:flex;gap:12px;font-size:13px}
 .hud span{background:rgba(255,255,255,.2);padding:3px 12px;border-radius:20px}
-.game-wrap{padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.game-wrap{max-width:100%;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .difficulty{display:flex;gap:8px}
 .diff-btn{border:none;padding:6px 16px;border-radius:20px;font-size:12px;cursor:pointer;background:white;color:#374151;border:1px solid #e5e7eb;transition:all .15s}
 .diff-btn.active{background:#dc2626;color:white;border-color:#dc2626}
-#board{display:inline-grid;gap:2px;background:#e2e8f0;padding:8px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+#board{max-width:100%;overflow-x:auto;display:inline-grid;gap:2px;background:#e2e8f0;padding:8px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
 .cell{width:28px;height:28px;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;background:white;transition:background .1s}
 .cell:hover{background:#f1f5f9}
 .cell.revealed{background:#f8fafc;cursor:default}
