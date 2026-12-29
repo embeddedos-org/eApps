@@ -43,7 +43,7 @@ textarea{height:180px;resize:vertical;margin-bottom:12px}
 .notes-list{display:flex;flex-direction:column;gap:8px}
 .note-card{background:white;border-radius:10px;padding:12px 14px;border:1px solid #e5e7eb;cursor:pointer;position:relative;transition:border-color .15s}
 .note-card:hover,.note-card.active{border-color:#eab308}
-.note-card-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.note-card-title{display:block;border:none;background:none;padding:0;font-family:inherit;color:inherit;text-align:left;cursor:pointer;font-size:13px;font-weight:600;margin-bottom:4px}
 .note-card-preview{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note-del{position:absolute;top:8px;right:8px;border:none;background:none;cursor:pointer;color:#94a3b8;font-size:14px}
 /* Tasks styles */
@@ -123,7 +123,14 @@ footer{padding:12px 20px;text-align:center;font-size:11px;color:#94a3b8;border-t
 let notes=JSON.parse(localStorage.getItem('eos_notes')||'[]'),activeIdx=-1;
 function renderList(){
   const list=document.getElementById('notesList');
-  list.innerHTML=notes.length?notes.map((n,i)=>`<div class="note-card ${i===activeIdx?'active':''}" onclick="loadNote(${i})"><div class="note-card-title">${n.title||'Untitled'}</div><div class="note-card-preview">${(n.body||'').slice(0,60)}</div><button class="note-del" onclick="event.stopPropagation();deleteNote(${i})">✕</button></div>`).join(''):'<div class="empty-state">No notes yet. Start writing!</div>';
+  // The cards are built again below: note which button has the focus, to give it back.
+  const buttons=()=>[...document.querySelectorAll('#notesList button')];
+  let at=document.activeElement?buttons().indexOf(document.activeElement):-1;
+  list.innerHTML=notes.length?notes.map((n,i)=>`<div class="note-card ${i===activeIdx?'active':''}" onclick="loadNote(${i})"><button class="note-card-title">${n.title||'Untitled'}</button><div class="note-card-preview">${(n.body||'').slice(0,60)}</div><button class="note-del" onclick="event.stopPropagation();deleteNote(${i})">✕</button></div>`).join(''):'<div class="empty-state">No notes yet. Start writing!</div>';
+  if(at<0)return;
+  // Each card has two buttons, so step back by two to stay on the same kind.
+  const now=buttons();while(at>=now.length)at-=2;
+  if(now[at])now[at].focus();
 }
 function loadNote(i){activeIdx=i;document.getElementById('noteTitle').value=notes[i].title||'';document.getElementById('noteBody').value=notes[i].body||'';renderList();}
 function deleteNote(i){notes.splice(i,1);localStorage.setItem('eos_notes',JSON.stringify(notes));if(activeIdx===i){activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';}renderList();}

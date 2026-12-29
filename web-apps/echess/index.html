@@ -13,7 +13,7 @@ header h1{font-size:18px;font-weight:700}
 .status-bar{background:rgba(255,255,255,.15);padding:3px 12px;border-radius:20px;font-size:12px}
 .game-wrap{padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
 #board{display:grid;grid-template-columns:repeat(8,44px);grid-template-rows:repeat(8,44px);border:2px solid #1e293b;border-radius:4px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-.sq{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transition:background .1s;user-select:none}
+.sq{border:none;padding:0;font-family:inherit;color:inherit;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transition:background .1s;user-select:none}
 .sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
 .sq.selected{background:#7fc97f!important}.sq.legal{background:#7fc97f88!important}
 .sq.last-move{filter:brightness(.85)}
@@ -104,10 +104,14 @@ function clickSq(idx){
 }
 function undoMove(){if(!history.length)return;const s=history.pop();board=s.board;turn=s.turn;wCap=s.wCap;bCap=s.bCap;moves=s.moves;document.getElementById('wCap').textContent=wCap;document.getElementById('bCap').textContent=bCap;document.getElementById('moveCount').textContent=moves;document.getElementById('statusBar').textContent=(turn==='w'?'White':'Black')+' to move';selected=null;legalMoves=[];render();}
 function render(){
-  const el=document.getElementById('board');el.innerHTML='';
+  const el=document.getElementById('board');
+  // The squares are built again below: note which one has the focus, to give it back.
+  const at=document.activeElement?[...el.children].indexOf(document.activeElement):-1;
+  el.innerHTML='';
   for(let i=0;i<64;i++){
     const r=Math.floor(i/8),c=i%8;
-    const div=document.createElement('div');
+    const div=document.createElement('button');
+    div.ariaLabel=squareName(i);
     div.className='sq '+(((r+c)%2===0)?'light':'dark');
     if(i===selected)div.classList.add('selected');
     if(legalMoves.includes(i))div.classList.add('legal');
@@ -115,6 +119,13 @@ function render(){
     div.onclick=()=>clickSq(i);
     el.appendChild(div);
   }
+  if(at>=0&&el.children[at])el.children[at].focus();
+}
+// What a screen reader says for a square, e.g. "e2, white pawn, selected".
+const NAMES={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'};
+function squareName(i){
+  const p=board[i];
+  return 'abcdefgh'[i%8]+(8-Math.floor(i/8))+(p?`, ${p[0]==='w'?'white':'black'} ${NAMES[p[1]]}`:', empty')+(i===selected?', selected':'')+(legalMoves.includes(i)?', can move here':'');
 }
 newGame();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
