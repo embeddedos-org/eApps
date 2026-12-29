@@ -142,10 +142,14 @@ updateTime();setInterval(updateTime,1000);
 let swRunning=false,swMs=0,swInt,lapMs=0;
 function fmtSW(ms){const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000),cs=Math.floor((ms%1000)/10);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0');}
 document.getElementById('swStart').addEventListener('click',()=>{
-  if(!swRunning){swRunning=true;const start=Date.now()-swMs;swInt=setInterval(()=>{swMs=Date.now()-start;document.getElementById('swDisplay').textContent=fmtSW(swMs);},10);document.getElementById('swStart').textContent='Lap';}
+  if(!swRunning){swRunning=true;const start=Date.now()-swMs;swInt=setInterval(()=>{swMs=Date.now()-start;document.getElementById('swDisplay').textContent=fmtSW(swMs);},10);document.getElementById('swStart').textContent='Lap';document.getElementById('swReset').textContent='Stop';}
   else{document.getElementById('laps').insertAdjacentHTML('afterbegin',`<li class="lap-item">Lap ${document.getElementById('laps').children.length+1}: ${fmtSW(swMs)}</li>`);}
 });
-document.getElementById('swReset').addEventListener('click',()=>{clearInterval(swInt);swRunning=false;swMs=0;document.getElementById('swDisplay').textContent='00:00.00';document.getElementById('swStart').textContent='Start';document.getElementById('laps').innerHTML='';});
+// The second button stops a running stopwatch and keeps its time and laps; once stopped it resets.
+document.getElementById('swReset').addEventListener('click',()=>{
+  if(swRunning){clearInterval(swInt);swRunning=false;document.getElementById('swStart').textContent='Start';document.getElementById('swReset').textContent='Reset';return;}
+  swMs=0;document.getElementById('swDisplay').textContent='00:00.00';document.getElementById('laps').innerHTML='';
+});
 // Alarm
 let alarmTime=null,alarmInt=null;
 document.getElementById('setAlarm').addEventListener('click',()=>{
