@@ -40,7 +40,7 @@ class ChatService {
         .doc(chatId)
         .collection(AppConstants.messagesCollection)
         .orderBy('createdAt', descending: false)
-        .limit(100)
+        .limitToLast(100)
         .snapshots()
         .map((s) => s.docs.map((d) => MessageModel.fromMap(d.data(), d.id)).toList());
   }
