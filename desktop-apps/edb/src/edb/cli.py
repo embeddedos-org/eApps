@@ -80,7 +80,7 @@ def _cmd_init(args: argparse.Namespace) -> None:
     AuditLogger(db.engine)
     db.close()
     print("✅ Database initialized successfully")
-    print("   Default admin: admin / admin1234")
+    print("   Default admin: admin (password: EDB_ADMIN_PASSWORD, or the generated one logged above)")
     print("   ⚠️  Change the admin password before production use!")
 
 
