@@ -72,11 +72,12 @@ class GroupService {
             .toList());
   }
 
-  Stream<GroupModel> getGroupStream(String groupId) {
+  Stream<GroupModel?> getGroupStream(String groupId) {
     return _firestore
         .collection(AppConstants.firestoreGroupsCollection)
         .doc(groupId)
         .snapshots()
-        .map((doc) => GroupModel.fromMap(doc.data()!, doc.id));
+        .map((doc) =>
+            doc.exists ? GroupModel.fromMap(doc.data()!, doc.id) : null);
   }
 }
