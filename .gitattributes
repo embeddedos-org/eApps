@@ -1,2 +1,6 @@
 *.yml text eol=lf
 *.yaml text eol=lf
+# Every pull request adds its entry at the same line of the changelog. Keep the
+# lines of both sides instead of reporting a conflict. It works on lines, not on
+# entries: a line that both entries begin or end with is kept only once.
+CHANGELOG.md merge=union
