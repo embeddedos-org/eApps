@@ -65,12 +65,12 @@ class SocialService {
     final doc = await ref.get();
     final likes = List<String>.from(doc.data()?['likes'] ?? []);
 
-    if (likes.contains(userId)) {
-      likes.remove(userId);
-    } else {
-      likes.add(userId);
-    }
-    await ref.update({'likes': likes});
+    // Change only this user's entry, so likes made at the same time are kept.
+    await ref.update({
+      'likes': likes.contains(userId)
+          ? FieldValue.arrayRemove([userId])
+          : FieldValue.arrayUnion([userId]),
+    });
   }
 
   Stream<List<CommentModel>> getComments(String postId) {
