@@ -82,8 +82,14 @@ class BookingDetailScreen extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: () =>
-                        ref.read(travelServiceProvider).cancelBooking(b.id),
+                    onPressed: () async {
+                      // The provider outlives this page, so refresh it even
+                      // if the page was closed in the meantime.
+                      final container =
+                          ProviderScope.containerOf(context, listen: false);
+                      await ref.read(travelServiceProvider).cancelBooking(b.id);
+                      container.invalidate(bookingDetailProvider(b.id));
+                    },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.error,
                     ),
