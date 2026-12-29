@@ -24,7 +24,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logging.basicConfig(level=getattr(logging, config.log_level.upper(), logging.INFO))
 
     if config.create_admin:
-        state.user_manager.ensure_admin_exists()
+        state.user_manager.ensure_admin_exists(config.admin_password)
     yield
     state.database.close()
 

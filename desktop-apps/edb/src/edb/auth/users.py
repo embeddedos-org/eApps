@@ -124,12 +124,13 @@ class UserManager:
         self._engine.commit()
         return cursor.rowcount > 0
 
-    def ensure_admin_exists(self) -> None:
+    def ensure_admin_exists(self, password: str = "") -> None:
         """Create a default admin user if no admins exist.
 
-        The admin password is read from the EDB_ADMIN_PASSWORD environment
-        variable.  If the variable is not set, a secure random password is
-        generated and logged so the operator can retrieve it on first boot.
+        Callers pass the configured password (EDBConfig.admin_password, which
+        also reads .env).  Without one, the EDB_ADMIN_PASSWORD environment
+        variable is used.  If that is not set either, a secure random password
+        is generated and logged so the operator can retrieve it on first boot.
         """
         import os
         import secrets
@@ -138,9 +139,7 @@ class UserManager:
             f'SELECT id FROM "{USERS_TABLE}" WHERE role = ?', (Role.ADMIN.value,)
         )
         if row is None:
-            password = os.environ.get("EDB_ADMIN_PASSWORD", "")
-            if not password and hasattr(self, "_config") and getattr(self._config, "admin_password", ""):
-                password = self._config.admin_password
+            password = password or os.environ.get("EDB_ADMIN_PASSWORD", "")
             if not password:
                 password = secrets.token_urlsafe(16)
                 logger.warning(
