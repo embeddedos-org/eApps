@@ -123,7 +123,8 @@ footer{padding:12px 20px;text-align:center;font-size:11px;color:#94a3b8;border-t
 let notes=JSON.parse(localStorage.getItem('eos_notes')||'[]'),activeIdx=-1;
 function renderList(){
   const list=document.getElementById('notesList');
-  list.innerHTML=notes.length?notes.map((n,i)=>`<div class="note-card ${i===activeIdx?'active':''}" onclick="loadNote(${i})"><div class="note-card-title">${n.title||'Untitled'}</div><div class="note-card-preview">${(n.body||'').slice(0,60)}</div><button class="note-del" onclick="event.stopPropagation();deleteNote(${i})">✕</button></div>`).join(''):'<div class="empty-state">No notes yet. Start writing!</div>';
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  list.innerHTML=notes.length?notes.map((n,i)=>`<div class="note-card ${i===activeIdx?'active':''}" onclick="loadNote(${i})"><div class="note-card-title">${esc(n.title||'Untitled')}</div><div class="note-card-preview">${esc((n.body||'').slice(0,60))}</div><button class="note-del" onclick="event.stopPropagation();deleteNote(${i})">✕</button></div>`).join(''):'<div class="empty-state">No notes yet. Start writing!</div>';
 }
 function loadNote(i){activeIdx=i;document.getElementById('noteTitle').value=notes[i].title||'';document.getElementById('noteBody').value=notes[i].body||'';renderList();}
 function deleteNote(i){notes.splice(i,1);localStorage.setItem('eos_notes',JSON.stringify(notes));if(activeIdx===i){activeIdx=-1;document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';}renderList();}
