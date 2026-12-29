@@ -91,3 +91,6 @@ __pycache__/
 .venv/
 target/
 .pytest_cache/
+
+# Copied from the top folder when an extension is packaged
+dev-tools/*/vscode/LICENSE
