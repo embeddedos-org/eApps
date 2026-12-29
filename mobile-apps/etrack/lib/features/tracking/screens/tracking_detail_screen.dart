@@ -105,8 +105,10 @@ class _DetailView extends ConsumerWidget {
                 );
                 if (confirm == true && context.mounted) {
                   final service = ref.read(trackingServiceProvider);
+                  // Leave first: the delete replaces this view, and its
+                  // context, before the future completes.
+                  Navigator.pop(context);
                   await service.removeTracking(delivery.id);
-                  if (context.mounted) Navigator.pop(context);
                 }
               }
             },
