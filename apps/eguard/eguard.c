@@ -7,7 +7,8 @@
 typedef struct {
     bool guard_active;
     uint32_t interval_sec;
-    uint32_t elapsed_sec;
+    uint64_t elapsed_ms;
+    uint32_t last_tick;
     lv_obj_t *lbl_status;
     lv_obj_t *lbl_timer;
     lv_obj_t *btn_toggle;
@@ -34,12 +35,16 @@ static void eguard_update_ui(void) {
 static void eguard_tick_cb(lv_timer_t *t) {
     (void)t;
     if (!s.guard_active) return;
-    s.elapsed_sec++;
+    /* Add the real time since the last call: the timer runs late when the UI is
+     * busy, and its first call can come right after Start. */
+    s.elapsed_ms += lv_tick_elaps(s.last_tick);
+    s.last_tick = lv_tick_get();
     if (s.lbl_timer) {
         char buf[32];
-        uint32_t h = s.elapsed_sec / 3600;
-        uint32_t m = (s.elapsed_sec % 3600) / 60;
-        uint32_t sec = s.elapsed_sec % 60;
+        uint32_t total = (uint32_t)(s.elapsed_ms / 1000);
+        uint32_t h = total / 3600;
+        uint32_t m = (total % 3600) / 60;
+        uint32_t sec = total % 60;
         lv_snprintf(buf, sizeof(buf), "%02u:%02u:%02u", h, m, sec);
         lv_label_set_text(s.lbl_timer, buf);
     }
@@ -48,7 +53,8 @@ static void eguard_tick_cb(lv_timer_t *t) {
 static void eguard_toggle_cb(lv_event_t *e) {
     (void)e;
     s.guard_active = !s.guard_active;
-    if (!s.guard_active) s.elapsed_sec = 0;
+    s.elapsed_ms = 0;
+    s.last_tick = lv_tick_get();
     if (s.lbl_timer) lv_label_set_text(s.lbl_timer, "00:00:00");
     eguard_update_ui();
 }
