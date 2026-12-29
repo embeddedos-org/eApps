@@ -16,19 +16,12 @@ void eapps_tv_apply_overscan(lv_obj_t *parent)
 
 void eapps_tv_focus_ring_add(lv_obj_t *obj)
 {
-    static lv_style_t style_focus;
-    static bool style_inited = false;
-
-    if (!style_inited) {
-        lv_style_init(&style_focus);
-        lv_style_set_outline_width(&style_focus, TV_FOCUS_RING_WIDTH);
-        lv_style_set_outline_color(&style_focus, lv_color_hex(TV_FOCUS_COLOR));
-        lv_style_set_outline_opa(&style_focus, LV_OPA_COVER);
-        lv_style_set_outline_pad(&style_focus, 2);
-        style_inited = true;
-    }
-
-    lv_obj_add_style(obj, &style_focus, LV_STATE_FOCUSED);
+    /* Set on the object, not through a static lv_style_t: a style keeps its
+     * values in LVGL's heap, which lv_deinit() frees. */
+    lv_obj_set_style_outline_width(obj, TV_FOCUS_RING_WIDTH, LV_STATE_FOCUSED);
+    lv_obj_set_style_outline_color(obj, lv_color_hex(TV_FOCUS_COLOR), LV_STATE_FOCUSED);
+    lv_obj_set_style_outline_opa(obj, LV_OPA_COVER, LV_STATE_FOCUSED);
+    lv_obj_set_style_outline_pad(obj, 2, LV_STATE_FOCUSED);
 }
 
 lv_obj_t *eapps_tv_card_create(lv_obj_t *parent, const char *title, const char *icon, const char *desc)
