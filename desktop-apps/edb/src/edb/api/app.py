@@ -40,14 +40,6 @@ def create_app(config: EDBConfig | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
     if config.rate_limit_enabled:
         app.add_middleware(
             RateLimitMiddleware,
@@ -55,6 +47,15 @@ def create_app(config: EDBConfig | None = None) -> FastAPI:
             window_seconds=config.rate_limit_window_seconds,
         )
     app.add_middleware(RequestLoggingMiddleware)
+    # Added last so it runs first: rate-limited responses then carry the CORS
+    # headers too, and preflight requests are answered before the rate limiter.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
     app.include_router(sql.router, prefix="/sql", tags=["SQL"])
