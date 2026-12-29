@@ -99,8 +99,10 @@ bool eapps_prefs_save(eapps_prefs_t *p) {
     if (!p) return false;
     FILE *f = fopen(p->filepath, "w");
     if (!f) return false;
+    bool ok = true;
     for (int i = 0; i < p->count; i++)
-        fprintf(f, "%s=%s\n", p->entries[i].key, p->entries[i].value);
-    fclose(f);
-    return true;
+        if (fprintf(f, "%s=%s\n", p->entries[i].key, p->entries[i].value) < 0) ok = false;
+    /* Most of the data is still buffered: a full disk shows up at fclose. */
+    if (fclose(f) != 0) ok = false;
+    return ok;
 }
