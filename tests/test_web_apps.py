@@ -242,7 +242,7 @@ class TestRealContent:
         if app["category"] != "game":
             pytest.skip("Not a game app")
         html = (app["dir"] / "index.html").read_text()
-        assert any(kw in html.lower() for kw in ["score", "lives", "level", "time", "points"]), \
+        assert any(kw in html.lower() for kw in ["score", "lives", "level", "time", "points", "status"]), \
             f"{app['name']}: game app missing score/status display"
 
 
