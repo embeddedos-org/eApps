@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Fixed
+- A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
+  on the canvas, which never sees a button released elsewhere on the page or outside the window, so
+  `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
+  with the pen, or kept resizing the line, rectangle or circle being dragged. The listener is now on
+  the window.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

@@ -169,7 +169,9 @@ function draw(e){if(!drawing)return;e.preventDefault();const p=getPos(e);applySt
   else{ctx.putImageData(snapshot,0,0);drawShape(p.x,p.y);}
   lastX=p.x;lastY=p.y;}
 function endDraw(){drawing=false;}
-canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);canvas.addEventListener('mouseup',endDraw);
+// The button can be released anywhere, not only over the canvas: listen on the window, or a
+// drag that ends off the canvas leaves `drawing` set and the stroke follows the bare pointer.
+canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);window.addEventListener('mouseup',endDraw);
 canvas.addEventListener('touchstart',startDraw,{passive:false});canvas.addEventListener('touchmove',draw,{passive:false});canvas.addEventListener('touchend',endDraw);
 document.querySelectorAll('.tool-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tool-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.tool;}));
 // `saved` has to go too: a Clear pressed while the window is collapsed to nothing
