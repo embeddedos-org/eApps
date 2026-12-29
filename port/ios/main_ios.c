@@ -11,6 +11,7 @@ extern void lv_port_disp_ios_deinit(void);
 extern void lv_port_indev_ios_init(void);
 extern void lv_port_indev_ios_deinit(void);
 extern void eapps_suite_init(void);
+extern uint32_t eapps_tick_get_ms(void);
 
 /**
  * Initialize the eApps iOS port.
@@ -19,6 +20,7 @@ extern void eapps_suite_init(void);
 void eapps_ios_init(void)
 {
     lv_init();
+    lv_tick_set_cb(eapps_tick_get_ms);
     lv_port_disp_ios_init();
     lv_port_indev_ios_init();
     eapps_suite_init();
