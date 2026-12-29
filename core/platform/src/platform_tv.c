@@ -3,6 +3,7 @@
 
 #if defined(EAPPS_PLATFORM_TV)
 
+#include "eapps/platform.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,14 +27,14 @@ int eapps_clipboard_set(const char *text)
     return -1;
 }
 
-const char *eapps_sysinfo_hostname(void)
+void eapps_sysinfo_hostname(char *buf, int buf_len)
 {
-    return "Smart TV";
+    snprintf(buf, (size_t)buf_len, "Smart TV");
 }
 
-const char *eapps_sysinfo_os(void)
+void eapps_sysinfo_os(char *buf, int buf_len)
 {
-    return "TV OS";
+    snprintf(buf, (size_t)buf_len, "TV OS");
 }
 
 int eapps_sysinfo_cpu_count(void)
@@ -59,16 +60,14 @@ uint32_t eapps_tick_get_ms(void)
     return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 }
 
-int eapps_keepawake_enable(void)
+void eapps_keepawake_enable(void)
 {
     /* Stub: TV is typically always awake */
-    return 0;
 }
 
-int eapps_keepawake_disable(void)
+void eapps_keepawake_disable(void)
 {
     /* Stub */
-    return 0;
 }
 
 int eapps_process_launch(const char *cmd)
