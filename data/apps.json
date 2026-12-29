@@ -2180,7 +2180,7 @@
   {
    "id": "eremote",
    "name": "eRemote",
-   "description": "Remote desktop client with RDP and VNC support.",
+   "description": "IR/WiFi remote for TVs, soundbars, streamers and AC (on-screen controls only, sends no signals yet).",
    "category": "native",
    "platform": [
     "eos",
@@ -2615,7 +2615,7 @@
   {
    "id": "eplay",
    "name": "ePlay",
-   "description": "Game launcher and media hub.",
+   "description": "Video player (placeholder screen, does not play video yet).",
    "category": "native",
    "platform": [
     "eos",
@@ -2888,7 +2888,7 @@
   {
    "id": "eslice",
    "name": "eSlice",
-   "description": "Screen capture and screenshot annotation tool.",
+   "description": "Fruit slice game (placeholder screen, not playable yet).",
    "category": "native",
    "platform": [
     "eos",
@@ -3044,7 +3044,7 @@
   {
    "id": "ebirds",
    "name": "eBirds",
-   "description": "Physics-based launcher game with destructible environments.",
+   "description": "Flappy bird-style game (placeholder screen, not playable yet).",
    "category": "native",
    "platform": [
     "eos",
@@ -3083,7 +3083,7 @@
   {
    "id": "eblocks",
    "name": "eBlocks",
-   "description": "Block-breaker game with paddle and power-ups.",
+   "description": "Block puzzle game (placeholder screen, not playable yet).",
    "category": "native",
    "platform": [
     "eos",
