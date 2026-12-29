@@ -100,12 +100,13 @@ def test_deactivate_user(engine):
     assert mgr.authenticate("alice", "Password123!@#") is None
 
 
-def test_ensure_admin_exists(engine):
+def test_ensure_admin_exists(engine, monkeypatch):
+    monkeypatch.setenv("EDB_ADMIN_PASSWORD", "AdminPass123!@#")
     mgr = UserManager(engine)
-    mgr.ensure_admin_exists("admin", "AdminPass123!@#")
+    mgr.ensure_admin_exists()
     admin = mgr.get_by_username("admin")
     assert admin is not None
     assert admin.role == Role.ADMIN
-    mgr.ensure_admin_exists("admin", "AdminPass123!@#")  # idempotent
+    mgr.ensure_admin_exists()  # idempotent
     users = mgr.list_users()
     assert sum(1 for u in users if u.username == "admin") == 1

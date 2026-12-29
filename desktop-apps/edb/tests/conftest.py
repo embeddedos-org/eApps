@@ -47,12 +47,12 @@ def app_client():
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
         db_path = f.name
 
-    import os; os.environ["EDB_ADMIN_PASSWORD"] = "admin1234"
+    import os; os.environ["EDB_ADMIN_PASSWORD"] = "AdminPass123!@#"
     config = EDBConfig(db_path=db_path, create_admin=True, jwt_secret="test-secret-key-for-edb-integration-tests")
     app = create_app(config)
 
     state = AppState(config)
-    state.user_manager.ensure_admin_exists("admin", "AdminPass123!@#")
+    state.user_manager.ensure_admin_exists()
     app.state.edb = state
 
     client = TestClient(app)
