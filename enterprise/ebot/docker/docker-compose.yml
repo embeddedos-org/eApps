@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   ebot:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-ebot
     restart: unless-stopped
     ports:

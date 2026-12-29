@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   etrack:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-etrack
     restart: unless-stopped
     ports:

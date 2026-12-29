@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   eguard:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-eguard
     restart: unless-stopped
     ports:

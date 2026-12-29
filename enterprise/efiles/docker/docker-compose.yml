@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   efiles:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-efiles
     restart: unless-stopped
     ports:

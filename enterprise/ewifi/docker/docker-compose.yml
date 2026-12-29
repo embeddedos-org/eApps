@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   ewifi:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: eos-ewifi
     restart: unless-stopped
     ports:
