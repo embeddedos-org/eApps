@@ -4,13 +4,8 @@ on:
     branches: [master]
     paths:
       - 'web-apps/**'
+  # Always deploys every app: a Pages deploy replaces the whole site.
   workflow_dispatch:
-    inputs:
-      app:
-        description: 'Web app to deploy (leave empty for all)'
-        required: false
-        type: string
-        default: ''
   workflow_call:
 
 permissions:
@@ -34,14 +29,11 @@ jobs:
       - name: Discover web apps
         id: discover
         run: |
-          FILTER="${{ inputs.app }}"
           APPS="[]"
           for dir in web-apps/*/; do
             APP_NAME=$(basename "$dir")
             [ "$APP_NAME" = "*" ] && continue
-            if [ -z "$FILTER" ] || [ "$APP_NAME" = "$FILTER" ]; then
-              APPS=$(echo "$APPS" | jq -c --arg app "$APP_NAME" '. + [$app]')
-            fi
+            APPS=$(echo "$APPS" | jq -c --arg app "$APP_NAME" '. + [$app]')
           done
           echo "matrix={\"app\":$APPS}" >> "$GITHUB_OUTPUT"
           echo "app_list=$APPS" >> "$GITHUB_OUTPUT"
