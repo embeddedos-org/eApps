@@ -66,7 +66,7 @@ static bool eguard_init(lv_obj_t *parent) {
     s.interval_sec = 60;
 
     lv_obj_t *title = lv_label_create(parent);
-    lv_label_set_text(title, "eGuard — Session Keep-Alive");
+    lv_label_set_text(title, "eGuard — Session Timer");
     lv_obj_set_style_text_font(title, &lv_font_montserrat_16, 0);
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 10);
 
@@ -113,7 +113,7 @@ static void eguard_on_hide(void) { }
 
 const eapps_app_info_t eguard_info = {
     .id = "eguard", .name = "eGuard", .icon = "grd",
-    .description = "Session keep-alive guard — prevents sleep, lock & idle",
+    .description = "Session timer — start, stop and see the elapsed time",
     .category = EAPPS_CAT_SECURITY, .version = "3.0.0",
 };
 const eapps_app_lifecycle_t eguard_lifecycle = {

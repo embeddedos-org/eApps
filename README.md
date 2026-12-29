@@ -48,7 +48,7 @@ All 46 folders under `apps/` are wired into CMake. Only three have substantial c
 
 Ten more have a small screen with some logic (roughly 60 to 130 lines of C each):
 
-- **eGuard**: start/stop toggle, interval picker and elapsed-time counter. Its description says it prevents sleep, lock and idle, but the code does not call any OS API to do that yet
+- **eGuard**: start/stop toggle, interval picker and elapsed-time counter. It does not keep the device awake: the code calls no OS API, and the interval is shown but not used
 - Snake, Tetris, Minesweeper, Dice, eClock, eTimer, eCal, eNote, eTrack: minimal versions (for example a dice roll with history, a countdown timer, a word counter, a fixed month view in eCal, sample shipments in eTrack). Snake and Tetris run a tick timer but do not read input yet, and Minesweeper places mines and lays out the grid but does not handle clicks
 
 The other 33 folders, including the `suite` launcher, `ehmi` and `esettings`, are

@@ -2102,7 +2102,7 @@
   {
    "id": "eguard",
    "name": "eGuard",
-   "description": "Security suite \u2014 antivirus, firewall, privacy protection.",
+   "description": "Session timer \u2014 start, stop and see the elapsed time.",
    "category": "native",
    "platform": [
     "eos",
