@@ -121,6 +121,7 @@ typedef struct {
     eremote_op_mode_t     op_mode;
     bool                  two_way;   /**< Transport reports device state. */
     eremote_ir_code_t     learned[MAX_LEARNED];
+    eremote_cmd_id_t      learned_cmd[MAX_LEARNED]; /**< Command of learned[i]. */
     int                   learned_count;
     /* Last known device state. Only meaningful when two_way is set; for
      * send-only transports these track what we last commanded. */
