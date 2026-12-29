@@ -320,7 +320,7 @@ jobs:
   # ── Release ──
   release:
     needs: [parse, build-eoffice, build-eostudio, build-eosim, build-eosim-docker, build-ebrowser, build-ebrowser-wasm]
-    if: always() && startsWith(github.ref, 'refs/tags/') && !cancelled()
+    if: always() && startsWith(github.ref, 'refs/tags/') && !cancelled() && !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
