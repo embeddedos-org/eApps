@@ -184,7 +184,7 @@ set(CPACK_PACKAGE_INSTALL_DIRECTORY "EoS/eApps Suite")
 
 # ── Selectable components ──
 set(CPACK_COMPONENTS_ALL
-    suite_launcher productivity media games connectivity security web)
+    suite_launcher productivity media games connectivity security web system)
 
 set(CPACK_COMPONENT_SUITE_LAUNCHER_DISPLAY_NAME "eApps Suite Launcher")
 set(CPACK_COMPONENT_SUITE_LAUNCHER_DESCRIPTION "Main launcher — all 41 apps in one UI")
@@ -215,6 +215,10 @@ set(CPACK_COMPONENT_SECURITY_GROUP "Individual Apps")
 set(CPACK_COMPONENT_WEB_DISPLAY_NAME "Web Apps (1)")
 set(CPACK_COMPONENT_WEB_DESCRIPTION "eweb browser")
 set(CPACK_COMPONENT_WEB_GROUP "Individual Apps")
+
+set(CPACK_COMPONENT_SYSTEM_DISPLAY_NAME "System Apps (2)")
+set(CPACK_COMPONENT_SYSTEM_DESCRIPTION "ehmi, esettings")
+set(CPACK_COMPONENT_SYSTEM_GROUP "Individual Apps")
 
 set(CPACK_COMPONENT_GROUP_INDIVIDUAL_APPS_DESCRIPTION
     "Install individual app executables — run each app separately")
