@@ -237,7 +237,7 @@ native_apps = [
     ("epaint", "ePaint", "Drawing and image editing application."),
     ("econverter", "eConverter", "Unit converter for length, weight, temperature, currency."),
     ("ezip", "eZip", "Archive manager supporting ZIP, TAR, GZIP, 7z."),
-    ("eguard", "eGuard", "Security suite — antivirus, firewall, privacy protection."),
+    ("eguard", "eGuard", "Session timer — start, stop and see the elapsed time."),
     ("ecleaner", "eCleaner", "System cleaner and optimizer."),
     ("eremote", "eRemote", "Remote desktop client with RDP and VNC support."),
     ("evnc", "eVNC", "VNC server and viewer for remote access."),
