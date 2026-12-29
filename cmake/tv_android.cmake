@@ -15,8 +15,9 @@ endif()
 
 set(CMAKE_ANDROID_STL_TYPE "c++_shared" CACHE STRING "Android STL type")
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O2 -Wall -Wextra" CACHE STRING "C flags for TV Android" FORCE)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wall -Wextra" CACHE STRING "CXX flags for TV Android" FORCE)
+# This file is read more than once, so it must not append to a cached value.
+set(CMAKE_C_FLAGS_INIT "-O2 -Wall -Wextra")
+set(CMAKE_CXX_FLAGS_INIT "-O2 -Wall -Wextra")
 
 add_compile_definitions(
     EAPPS_PLATFORM_TV=1
