@@ -27,13 +27,14 @@ class AdminUsersScreen extends StatelessWidget {
             itemCount: users.length,
             itemBuilder: (ctx, i) {
               final u = users[i].data() as Map<String, dynamic>;
+              final String name = u['displayName'] ?? '';
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: AppColors.primary.withOpacity(0.1),
                     child: Text(
-                      (u['displayName'] ?? '?')[0].toString().toUpperCase(),
+                      name.isNotEmpty ? name[0].toUpperCase() : '?',
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,
