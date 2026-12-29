@@ -224,6 +224,22 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
             pclose(fp3);
         }
 
+        /* The connection name can differ from the network name, so ask for the
+         * real SSID last: the queries above need the connection name. */
+        snprintf(cmd, sizeof(cmd),
+                 "nmcli --escape no -g 802-11-wireless.ssid connection show %s 2>/dev/null",
+                 q_ssid);
+        FILE *fp4 = popen(cmd, "r");
+        if (fp4) {
+            char ssid[EWIFI_SSID_MAX + 1] = {0}; /* 32 bytes, newline, NUL */
+            if (fgets(ssid, sizeof(ssid), fp4)) {
+                ssid[strcspn(ssid, "\r\n")] = '\0';
+                if (ssid[0])
+                    snprintf(out[count].ssid, sizeof(out[count].ssid), "%s", ssid);
+            }
+            pclose(fp4);
+        }
+
         count++;
     }
     pclose(fp);
