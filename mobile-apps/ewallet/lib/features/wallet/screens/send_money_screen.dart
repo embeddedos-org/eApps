@@ -133,15 +133,18 @@ class _SendMoneyScreenState extends ConsumerState<SendMoneyScreen> {
                 ),
                 validator: (v) => Validators.required(v, 'Recipient'),
                 onChanged: (val) {
+                  final typed = val.trim().toLowerCase();
                   final match = _recentRecipients.where(
-                    (r) => r.name.toLowerCase().contains(val.toLowerCase()),
+                    (r) =>
+                        r.name.toLowerCase() == typed ||
+                        r.email.toLowerCase() == typed,
                   );
-                  if (match.isNotEmpty) {
-                    setState(() {
-                      _selectedRecipientId = match.first.id;
-                      _selectedRecipientName = match.first.name;
-                    });
-                  }
+                  setState(() {
+                    _selectedRecipientId =
+                        match.isEmpty ? null : match.first.id;
+                    _selectedRecipientName =
+                        match.isEmpty ? null : match.first.name;
+                  });
                 },
               ),
               const SizedBox(height: 20),
@@ -264,10 +267,11 @@ class _SendMoneyScreenState extends ConsumerState<SendMoneyScreen> {
     if (user == null) return;
 
     final amount = double.parse(_amountController.text);
+    final recipientName = _selectedRecipientName!;
     final success = await ref.read(sendMoneyProvider.notifier).send(
           senderId: user.id,
           recipientId: _selectedRecipientId!,
-          recipientName: _selectedRecipientName!,
+          recipientName: recipientName,
           amount: amount,
           note: _noteController.text.isNotEmpty ? _noteController.text : null,
         );
@@ -275,7 +279,7 @@ class _SendMoneyScreenState extends ConsumerState<SendMoneyScreen> {
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Sent \$${amount.toStringAsFixed(2)} to $_selectedRecipientName'),
+          content: Text('Sent \$${amount.toStringAsFixed(2)} to $recipientName'),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
