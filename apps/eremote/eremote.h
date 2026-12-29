@@ -125,6 +125,7 @@ typedef struct {
     /* Last known device state. Only meaningful when two_way is set; for
      * send-only transports these track what we last commanded. */
     bool                  power_on;
+    bool                  media_playing;
     uint8_t               volume;      /**< 0-100. */
     uint16_t              channel;     /**< 1-based; 0 means unknown. */
     int8_t                temperature; /**< Degrees C; AC devices only. */
