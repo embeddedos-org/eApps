@@ -143,16 +143,17 @@ function run(steps) {
   const ctx = vm.createContext({ document, window, navigator: {}, console, Math });
   vm.runInContext(script, ctx);
 
-  const ev = (p) => ({ clientX: p[0], clientY: p[1], preventDefault: noop });
+  // button: 0 is the left button, 1 the middle one, 2 the right one.
+  const ev = (p, button = 0) => ({ clientX: p[0], clientY: p[1], button, preventDefault: noop });
   for (const step of steps) {
     const [kind, a, b] = step;
     if (kind === 'tool') vm.runInContext(`tool=${JSON.stringify(a)}`, ctx);
-    else if (kind === 'down') fire('canvas', 'mousedown', ev(a));
+    else if (kind === 'down') fire('canvas', 'mousedown', ev(a, b));
     else if (kind === 'move') fire('canvas', 'mousemove', ev(a));
     // A mouseup on the canvas bubbles up to the window. One released off the
     // canvas (elsewhere on the page, or outside the browser window) reaches
     // the window but never the canvas.
-    else if (kind === 'up') { fire('canvas', 'mouseup', ev(a)); fire('window', 'mouseup', ev(a)); }
+    else if (kind === 'up') { fire('canvas', 'mouseup', ev(a, b)); fire('window', 'mouseup', ev(a, b)); }
     else if (kind === 'up-off-canvas') fire('window', 'mouseup', ev(a));
     else if (kind === 'drag') {
       fire('canvas', 'mousedown', ev(a));
@@ -286,6 +287,27 @@ CASES = {
             ["drag", [100, 100], [120, 130]],
         ],
         ["stroke #ff0000 box=10,10,40x50", "stroke #ff0000 box=100,100,20x30"],
+    ),
+    # Only the left button draws. The others open a menu or scroll the page.
+    "a drag with the right button draws nothing": (
+        [["down", [10, 10], 2], ["move", [50, 60]], ["up", [50, 60], 2]],
+        [],
+    ),
+    "a drag with the middle button draws nothing": (
+        [["down", [10, 10], 1], ["move", [50, 60]], ["up", [50, 60], 1]],
+        [],
+    ),
+    "a click with the right button leaves the shape being dragged alone": (
+        [
+            ["tool", "rect"],
+            ["down", [20, 20]],
+            ["move", [60, 60]],
+            ["down", [60, 60], 2],
+            ["up", [60, 60], 2],
+            ["move", [120, 90]],
+            ["up", [120, 90]],
+        ],
+        ["rect #ff0000 box=20,20,100x70"],
     ),
     # unchanged behaviour
     "new page is blank": ([], []),

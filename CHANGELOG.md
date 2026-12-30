@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
+  button, so a right-click to save the picture could draw on it or erase part of it, and releasing
+  another button ended a stroke that the left button was still drawing.
 - A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
   on the canvas, which never sees a button released elsewhere on the page or outside the window, so
   `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
