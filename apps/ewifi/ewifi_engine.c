@@ -169,6 +169,19 @@ int ewifi_scan(ewifi_network_t *out, int max)
  *  CHANNEL ANALYSIS
  * ================================================================ */
 
+/* Whether a 5 GHz network covers a 20 MHz channel. Wider networks use fixed
+ * blocks: 40 MHz takes 36+40, 80 MHz takes 36-48, 160 MHz takes 36-64. The upper
+ * band starts again at 149. */
+static bool covers_5g_channel(const ewifi_network_t *net, int channel)
+{
+    int span = net->width_mhz / 20;
+    int base = (channel < 149) ? 36 : 149;
+
+    if (span <= 1) return net->channel == channel;
+    if ((net->channel < 149) != (channel < 149)) return false;
+    return (net->channel - base) / 4 / span == (channel - base) / 4 / span;
+}
+
 int ewifi_channel_analysis(ewifi_channel_t *out, int max)
 {
     static const int ch2g[] = {1,2,3,4,5,6,7,8,9,10,11};
@@ -210,11 +223,12 @@ int ewifi_channel_analysis(ewifi_channel_t *out, int max)
 
         for (int n = 0; n < g_network_count; n++) {
             if (g_networks[n].band == EWIFI_BAND_5G &&
-                g_networks[n].channel == ch5g[c]) {
+                covers_5g_channel(&g_networks[n], ch5g[c])) {
                 out[count].network_count++;
                 out[count].utilization_pct += 20;
             }
         }
+        if (out[count].utilization_pct > 100) out[count].utilization_pct = 100;
         count++;
     }
     return count;
