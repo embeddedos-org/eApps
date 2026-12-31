@@ -32,7 +32,7 @@
 #define EWIFI_VAULT_MAX     32   /**< Vault entry slots.                   */
 #define EWIFI_SSID_MAX      33   /**< 32-octet SSID plus NUL.              */
 #define EWIFI_BSSID_LEN     18   /**< "AA:BB:CC:DD:EE:FF" plus NUL.        */
-#define EWIFI_PASS_MAX      64   /**< 63-char WPA passphrase plus NUL.     */
+#define EWIFI_PASS_MAX      65   /**< 64-digit hex WPA key plus NUL.       */
 #define EWIFI_PIN_MAX       16   /**< Vault PIN; minimum length is 4.      */
 #define EWIFI_NOTE_MAX      32   /**< Vault note; engine strncpy's 31.     */
 #define EWIFI_MAX_FINDINGS  12   /**< Assessment findings per network.     */
