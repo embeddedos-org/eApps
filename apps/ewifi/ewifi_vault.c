@@ -169,8 +169,8 @@ bool ewifi_vault_import_os(ewifi_vault_t *v)
     int count = ewifi_extract_saved_passwords(creds, EWIFI_MAX_SAVED);
     int imported = 0;
     for (int i = 0; i < count; i++) {
-        if (creds[i].password_found && ewifi_vault_find(v, creds[i].ssid) < 0) {
-            ewifi_vault_add(v, creds[i].ssid, creds[i].password, "Imported", true);
+        if (creds[i].password_found && ewifi_vault_find(v, creds[i].ssid) < 0 &&
+            ewifi_vault_add(v, creds[i].ssid, creds[i].password, "Imported", true)) {
             imported++;
         }
     }
