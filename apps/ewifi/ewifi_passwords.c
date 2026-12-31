@@ -22,6 +22,22 @@
 #define pclose _pclose
 #endif
 
+#if defined(__linux__)
+/* Map NetworkManager's key-mgmt to the security enum. "wpa-psk" covers WPA and
+ * WPA2; WPA2 is assumed. "none" is NetworkManager's name for WEP, and a network
+ * without security has no key-mgmt at all. */
+static ewifi_security_t security_from_key_mgmt(const char *key_mgmt)
+{
+    if (strcmp(key_mgmt, "wpa-psk") == 0) return EWIFI_SEC_WPA2_PSK;
+    if (strcmp(key_mgmt, "sae") == 0) return EWIFI_SEC_WPA3_SAE;
+    if (strcmp(key_mgmt, "wpa-eap") == 0) return EWIFI_SEC_WPA2_ENT;
+    if (strcmp(key_mgmt, "wpa-eap-suite-b-192") == 0) return EWIFI_SEC_WPA3_ENT;
+    if (strcmp(key_mgmt, "none") == 0 || strcmp(key_mgmt, "ieee8021x") == 0)
+        return EWIFI_SEC_WEP;
+    return EWIFI_SEC_OPEN;
+}
+#endif
+
 /* ---- Trim whitespace ---- */
 static void trim(char *s)
 {
@@ -220,6 +236,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
             if (fgets(auth, sizeof(auth), fp3)) {
                 trim(auth);
                 strncpy(out[count].auth_type, auth, sizeof(out[count].auth_type) - 1);
+                out[count].security = security_from_key_mgmt(auth);
             }
             pclose(fp3);
         }
@@ -307,6 +324,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
         }
 
         strncpy(out[count].auth_type, "WPA/WPA2", sizeof(out[count].auth_type) - 1);
+        if (out[count].password_found) out[count].security = EWIFI_SEC_WPA2_PSK;
         count++;
     }
     pclose(fp);
@@ -360,6 +378,7 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
     out[0].password[sizeof(out[0].password) - 1] = '\0';
     strncpy(out[0].auth_type, "WPA3-SAE", sizeof(out[0].auth_type) - 1);
     out[0].auth_type[sizeof(out[0].auth_type) - 1] = '\0';
+    out[0].security = EWIFI_SEC_WPA3_SAE;
     out[0].password_found = true;
 
     strncpy(out[1].ssid, "SIMULATED_HOME", sizeof(out[1].ssid) - 1);
@@ -368,12 +387,14 @@ int ewifi_extract_saved_passwords(ewifi_saved_cred_t *out, int max)
     out[1].password[sizeof(out[1].password) - 1] = '\0';
     strncpy(out[1].auth_type, "WPA2-PSK", sizeof(out[1].auth_type) - 1);
     out[1].auth_type[sizeof(out[1].auth_type) - 1] = '\0';
+    out[1].security = EWIFI_SEC_WPA2_PSK;
     out[1].password_found = true;
 
     strncpy(out[2].ssid, "OFFICE_LAB_TEST", sizeof(out[2].ssid) - 1);
     out[2].ssid[sizeof(out[2].ssid) - 1] = '\0';
     strncpy(out[2].auth_type, "WPA2-Enterprise", sizeof(out[2].auth_type) - 1);
     out[2].auth_type[sizeof(out[2].auth_type) - 1] = '\0';
+    out[2].security = EWIFI_SEC_WPA2_ENT;
     out[2].password_found = false;
 
     return 3;
