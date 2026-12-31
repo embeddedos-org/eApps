@@ -331,6 +331,9 @@ ewifi_ac_state_t ewifi_ac_tick(ewifi_auto_connect_t *ac, const ewifi_vault_t *va
 {
     if (!ac->enabled) return EWIFI_AC_DISABLED;
     if (!vault || !vault->unlocked) return ac->state;
+    /* Given up: enable or reconnect resets the counter and starts again. */
+    if (ac->state == EWIFI_AC_FAILED && ac->retry_count >= ac->max_retries)
+        return ac->state;
 
     ewifi_network_t nets[EWIFI_MAX_NETWORKS];
     int count = ewifi_scan(nets, EWIFI_MAX_NETWORKS);
