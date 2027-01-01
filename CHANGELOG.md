@@ -3,6 +3,15 @@
 ## [Unreleased]
 
 ### Fixed
+- The 14 Python tools in `cli-tools/` can be built and installed. Their `pyproject.toml` named
+  `setuptools.backends._legacy:_Backend` as the build backend, a module setuptools does not have,
+  so `pip wheel` stopped with `ModuleNotFoundError`; and each `eos-<tool>` script pointed at
+  `<tool>.cli:main` while `cli.py` sits at the top of the tool's folder with no `<tool>/` package.
+  The backend is now `setuptools.build_meta`, and `[tool.setuptools]` installs the folder as the
+  `<tool>` package, so the scripts resolve without moving any file. They no longer install `rich`,
+  which none of them uses. CI builds, installs and starts all 14 tools on pull requests into `main`
+  or `master`. The licence is written as a string, because setuptools has deprecated the old form,
+  with a deadline of 18 February 2027.
 - Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
   button, so a right-click to save the picture could draw on it or erase part of it, and releasing
   another button ended a stroke that the left button was still drawing.
