@@ -41,7 +41,11 @@ vm.runInContext(script, vm.createContext({
 setImmediate(() => {
   const click = card => el('app-sections').clicks.forEach(
     fn => fn({ target: { closest: () => card } }));
-  click({ dataset: { url: 'https://example.org/app' } });
+  // Click the card that the page rendered, with its data-url read as a browser reads it.
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+  const url = el('app-sections').innerHTML.match(/class="app-card" data-url="([^"]*)"/)[1]
+    .replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => entities[name]);
+  click({ dataset: { url } });
   click(null);  // a click between the cards
   process.stdout.write(JSON.stringify({ page: el('app-sections').innerHTML, opened }));
 });
@@ -73,10 +77,14 @@ class Page(HTMLParser):
 
 
 def render(**fields):
-    app = {"id": "p", "name": "Probe", "description": "d", "category": "native",
-           "platform": ["linux"], **fields}
+    """The page with one app, and what a click on its card opened."""
+    return render_catalogue([{"id": "p", "name": "Probe", "description": "d",
+                              "category": "native", "platform": ["linux"], **fields}])
+
+
+def render_catalogue(apps):
     proc = subprocess.run(
-        [NODE, "-e", HARNESS, str(HTML), json.dumps({"apps": [app]})],
+        [NODE, "-e", HARNESS, str(HTML), json.dumps({"apps": apps})],
         check=False,
         capture_output=True,
         text=True,
@@ -97,7 +105,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js not installed")
 
 def test_markup_in_the_catalogue_is_shown_as_text():
     plain, _ = render(icon="i.svg", version="1", test_label="1 test")
-    page, _ = render(name=MARKUP, description=MARKUP, version=MARKUP, icon=MARKUP,
+    page, _ = render(name=MARKUP, description=MARKUP, version=MARKUP, icon="i.svg",
                      test_label=MARKUP, platform=[MARKUP])
     # the same tags as for a plain app: nothing in the text became markup
     assert [tag for tag, _ in page.tags] == [tag for tag, _ in plain.tags]
@@ -106,7 +114,32 @@ def test_markup_in_the_catalogue_is_shown_as_text():
     assert page.text["app-version"] == "v" + MARKUP
     assert page.text["platform-chip"] == MARKUP
     icon = next(a for tag, a in page.tags if tag == "img")
-    assert (icon["src"], icon["alt"]) == (MARKUP, MARKUP)
+    assert (icon["src"], icon["alt"]) == ("i.svg", MARKUP)
+
+
+@pytest.mark.parametrize("icon, expected", [
+    ("assets/icons/eoffice.svg", "assets/icons/eoffice.svg"),
+    ("data:image/svg+xml,<svg/>", ""),
+    ("//evil.example/x.png", ""),
+    ("https://evil.example/x.png", ""),
+    ("/\\evil.example/x.png", ""),
+    (MARKUP, ""),
+    (None, ""),
+])
+def test_an_icon_is_a_path_on_this_site(icon, expected):
+    page, _ = render(icon=icon)
+    assert next(a for tag, a in page.tags if tag == "img")["src"] == expected
+    fallback = next(a for _, a in page.tags if a.get("class") == "app-icon-fallback")
+    assert (fallback["style"] == "display:none") is bool(expected)
+
+
+def test_every_icon_in_the_catalogue_is_kept():
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
+    page, _ = render_catalogue(apps)
+    icons = {(app["name"], app.get("icon") or "") for app in apps}
+    shown = {(a["alt"], a["src"]) for tag, a in page.tags if tag == "img"}
+    assert any(src for _, src in shown)
+    assert shown <= icons
 
 
 @pytest.mark.parametrize("repo, expected", [
@@ -115,12 +148,9 @@ def test_markup_in_the_catalogue_is_shown_as_text():
     ("HealthKey-Ulta", DEFAULT_URL),
     (None, DEFAULT_URL),
 ])
-def test_card_link(repo, expected):
-    page, _ = render(repo=repo)
+def test_a_card_and_a_click_on_it_use_the_same_checked_link(repo, expected):
+    page, opened = render(repo=repo)
     assert card_url(page) == expected
     assert not any("onclick" in attrs for _, attrs in page.tags)
-
-
-def test_click_on_a_card_opens_its_link():
-    _, opened = render()
-    assert opened == [["https://example.org/app", "_blank"]]
+    # noopener: the opened site gets no handle to the marketplace page
+    assert opened == [[expected, "_blank", "noopener"]]

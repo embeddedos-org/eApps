@@ -164,11 +164,13 @@ function renderCard(app){
   const platforms=(app.platform||[]).slice(0,4);
   const extra=(app.platform||[]).length-4;
   const fallback={'health':'❤️','native':'⚙️','browser-ext':'🌐','ide-ext':'🛠️','mobile-android':'📱','mobile-ios':'🍎',desktop:'🖥️',service:'☁️','os-images':'💿'}[app.category]||'📦';
+  // Icons come from this site: a relative path, no scheme and no other host.
+  const icon=/^[\w-][\w.-]*(\/[\w.-]+)*$/.test(app.icon||'')?app.icon:'';
   const url=/^https?:\/\//i.test(app.repo||'')?app.repo:'https://github.com/embeddedos-org/eApps';
   return `<div class="app-card" data-url="${esc(url)}">
     <div class="app-card-header">
-      <img class="app-icon" src="${esc(app.icon||'')}" alt="${esc(app.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-      <div class="app-icon-fallback" style="${app.icon?'display:none':''}">${fallback}</div>
+      <img class="app-icon" src="${esc(icon)}" alt="${esc(app.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="app-icon-fallback" style="${icon?'display:none':''}">${fallback}</div>
       <div class="app-info"><div class="app-name">${esc(app.name)}</div><div class="app-version">v${esc(app.version||'1.7.0')}</div></div>
     </div>
     <div class="app-desc">${esc(app.description)}</div>
@@ -181,7 +183,7 @@ function renderCard(app){
     </div>
   </div>`;
 }
-document.getElementById('app-sections').addEventListener('click',e=>{const card=e.target.closest('.app-card');if(card)window.open(card.dataset.url,'_blank');});
+document.getElementById('app-sections').addEventListener('click',e=>{const card=e.target.closest('.app-card');if(card)window.open(card.dataset.url,'_blank','noopener');});
 document.getElementById('search').addEventListener('input',e=>{searchQuery=e.target.value;renderAll();});
 loadApps();
 </script>
