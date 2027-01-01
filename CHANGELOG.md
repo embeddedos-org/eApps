@@ -5,7 +5,16 @@
 ### Fixed
 - The CLI tools release workflow stops when a tool's dependencies do not install or one of its tests
   fails. Both were followed by `|| true` with the output hidden, so a tool with failing tests would
-  have been built and published. A tool without tests still passes.
+  have been built and published. Node tools run the test script they declare. A tool without tests
+  still passes.
+- Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
+  button, so a right-click to save the picture could draw on it or erase part of it, and releasing
+  another button ended a stroke that the left button was still drawing.
+- A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
+  on the canvas, which never sees a button released elsewhere on the page or outside the window, so
+  `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
+  with the pen, or kept resizing the line, rectangle or circle being dragged. The listener is now on
+  the window.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

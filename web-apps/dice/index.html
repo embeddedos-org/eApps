@@ -79,7 +79,7 @@ document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='r')roll();});
 const ctx=document.getElementById('c').getContext('2d');
 ctx.fillStyle='#f1f5f9';ctx.fillRect(0,0,280,140);
 ctx.fillStyle='#94a3b8';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Press Roll to start',140,70);
-C.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];C.dispatchEvent(new MouseEvent('click',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});
+document.getElementById('c').addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];document.getElementById('c').dispatchEvent(new MouseEvent('click',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 </script>
 </body></html>
