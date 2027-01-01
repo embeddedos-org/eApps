@@ -39,8 +39,18 @@ vm.runInContext(script, vm.createContext({
 setImmediate(() => process.stdout.write(el('app-sections').innerHTML));
 """
 
-# "1,058 tests passing", "13 QEMU tests", "tested"
-TEST_CLAIM = re.compile(r"\d[\d,]*\s+(?:QEMU\s+)?tests\b|\btested\b|tests? passing", re.IGNORECASE)
+# "1,058 tests passing", "13 QEMU tests". The word "tested" alone is not matched: an app
+# may be described as field-tested. The badge that said so is looked for by its class.
+TEST_CLAIM = re.compile(r"\d[\d,]*\s+(?:QEMU\s+)?tests\b|tests? passing", re.IGNORECASE)
+BADGE = "test-badge"
+
+# The page's totals, outside the catalogue sections: they are typed in until #258 (issue #168).
+KNOWN_TOTALS = (
+    '<meta name="description"',
+    '<span class="badge green">',
+    '<div class="stat">',
+    "<p>EoS Marketplace ",
+)
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js not installed")
 
@@ -58,11 +68,18 @@ def render(catalogue):
     return proc.stdout
 
 
-def test_the_catalogue_page_makes_no_test_claim():
+def test_the_catalogue_sections_make_no_test_claim():
     page = render(json.loads(CATALOGUE.read_text(encoding="utf-8")))
     assert page.count('class="app-card"') > 0, "no app cards were rendered"
     assert page.count('class="category-section"') > 0, "no sections were rendered"
     assert TEST_CLAIM.findall(page) == []
+    assert BADGE not in page
+
+
+def test_the_rest_of_the_page_makes_no_new_test_claim():
+    lines = HTML.read_text(encoding="utf-8").splitlines()
+    claims = [line.strip() for line in lines if TEST_CLAIM.search(line) or BADGE in line]
+    assert [c for c in claims if not c.startswith(KNOWN_TOTALS)] == []
 
 
 @pytest.mark.parametrize(
@@ -76,4 +93,13 @@ def test_a_card_shows_its_app_but_no_test_badge(fields):
     page = render({"apps": [app]})
     assert "Probe" in page
     assert '<span class="platform-chip">Linux</span>' in page
+    assert TEST_CLAIM.findall(page) == []
+    assert BADGE not in page
+
+
+def test_a_description_may_say_tested():
+    app = {"id": "p", "name": "Probe", "description": "Field-tested.", "category": "native",
+           "platform": ["linux"]}
+    page = render({"apps": [app]})
+    assert "Field-tested." in page
     assert TEST_CLAIM.findall(page) == []
