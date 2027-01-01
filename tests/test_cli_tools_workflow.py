@@ -81,6 +81,13 @@ def test_node_tool_install(tmp_path, npm_status):
 JEST = "npm install --no-save --ignore-scripts jest@29.7.0"
 
 
+def installed_jest(tmp_path):
+    jest = tmp_path / "node_modules" / ".bin" / "jest"
+    jest.parent.mkdir(parents=True)
+    jest.write_text("#!/bin/sh\n", encoding="utf-8")
+    jest.chmod(0o755)
+
+
 @needs_node
 @pytest.mark.parametrize("scripts, calls", [
     ({"test": "jest"}, [JEST, "npm test -- --passWithNoTests"]),
@@ -101,15 +108,24 @@ def test_node_tool_runs_its_own_test_script(tmp_path, scripts, calls):
 def test_node_tool_test_failure_stops_the_build(tmp_path, test_script):
     package = {"name": "probe", "scripts": {"test": test_script}}
     (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    assert status(tmp_path, step("build-node", "Run tests"), npm=1) != 0
+    installed_jest(tmp_path)  # so that the failing npm call is the test, not the install
+    code, calls = run(tmp_path, step("build-node", "Run tests"), npm=1)
+    assert code != 0
+    assert [call.split(" --")[0] for call in calls] == ["npm test"]
+
+
+@needs_node
+def test_a_failing_jest_install_stops_the_build(tmp_path):
+    package = {"name": "probe", "scripts": {"test": "jest"}}
+    (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
+    code, calls = run(tmp_path, step("build-node", "Run tests"), npm=1)
+    assert code != 0
+    assert calls == [JEST]
 
 
 @needs_node
 def test_a_declared_jest_is_not_replaced(tmp_path):
     package = {"name": "probe", "scripts": {"test": "jest"}}
     (tmp_path / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    jest = tmp_path / "node_modules" / ".bin" / "jest"
-    jest.parent.mkdir(parents=True)
-    jest.write_text("#!/bin/sh\n", encoding="utf-8")
-    jest.chmod(0o755)
+    installed_jest(tmp_path)
     assert run(tmp_path, step("build-node", "Run tests")) == (0, ["npm test -- --passWithNoTests"])
