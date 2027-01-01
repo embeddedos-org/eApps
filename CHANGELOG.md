@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The marketplace page no longer shows test figures that no test run backs. The "✓ N tests passing"
+  badge of each category was typed into `index.html`, every card repeated a figure from
+  `data/apps.json`, and a card without one said "tested". On master 11 of the "1,058 tests passing"
+  and 40 of the "460 tests passing" fail. The category and card badges are removed.
 - Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
   button, so a right-click to save the picture could draw on it or erase part of it, and releasing
   another button ended a stroke that the left button was still drawing.
