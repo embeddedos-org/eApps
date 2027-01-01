@@ -80,11 +80,18 @@ jobs:
 
       - name: Run tests
         working-directory: cli-tools/${{ matrix.app }}
-        # Jest is installed here because no tool declares it. A tool without tests
-        # passes; a failing test stops the build.
+        # Runs the tool's own test script. Jest is installed here because the tools
+        # that use it do not declare it, and it is told to accept a tool that has no
+        # tests yet. A failing test stops the build.
         run: |
-          npm install --no-save jest@29
-          npx jest --passWithNoTests
+          script=$(node -p "(require('./package.json').scripts || {}).test || ''")
+          case "$script" in
+            "") echo "::notice::${PWD##*/} has no test script" ;;
+            jest|"jest "*)
+              [ -x node_modules/.bin/jest ] || npm install --no-save --ignore-scripts jest@29.7.0
+              npm test -- --passWithNoTests ;;
+            *) npm test ;;
+          esac
 
       - name: Determine version
         id: version
@@ -136,7 +143,7 @@ jobs:
       - name: Run tests
         working-directory: cli-tools/${{ matrix.app }}
         run: |
-          pip install -e ".[dev]" pytest
+          pip install -e . pytest
           # Exit status 5 means pytest found no tests: none of the tools has any
           # yet. Every other failure stops the build.
           rc=0
