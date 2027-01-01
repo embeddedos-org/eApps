@@ -80,6 +80,8 @@ def test_the_rest_of_the_page_makes_no_new_test_claim():
     lines = HTML.read_text(encoding="utf-8").splitlines()
     claims = [line.strip() for line in lines if TEST_CLAIM.search(line) or BADGE in line]
     assert [c for c in claims if not c.startswith(KNOWN_TOTALS)] == []
+    # one total per line, so that a second figure does not hide behind a known one
+    assert [c for c in claims if len(TEST_CLAIM.findall(c)) > 1] == []
 
 
 @pytest.mark.parametrize(
@@ -95,6 +97,7 @@ def test_a_card_shows_its_app_but_no_test_badge(fields):
     assert '<span class="platform-chip">Linux</span>' in page
     assert TEST_CLAIM.findall(page) == []
     assert BADGE not in page
+    assert "tested" not in page.lower()
 
 
 def test_a_description_may_say_tested():
