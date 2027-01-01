@@ -7,6 +7,14 @@
   badge of each category was typed into `index.html`, every card repeated a figure from
   `data/apps.json`, and a card without one said "tested". On master 11 of the "1,058 tests passing"
   and 40 of the "460 tests passing" fail. The category and card badges are removed.
+- Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
+  button, so a right-click to save the picture could draw on it or erase part of it, and releasing
+  another button ended a stroke that the left button was still drawing.
+- A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
+  on the canvas, which never sees a button released elsewhere on the page or outside the window, so
+  `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
+  with the pen, or kept resizing the line, rectangle or circle being dragged. The listener is now on
+  the window.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the

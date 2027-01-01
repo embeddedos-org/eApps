@@ -1,5 +1,6 @@
 """
-ePaint web app: resizing the window keeps the picture.
+ePaint web app: resizing the window keeps the picture, and a drag released
+off the canvas ends there.
 
 The inline script in web-apps/epaint/index.html is run in Node with a minimal
 DOM stub. The canvas stub models the bitmap as the marks on it, each with the
@@ -14,7 +15,9 @@ box it occupies, and follows the four canvas rules these tests rely on:
   destination, is visible to a test.
 
 Strokes are drawn with the page's own mouse handlers and resizes fire the
-page's own resize listener, so a missing listener fails these tests too.
+page's own resize listener, so a missing listener fails these tests too. A
+mouse button released on the canvas reaches the canvas and then the window; one
+released off the canvas reaches only the window.
 Skipped when Node.js is not installed.
 
 Limitation: a mark is modelled by its bounding box, so a partly covered mark
@@ -140,17 +143,23 @@ function run(steps) {
   const ctx = vm.createContext({ document, window, navigator: {}, console, Math });
   vm.runInContext(script, ctx);
 
-  const ev = (p) => ({ clientX: p[0], clientY: p[1], preventDefault: noop });
+  // button: 0 is the left button, 1 the middle one, 2 the right one.
+  const ev = (p, button = 0) => ({ clientX: p[0], clientY: p[1], button, preventDefault: noop });
   for (const step of steps) {
     const [kind, a, b] = step;
     if (kind === 'tool') vm.runInContext(`tool=${JSON.stringify(a)}`, ctx);
-    else if (kind === 'down') fire('canvas', 'mousedown', ev(a));
+    else if (kind === 'down') fire('canvas', 'mousedown', ev(a, b));
     else if (kind === 'move') fire('canvas', 'mousemove', ev(a));
-    else if (kind === 'up') fire('canvas', 'mouseup', ev(a));
+    // A mouseup on the canvas bubbles up to the window. One released off the
+    // canvas (elsewhere on the page, or outside the browser window) reaches
+    // the window but never the canvas.
+    else if (kind === 'up') { fire('canvas', 'mouseup', ev(a, b)); fire('window', 'mouseup', ev(a, b)); }
+    else if (kind === 'up-off-canvas') fire('window', 'mouseup', ev(a));
     else if (kind === 'drag') {
       fire('canvas', 'mousedown', ev(a));
       fire('canvas', 'mousemove', ev(b));
       fire('canvas', 'mouseup', ev(b));
+      fire('window', 'mouseup', ev(b));
     } else if (kind === 'resize') {
       canvas.offsetWidth = a; canvas.offsetHeight = b;
       fire('window', 'resize', {});
@@ -246,6 +255,59 @@ CASES = {
     "clearing while the window is collapsed sticks": (
         [["drag", [10, 10], [50, 60]], ["resize", 0, 0], ["clear"], ["resize", 800, 500]],
         [],
+    ),
+    # A drag released off the canvas has ended: moving the pointer back over the
+    # canvas with no button held must not go on drawing.
+    "a pen stroke released off the canvas stops there": (
+        [
+            ["down", [10, 10]],
+            ["move", [50, 60]],
+            ["up-off-canvas", [700, 60]],
+            ["move", [100, 120]],
+            ["move", [150, 130]],
+        ],
+        ["stroke #ff0000 box=10,10,40x50"],
+    ),
+    "a shape released off the canvas keeps its last size": (
+        [
+            ["tool", "rect"],
+            ["down", [20, 20]],
+            ["move", [200, 180]],
+            ["up-off-canvas", [700, 180]],
+            ["move", [100, 90]],
+        ],
+        ["rect #ff0000 box=20,20,180x160"],
+    ),
+    "drawing again after a release off the canvas starts a new stroke": (
+        [
+            ["down", [10, 10]],
+            ["move", [50, 60]],
+            ["up-off-canvas", [700, 60]],
+            ["move", [300, 300]],
+            ["drag", [100, 100], [120, 130]],
+        ],
+        ["stroke #ff0000 box=10,10,40x50", "stroke #ff0000 box=100,100,20x30"],
+    ),
+    # Only the left button draws. The others open a menu or scroll the page.
+    "a drag with the right button draws nothing": (
+        [["down", [10, 10], 2], ["move", [50, 60]], ["up", [50, 60], 2]],
+        [],
+    ),
+    "a drag with the middle button draws nothing": (
+        [["down", [10, 10], 1], ["move", [50, 60]], ["up", [50, 60], 1]],
+        [],
+    ),
+    "a click with the right button leaves the shape being dragged alone": (
+        [
+            ["tool", "rect"],
+            ["down", [20, 20]],
+            ["move", [60, 60]],
+            ["down", [60, 60], 2],
+            ["up", [60, 60], 2],
+            ["move", [120, 90]],
+            ["up", [120, 90]],
+        ],
+        ["rect #ff0000 box=20,20,100x70"],
     ),
     # unchanged behaviour
     "new page is blank": ([], []),
