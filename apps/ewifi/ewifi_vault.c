@@ -275,13 +275,43 @@ bool ewifi_ac_connect(const char *ssid, const char *password)
 #endif
 }
 
+#if defined(__linux__)
+/* Name of the Wi-Fi interface, preferring the connected one. Names differ
+ * between machines: wlan0, wlp2s0, wlo1. */
+static bool linux_wifi_device(char *out, size_t out_sz)
+{
+    FILE *fp = popen("nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null", "r");
+    if (!fp) return false;
+
+    char line[256];
+    bool found = false;
+    while (fgets(line, sizeof(line), fp)) {
+        char *type = strchr(line, ':');
+        if (!type || strncmp(type, ":wifi:", 6) != 0) continue;
+        bool connected = strncmp(type + 6, "connected", 9) == 0;
+        if (found && !connected) continue;
+        *type = '\0';
+        snprintf(out, out_sz, "%s", line);
+        found = true;
+        if (connected) break;
+    }
+    pclose(fp);
+    return found;
+}
+#endif
+
 bool ewifi_ac_disconnect(void)
 {
     char cmd[128];
 #ifdef _WIN32
     snprintf(cmd, sizeof(cmd), "netsh wlan disconnect 2>nul");
 #elif defined(__linux__)
-    snprintf(cmd, sizeof(cmd), "nmcli device disconnect wlan0 2>/dev/null");
+    char dev[32];
+    char q_dev[64];
+    if (!linux_wifi_device(dev, sizeof(dev)) ||
+        !ewifi_shell_quote_posix(dev, q_dev, sizeof(q_dev)))
+        return false;
+    snprintf(cmd, sizeof(cmd), "nmcli device disconnect %s 2>/dev/null", q_dev);
 #elif EWIFI_APPLE_DESKTOP
     snprintf(cmd, sizeof(cmd),
              "networksetup -setairportpower en0 off && "

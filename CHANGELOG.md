@@ -6,7 +6,17 @@
 - The marketplace page shows catalogue text as text. App names, versions, descriptions, platforms,
   icons and test labels went into the page's markup as they are, and the repository link into an
   `onclick` string, so a quote or a `<` in `data/apps.json` broke the card. The values are now
-  escaped, and a card opens its link through one click listener, for `http` and `https` links only.
+  escaped, and a card opens its link through one click listener, for `http` and `https` links only
+  and without giving the opened site a handle to the marketplace page. An icon has to be a path on
+  the site itself.
+- Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
+  button, so a right-click to save the picture could draw on it or erase part of it, and releasing
+  another button ended a stroke that the left button was still drawing.
+- A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
+  on the canvas, which never sees a button released elsewhere on the page or outside the window, so
+  `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
+  with the pen, or kept resizing the line, rectangle or circle being dragged. The listener is now on
+  the window.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
