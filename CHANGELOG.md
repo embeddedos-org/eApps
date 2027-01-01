@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed
+- The CLI tools release workflow stops when a tool's dependencies do not install or one of its tests
+  fails. Both were followed by `|| true` with the output hidden, so a tool with failing tests would
+  have been built and published. Node tools run the test script they declare. A Python tool or
+  a Jest tool that has no tests yet still passes.
 - Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
   button, so a right-click to save the picture could draw on it or erase part of it, and releasing
   another button ended a stroke that the left button was still drawing.
