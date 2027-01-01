@@ -12,6 +12,14 @@
   which none of them uses. CI builds, installs and starts all 14 tools on pull requests into `main`
   or `master`. The licence is written as a string, because setuptools has deprecated the old form,
   with a deadline of 18 February 2027.
+- Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
+  button, so a right-click to save the picture could draw on it or erase part of it, and releasing
+  another button ended a stroke that the left button was still drawing.
+- A drag released off the canvas ends the stroke in the ePaint web app. The `mouseup` listener was
+  on the canvas, which never sees a button released elsewhere on the page or outside the window, so
+  `drawing` stayed set: moving the pointer back over the canvas with no button held went on drawing
+  with the pen, or kept resizing the line, rectangle or circle being dragged. The listener is now on
+  the window.
 - Resizing the window no longer wipes the picture in the ePaint web app. `resize()` set the
   canvas size, which clears a canvas, and then filled it white, so any resize (a window resize, a
   phone or tablet turned on its side) erased the drawing. The picture is now copied before the
