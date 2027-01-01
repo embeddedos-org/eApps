@@ -113,6 +113,7 @@ def test_markup_in_the_catalogue_is_shown_as_text():
     assert page.text["app-desc"] == MARKUP
     assert page.text["app-version"] == "v" + MARKUP
     assert page.text["platform-chip"] == MARKUP
+    assert page.text["test-badge passing"] == MARKUP
     icon = next(a for tag, a in page.tags if tag == "img")
     assert (icon["src"], icon["alt"]) == ("i.svg", MARKUP)
 
@@ -136,10 +137,12 @@ def test_an_icon_is_a_path_on_this_site(icon, expected):
 def test_every_icon_in_the_catalogue_is_kept():
     apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
     page, _ = render_catalogue(apps)
-    icons = {(app["name"], app.get("icon") or "") for app in apps}
     shown = {(a["alt"], a["src"]) for tag, a in page.tags if tag == "img"}
     assert any(src for _, src in shown)
-    assert shown <= icons
+    # The page leaves out the apps of two categories (#114).
+    hidden = ("extensions", "mobile")
+    assert shown == {(app["name"], app.get("icon") or "") for app in apps
+                     if app["category"] not in hidden}
 
 
 @pytest.mark.parametrize("repo, expected", [
