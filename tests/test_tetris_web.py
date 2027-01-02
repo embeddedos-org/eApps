@@ -173,6 +173,8 @@ def test_restart_clears_a_nonzero_score():
 
 # Sends key events through the page's own keydown listener. A held key sends
 # its first keydown with repeat false and every later one with repeat true.
+# Every piece is the 2x2 "O", so on the 20-row board they land with their top
+# row at 18, 16, 14 and so on.
 KEY_HARNESS = r"""
 const vm = require('vm');
 const fs = require('fs');
@@ -189,15 +191,20 @@ const sandbox = {
     addEventListener(type, fn) { if (type === 'keydown') keydown = fn; },
   },
   navigator: {},
+  Math: Object.assign(Object.create(Math), { random: () => 0.2 }),
   setInterval: () => 1,
   clearInterval() {},
   alert() {},
 };
-vm.runInContext(script, vm.createContext(sandbox));
+const context = vm.createContext(sandbox);
+vm.runInContext(script, context);
 
-const out = { landed: 0, sideways: 0, cancelled: [] };
+const out = { landed: [], sideways: 0, cancelled: [] };
 const origPlace = sandbox.place;
-sandbox.place = function () { out.landed++; origPlace(); };
+sandbox.place = function () {
+  out.landed.push(vm.runInContext('cur.y', context));
+  origPlace();
+};
 const origMove = sandbox.move;
 sandbox.move = function (dx, dy) { if (dx) out.sideways++; return origMove(dx, dy); };
 for (const event of JSON.parse(eventsJson)) {
@@ -225,13 +232,14 @@ def _held(key, repeats):
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_holding_space_drops_one_piece():
     out = _send_keys(_held(" ", 5))
-    assert out["landed"] == 1, f"one long press dropped {out['landed']} pieces"
+    assert len(out["landed"]) == 1, f"one long press dropped {len(out['landed'])} pieces"
+    assert out["landed"] == [18], "the piece did not drop to the bottom"
     assert all(out["cancelled"]), "holding Space scrolls the page"
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_each_press_of_space_drops_a_piece():
-    assert _send_keys(_held(" ", 0) * 3)["landed"] == 3
+    assert _send_keys(_held(" ", 0) * 3)["landed"] == [18, 16, 14]
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
