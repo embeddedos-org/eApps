@@ -28,6 +28,7 @@ set(TEST_SOURCES
     test_registry
     test_game_engine
     test_prefs
+    test_theme
 )
 
 foreach(test ${TEST_SOURCES})
