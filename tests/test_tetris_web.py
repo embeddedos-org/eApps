@@ -169,3 +169,79 @@ def test_restart_clears_a_nonzero_score():
         "the restarted game kept the previous score"
     assert out["linesAfterRestart"] == "0", \
         "the restarted game kept the previous line count"
+
+
+# Sends key events through the page's own keydown listener. A held key sends
+# its first keydown with repeat false and every later one with repeat true.
+# Every piece is the 2x2 "O", so on the 20-row board they land with their top
+# row at 18, 16, 14 and so on.
+KEY_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const [htmlPath, eventsJson] = process.argv.slice(1);
+const html = fs.readFileSync(htmlPath, 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+const ctx2d = new Proxy({}, { get: () => () => {}, set: () => true });
+const element = { getContext: () => ctx2d };
+let keydown;
+const sandbox = {
+  document: {
+    getElementById: () => element,
+    addEventListener(type, fn) { if (type === 'keydown') keydown = fn; },
+  },
+  navigator: {},
+  Math: Object.assign(Object.create(Math), { random: () => 0.2 }),
+  setInterval: () => 1,
+  clearInterval() {},
+  alert() {},
+};
+const context = vm.createContext(sandbox);
+vm.runInContext(script, context);
+
+const out = { landed: [], sideways: 0, cancelled: [] };
+const origPlace = sandbox.place;
+sandbox.place = function () {
+  out.landed.push(vm.runInContext('cur.y', context));
+  origPlace();
+};
+const origMove = sandbox.move;
+sandbox.move = function (dx, dy) { if (dx) out.sideways++; return origMove(dx, dy); };
+for (const event of JSON.parse(eventsJson)) {
+  let cancelled = false;
+  keydown({ ...event, preventDefault() { cancelled = true; } });
+  out.cancelled.push(cancelled);
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _send_keys(events):
+    proc = subprocess.run(
+        [NODE, "-e", KEY_HARNESS, str(HTML), json.dumps(events)],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(proc.stdout)
+
+
+def _held(key, repeats):
+    return [{"key": key, "repeat": i > 0} for i in range(repeats + 1)]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_holding_space_drops_one_piece():
+    out = _send_keys(_held(" ", 5))
+    assert len(out["landed"]) == 1, f"one long press dropped {len(out['landed'])} pieces"
+    assert out["landed"] == [18], "the piece did not drop to the bottom"
+    assert all(out["cancelled"]), "holding Space scrolls the page"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_each_press_of_space_drops_a_piece():
+    assert _send_keys(_held(" ", 0) * 3)["landed"] == [18, 16, 14]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_holding_an_arrow_key_keeps_moving_the_piece():
+    assert _send_keys(_held("ArrowLeft", 2))["sideways"] == 3
