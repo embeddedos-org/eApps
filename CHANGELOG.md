@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Fixed
+- Holding Space in the Tetris web app drops one piece. The browser repeats the key while it is held,
+  and every repeat dropped another piece, so a long press filled the board and ended the game.
 - Only the left mouse button draws in the ePaint web app. The canvas started a stroke for every
   button, so a right-click to save the picture could draw on it or erase part of it, and releasing
   another button ended a stroke that the left button was still drawing.
